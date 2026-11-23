@@ -14,7 +14,7 @@
         <translation>В этом вольере нет животных</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.cpp" line="78"/>
+        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.cpp" line="80"/>
         <source>%1, age %2, fed %3 h ago</source>
         <translation>%1, возраст %2, кормили %3 ч назад</translation>
     </message>
@@ -59,12 +59,12 @@
         <translation>Мероприятия не назначены</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="44"/>
+        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="81"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="45"/>
+        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="82"/>
         <source>%1, %2, %3 years</source>
         <translation>%1, %2, %3 лет</translation>
     </message>
@@ -168,6 +168,45 @@
         <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.cpp" line="113"/>
         <source>No ration data</source>
         <translation>Нет данных о рационе</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryPage</name>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="45"/>
+        <source>Event history</source>
+        <translation>История мероприятий</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="55"/>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="54"/>
+        <source>Animal — medical history</source>
+        <translation>Животное — история болезни</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="73"/>
+        <source>No history entries for this animal</source>
+        <translation>Записей в истории для этого животного нет</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="55"/>
+        <source>Animal: %1</source>
+        <translation>Животное: %1</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="59"/>
+        <source>Medical event</source>
+        <translation>Мероприятие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="62"/>
+        <source>No result</source>
+        <translation>Нет результата</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="64"/>
+        <source>%1 — %2</source>
+        <translation>%1 — %2</translation>
     </message>
 </context>
 <context>
@@ -283,6 +322,117 @@
     </message>
 </context>
 <context>
+    <name>RegistrationPage</name>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="105"/>
+        <source>Event registration</source>
+        <translation>Оформление мероприятия</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="118"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.cpp" line="77"/>
+        <source>Medical event</source>
+        <translation>Мероприятие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="139"/>
+        <source>Assigned to: —</source>
+        <translation>Назначено на: —</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="184"/>
+        <source>Animal information</source>
+        <translation>Информация о животном</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="202"/>
+        <source>Species:</source>
+        <translation>Вид:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="209"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="226"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="243"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="260"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="277"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="294"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="311"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="328"/>
+        <source>—</source>
+        <translation>—</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="219"/>
+        <source>Nickname:</source>
+        <translation>Кличка:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="236"/>
+        <source>Gender:</source>
+        <translation>Пол:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="253"/>
+        <source>Age:</source>
+        <translation>Возраст:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="270"/>
+        <source>Enclosure:</source>
+        <translation>Вольер:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="287"/>
+        <source>Hours since feeding:</source>
+        <translation>Часов с последнего кормления:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="304"/>
+        <source>Ration:</source>
+        <translation>Рацион:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="321"/>
+        <source>Animal ID:</source>
+        <translation>ID животного:</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="361"/>
+        <source>Event history</source>
+        <translation>История мероприятий</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="409"/>
+        <source>Event result</source>
+        <translation>Результат мероприятия</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="431"/>
+        <source>Enter the result of the medical event...</source>
+        <translation>Введите результат мероприятия...</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="450"/>
+        <source>Save result</source>
+        <translation>Сохранить результат</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.cpp" line="80"/>
+        <source>Assigned to: %1</source>
+        <translation>Назначено на: %1</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.cpp" line="101"/>
+        <source>%1 years</source>
+        <translation>%1 лет</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.cpp" line="104"/>
+        <source>%1 h</source>
+        <translation>%1 ч</translation>
+    </message>
+</context>
+<context>
     <name>UserSession</name>
     <message>
         <location filename="../../Core/UserSession/UserSession.cpp" line="46"/>
@@ -306,64 +456,44 @@
     </message>
     <message>
         <location filename="../../Core/UserSession/UserSession.cpp" line="81"/>
-        <source>Access for position &quot;%1&quot; is not implemented yet.</source>
+        <source>Access for position "%1" is not implemented yet.</source>
         <translation>Доступ для должности «%1» ещё не реализован.</translation>
     </message>
 </context>
 <context>
     <name>VetAccessView</name>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="59"/>
-        <source>Failed to load animals list: %1</source>
-        <translation>Не удалось загрузить список животных: %1</translation>
-    </message>
-    <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="74"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="55"/>
         <source>Animal %1 was not found.</source>
         <translation>Животное %1 не найдено.</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="85"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="65"/>
         <source>Failed to load animal details: %1</source>
         <translation>Не удалось загрузить подробные данные животного: %1</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="101"/>
-        <source>Failed to load medical events: %1</source>
-        <translation>Не удалось загрузить мероприятия: %1</translation>
-    </message>
-    <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="120"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="84"/>
         <source>Failed to load assigned medical events: %1</source>
         <translation>Не удалось загрузить назначенные мероприятия: %1</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="139"/>
-        <source>Failed to load animal medical events: %1</source>
-        <translation>Не удалось загрузить мероприятия животного: %1</translation>
-    </message>
-    <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="167"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="112"/>
         <source>Failed to load animal medical history: %1</source>
         <translation>Не удалось загрузить историю болезни животного: %1</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="199"/>
-        <source>Failed to register medical event: %1</source>
-        <translation>Не удалось зарегистрировать мероприятие: %1</translation>
-    </message>
-    <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="209"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="122"/>
         <source>Medical event result cannot be empty.</source>
         <translation>Результат мероприятия не может быть пустым.</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="220"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="133"/>
         <source>Medical event %1 was not found: %2</source>
         <translation>Мероприятие %1 не найдено: %2</translation>
     </message>
     <message>
-        <location filename="../../Core/UserSession/VetAccessView.cpp" line="233"/>
+        <location filename="../../Core/UserSession/VetAccessView.cpp" line="146"/>
         <source>Failed to update medical event result: %1</source>
         <translation>Не удалось обновить результат мероприятия: %1</translation>
     </message>
@@ -376,7 +506,7 @@
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/MainWidget.cpp" line="49"/>
+        <location filename="../../UI/Roles/Vet/MainWidget.cpp" line="103"/>
         <source>Data Error</source>
         <translation>Ошибка данных</translation>
     </message>

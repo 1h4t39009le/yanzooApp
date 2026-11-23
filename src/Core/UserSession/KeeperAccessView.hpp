@@ -38,7 +38,7 @@ public:
 
 signals:
     void enclosuresRefreshed(const QList<KeeperAccessView::EnclosureInfo> &enclosures);
-    void animalsLoaded(const QList<KeeperAccessView::AnimalInfo> &animals);
+    void animalsLoaded(const QList<RoleAccessView::AnimalInfo> &animals);
     void animalDetailsLoaded(const KeeperAccessView::AnimalFullDetails &animal, const QList<KeeperAccessView::RationIngredient> &ration);
     void feedingRegistered();
 

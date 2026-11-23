@@ -35,4 +35,12 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Vet/Pages/EventsPage.hpp
 	Vet/Pages/EventsPage.cpp
 	Vet/Pages/EventsPage.ui
+	#Pages/RegistrationPage
+	Vet/Pages/RegistrationPage.hpp
+	Vet/Pages/RegistrationPage.cpp
+	Vet/Pages/RegistrationPage.ui
+	#Pages/HistoryPage
+	Vet/Pages/HistoryPage.hpp
+	Vet/Pages/HistoryPage.cpp
+	Vet/Pages/HistoryPage.ui
 )
