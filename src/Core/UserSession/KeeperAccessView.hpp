@@ -9,7 +9,6 @@
 class KeeperAccessView : public RoleAccessView {
     Q_OBJECT
 public:
-    // Сначала полностью определяем тела структур внутри класса
     struct EnclosureInfo {
         int id;
         QString name;
@@ -28,7 +27,6 @@ public:
         QString amountWithUnit;
     };
 
-    // Теперь компилятор знает их точный размер и может использовать в методах
     explicit KeeperAccessView(QObject *parent, EmployeeID empid, QSqlDatabase db);
 
     QList<EnclosureInfo> enclosures() const { return m_enclosures; }

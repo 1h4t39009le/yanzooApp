@@ -6,10 +6,6 @@
 #include <QSqlDatabase>
 #include <cstdint>
 
-// Базовый класс ролевых вьюх (Keeper, позже Zootech/Vet/Manager).
-//
-// Добавляет к доступу к БД сотрудника, от имени которого идут запросы.
-// Смена роли — это создание другого наследника, а не подмена employee_id.
 class RoleAccessView : public DbAccessController {
     Q_OBJECT
 public:

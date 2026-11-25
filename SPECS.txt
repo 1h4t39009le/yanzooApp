@@ -1,0 +1,166 @@
+DbAccessController(QSqlDatabase db, QObject* parent){
+	+ensureOpen()
+	SIG:
+	+errorOccurred(const QString &message)
+}
+
+
+RoleAccessView(QObject*, EmployeeID, QSqlDatabase db){
+	+employeeId() -> EmployeeID
+}
+
+KeeperAccessView(EmployeeID employeeId, const QSqlDatabase& db, QObject* parent = nullptr) {
+	+globalLayer() -> const GlobalLayer&
+	+enclosureLayer() -> const std::optional<EnclosureLayer>&
+	+animalLayer() -> const std::optional<AnimalLayer>&
+	
+	-resetGlobalLayer()
+	-resetEnclosureLayer()
+	-resetAnimalLayer()
+	SLOTS:
+	+refreshGlobal()
+	+selectEnclosure(int enclosureId)
+	+selectAnimal(int animalId)
+	+registerFeeding(int animalId, const QString& notes)
+
+	SIGNALS:
+	+globalLayerChanged()
+	+enclosureLayerChanged()
+	+animalLayerChanged()
+	+feedingRegistered()
+FIELDS:
+m_globalLayer
+m_enclosureLayer
+m_animalLayer
+}
+
+//Все вольеры у кипера для refreshEnclosures
+"SELECT v.* FROM UserEnclosureView v JOIN KeeperToEnclView k ON v.enclosure_id = k.enclosure_id WHERE k.employee_id = :empId"
+
+//Все животные для вольера 
+"SELECT * FROM UserAnimView WHERE enclosure_id = :encId "
+
+//Все данные о текущем животном
+"SELECT * FROM UserAnimView WHERE animal_id = :animId"
+"SELECT * FROM UserRationView WHERE ration_id = :ratId"
+
+
+//TODO: Добавить UserRationView 
+
+Правила слотов
+refreshGlobal()
+! m_globalLayer (query: assignedEnclosures)
+- m_enclosureLayer (std::nullopt)
+- m_animalLayer (std::nullopt)
+SIG:
+- globalLayerChanged()
+- enclosureLayerChanged()
+- animalLayerChanged()
+
+selectEnclosure(int enclosureId)
+! m_enclosureLayer (enclosureId + query: animals)
+- m_animalLayer (std::nullopt)
+SIG:
+- enclosureLayerChanged()
+- animalLayerChanged()
+
+selectAnimal(int animalId)
+! m_animalLayer (animalId + query: ration)
+SIG:
+- animalLayerChanged()
+
+registerFeeding(int animalId, const QString& notes)
+! DB INSERT (animalId, employeeId(), notes)
+SIG:
+- feedingRegistered()
+
+
+
+Вот полная, выверенная спецификация (шпаргалка) для перехода на RequestId. Завтра по ней ты без единого лишнего вопроса перепишешь заголовки и сразу реализуешь .cpp.
+
+1. Общее правило контракта (RequestId)
+
+• В Entities/Ids.hpp добавляем:cpp
+using RequestId = StrongId<struct RequestIdTag>;
+Use code with caution.
+• Любой запрос в репозиторий первым параметром принимает RequestId reqId.
+• Любой ответ (включая Repo::errorOccurred) первым параметром возвращает тот же RequestId reqId. Доменные ID (EmployeeId, EnclosureId, AnimalId, RationId) в сигналах ответов больше не передаются.
+• RequestId{0} означает «нет активного запроса».
+
+2. Спецификация репозиториев (Core/Repo/)
+
+
+Repo.hpp
+
+• Signals:
+	• errorOccurred(RequestId reqId, const QString& message)
+
+AuthRepo.hpp
+
+• Slots:
+	• searchEmployee(RequestId reqId, const QString& login)
+• Signals:
+	• searchFinished(RequestId reqId, std::optional<EmployeeInfo> info)
+
+KeeperRepo.hpp
+
+• Slots:
+	• requestAssignedEnclosures(RequestId reqId, EmployeeId employeeId)
+	• requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId)
+	• requestAnimal(RequestId reqId, AnimalId animalId)
+	• requestRation(RequestId reqId, RationId rationId)
+	• registerFeeding(RequestId reqId, EmployeeId employeeId, AnimalId animalId, const QString& notes)
+• Signals:
+	• assignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures)
+	• animalsInEnclosureLoaded(RequestId reqId, const QList<Animal>& animals)
+	• animalLoaded(RequestId reqId, std::optional<Animal> animal)
+	• rationLoaded(RequestId reqId, std::optional<Ration> ration)
+	• feedingRegistered(RequestId reqId)
+
+3. Спецификация сессий (Core/Session/)
+
+
+Session.hpp
+
+• Signals:
+	• errorOccurred(const QString& message) (сюда сессия пробрасывает ошибки, если reqId совпал с актуальным).
+
+AuthSession.hpp
+
+• Поля: std::uint64_t m_nextReqId{0};, RequestId m_loginReqId{0};
+• Логика:
+	• signIn(login) ➔ если m_loginReqId.value != 0, игнорируем (вход уже идёт). Иначе m_loginReqId = RequestId{++m_nextReqId} и вызываем m_repo->searchEmployee(m_loginReqId, login).
+	• onSearchFinished(reqId, info) ➔ если reqId != m_loginReqId, игнорируем. Сбрасываем m_loginReqId = RequestId{0}. Если info есть — создаём Employee и вызываем m_sessionFactory->createSession(...) ➔ emit signedIn(session).
+	• onRepoError(reqId, msg) ➔ если reqId == m_loginReqId, сбрасываем m_loginReqId = RequestId{0} и emit errorOccurred(msg).
+
+KeeperSession.hpp
+
+• Слои данных (без дублирования ID):
+	• GlobalLayer { QList<Enclosure> enclosures; }
+	• EnclosureLayer { QList<Animal> animals; } (или с EnclosureId enclosureId, если нужно для UI и автообновления при кормлении — важно: для перезапроса вольера после feedingRegistered EnclosureId в EnclosureLayer лучше оставить!)
+	• AnimalLayer { Animal animal; Ration ration; }
+• Счётчики запросов:
+	• std::uint64_t m_nextReqId{0};
+	• RequestId m_globalReqId{0};
+	• RequestId m_enclosureReqId{0};
+	• RequestId m_animalReqId{0};
+	• RequestId m_rationReqId{0};
+	• RequestId m_feedingReqId{0};
+• Правила каскадного сброса:
+	• resetAnimalLayer() ➔ обнуляет m_animalReqId = {0}, m_rationReqId = {0}, сбрасывает m_animalLayer ➔ emit animalLayerChanged.
+	• resetEnclosureLayer() ➔ обнуляет m_enclosureReqId = {0}, вызывает resetAnimalLayer(), сбрасывает m_enclosureLayer ➔ emit enclosureLayerChanged.
+	• resetGlobalLayer() ➔ обнуляет m_globalReqId = {0}, m_feedingReqId = {0}, вызывает resetEnclosureLayer(), чистит m_globalLayer ➔ emit globalLayerChanged.
+• Правила переходов:
+	• refreshGlobal() ➔ если m_globalReqId.value != 0, return; иначе resetGlobalLayer(), m_globalReqId = RequestId{++m_nextReqId}, запрос вольеров.
+	• selectEnclosure(encId) ➔ resetEnclosureLayer(), m_enclosureReqId = RequestId{++m_nextReqId}, запрос животных.
+	• selectAnimal(animId) ➔ resetAnimalLayer(), m_animalReqId = RequestId{++m_nextReqId}, запрос животного.
+	• onAnimalLoaded(reqId, animal) ➔ если reqId != m_animalReqId, return; сохраняем animal в m_animalLayer, генерируем m_rationReqId = RequestId{++m_nextReqId} и запрашиваем рацион.
+	• onRationLoaded(reqId, ration) ➔ если reqId != m_rationReqId или !m_animalLayer, return; кладём ration в m_animalLayer->ration ➔ emit animalLayerChanged.
+	• registerFeeding(animId, notes) ➔ если m_feedingReqId.value != 0, return; генерируем m_feedingReqId = RequestId{++m_nextReqId}, вызываем m_repo->registerFeeding(...).
+	• onFeedingRegistered(reqId) ➔ если reqId != m_feedingReqId, return; обнуляем m_feedingReqId = {0}, emit feedingRegistered(), и перезапрашиваем открытые слои с новыми RequestId.
+	• onRepoError(reqId, msg) ➔ если reqId совпадает с любым из активных (m_globalReqId, m_feedingReqId и т.д.), обнуляем этот ReqId и делаем emit errorOccurred(msg).
+Сохраняй эту спеку — по ней завтра всё собирается как конструктор без единой двусмысленности. Спокойной ночи!
+
+
+
+

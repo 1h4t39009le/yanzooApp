@@ -1,0 +1,70 @@
+#pragma once
+#include <QObject>
+#include <QString>
+#include <initializer_list>
+#include <vector>
+#include "Core/Entities/Ids.hpp"
+#include <array>
+#include <concepts>
+#include <cstdint>
+
+class Session : public QObject {
+    Q_OBJECT
+public:
+    ~Session() override = default;
+
+signals:
+    void errorOccurred(const QString& message);
+
+protected:
+    explicit Session(QObject* parent = nullptr) : QObject(parent) {}
+
+    struct RequestSlot {
+        RequestId id{0};
+        bool inFlight{false};
+
+        void reset() noexcept {
+            id = RequestId{0};
+            inFlight = false;
+        }
+
+        bool accept(RequestId responseId) noexcept {
+			if (!inFlight || id != responseId) return false;
+			reset();
+			return true;
+		}
+    };
+
+    RequestId track(RequestSlot& slot) noexcept {
+        slot.id = RequestId{++m_lastRequestId};
+        slot.inFlight = true;
+        return slot.id;
+    }
+	
+	template <typename E>
+	concept RequestEnum = std::is_enum_v<E> && requires {
+		{ E::Count } -> std::convertible_to<E>;
+	};
+	
+	template <RequestEnum Enum>
+	class RequestGroup {
+	public:
+		RequestSlot& operator[](Enum key) noexcept {
+			return m_slots[static_cast<std::size_t>(key)];
+		}
+
+		const RequestSlot& operator[](Enum key) const noexcept {
+			return m_slots[static_cast<std::size_t>(key)];
+		}
+
+		void resetAll() noexcept {
+			std::ranges::for_each(m_slots, &RequestSlot::reset);
+		}
+
+	private:
+		std::array<RequestSlot, static_cast<std::size_t>(Enum::Count)> m_slots{};
+	};
+
+private:
+    std::uint64_t m_lastRequestId{0};
+};
