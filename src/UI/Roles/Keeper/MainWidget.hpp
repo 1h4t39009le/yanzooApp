@@ -4,7 +4,7 @@
 #include <QWidget>
 #include <memory>
 
-#include "Core/UserSession/KeeperAccessView.hpp"
+#include "Core/v1/KeeperAccessView.hpp"
 #include "Widgets/TrWidget.hpp"
 
 class AnimalsPage;

@@ -4,7 +4,7 @@
 #include <QWidget>
 #include <memory>
 
-#include "Core/UserSession/VetAccessView.hpp"
+#include "Core/v1/VetAccessView.hpp"
 #include "Widgets/TrWidget.hpp"
 
 class EventsPage;

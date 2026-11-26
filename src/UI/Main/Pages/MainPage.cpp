@@ -6,9 +6,9 @@
 #include "Login.hpp"
 #include "Language/LanguageManager.hpp"
 #include "Theme/ThemeManager.hpp"
-#include "Core/UserSession/KeeperAccessView.hpp"
-#include "Core/UserSession/VetAccessView.hpp"
-#include "Core/UserSession/UserSession.hpp"
+#include "Core/v1/KeeperAccessView.hpp"
+#include "Core/v1/VetAccessView.hpp"
+#include "Core/v1/UserSession.hpp"
 
 MainPage::MainPage(QWidget *parent)
     : TrWidget(parent)
