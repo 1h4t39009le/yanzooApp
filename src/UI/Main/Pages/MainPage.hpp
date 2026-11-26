@@ -10,7 +10,8 @@ namespace Ui {
 class MainPage;
 }
 
-class UserSession;
+class AuthSession;
+class EmployeeSession;
 
 // Вся клиентская часть окна: стек страниц ролей и нижняя панель.
 //
@@ -25,22 +26,25 @@ public:
     explicit MainPage(QWidget *parent = nullptr);
     ~MainPage() override;
 
-    // Подключает Core: страницы роли получают данные через сессию.
-    void setSession(UserSession *session);
-
-protected:
-    void retranslateUi() override;
+    // Подключает Core v2: авторизация через AuthSession, роль — через signedIn.
+    void setSession(AuthSession *session);
 
 private slots:
+    void onSignedIn(EmployeeSession *session);
+    void onSessionError(const QString &message);
     void onThemeButtonToggled(bool dark);
     void onLanguageButtonClicked();
     void onLoginRequested(const QString &login);
     void onSignOutClicked();
 
+protected:
+    void retranslateUi() override;
+
 private:
     void setSessionUiVisible(bool visible);
 
-    UserSession *m_session = nullptr;
+    AuthSession *m_auth = nullptr;
+    EmployeeSession *m_employee = nullptr;
     std::unique_ptr<Ui::MainPage> ui;
 };
 

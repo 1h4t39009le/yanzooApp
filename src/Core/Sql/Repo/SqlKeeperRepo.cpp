@@ -202,7 +202,10 @@ void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId, Anim
     query->bindValue(":employee_id"_L1, static_cast<qulonglong>(employeeId.value));
 
     const QString trimmedNote = notes.trimmed();
-    query->bindValue(":note"_L1, trimmedNote.isEmpty() ? QVariant() : trimmedNote);
+    // v1: типизированный NULL — обычный QVariant() ODBC может не принять как параметр.
+    query->bindValue(":note"_L1, trimmedNote.isEmpty()
+                                      ? QVariant(QMetaType(QMetaType::QString))
+                                      : QVariant(trimmedNote));
 
     if (!execQuery(this, *query, reqId)) {
         return;

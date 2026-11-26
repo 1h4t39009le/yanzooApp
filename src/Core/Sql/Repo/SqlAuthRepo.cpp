@@ -2,7 +2,6 @@
 #include <QSqlError>
 #include <QVariant>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
-
 using namespace Qt::StringLiterals;
 
 SqlAuthRepo::SqlAuthRepo(DbConnection* db, QObject* parent)
@@ -18,17 +17,18 @@ void SqlAuthRepo::searchEmployee(RequestId reqId, const QString& login)
         return;
     }
 
-    query->prepare(
-        "SELECT l.employee_id, e.position "
-        "FROM LoginTable l "
-        "LEFT JOIN Employee e ON e.employee_id = l.employee_id "
-        "AND e.condition = N'Действующий' "
-        "WHERE l.login = :login"_L1
-    );
+    query->prepare(u8R"(
+        SELECT l.employee_id, e.position
+        FROM LoginTable l
+        LEFT JOIN Employee e ON e.employee_id = l.employee_id
+        AND e.condition = N'Действующий'
+        WHERE l.login = :login
+    )");
     query->bindValue(":login"_L1, login);
 
     if (!query->exec()) {
-        emit errorOccurred(reqId, tr("Authorization error: %1").arg(query->lastError().text()));
+        emit errorOccurred(reqId, tr("Authorization error: %1")
+                                       .arg(query->lastError().text()));
         return;
     }
 
@@ -38,18 +38,18 @@ void SqlAuthRepo::searchEmployee(RequestId reqId, const QString& login)
     }
 
     const auto employeeId = EmployeeId{ query->value(0).toULongLong() };
+    const QVariant position = query->value(1);
 
-    if (query->value(1).isNull()) {
+    if (position.isNull()) {
         emit errorOccurred(reqId, tr("Active employee %1 was not found.")
                                        .arg(static_cast<qulonglong>(employeeId.value)));
         return;
     }
 
-    const QString position = query->value(1).toString();
-    const auto role = parseEmployeeRole(position);
+    const auto role = parseEmployeeRole(position.toString());
     if (!role.has_value()) {
         emit errorOccurred(reqId, tr("Unknown employee role in database: %1")
-                                       .arg(position));
+                                       .arg(position.toString()));
         return;
     }
 

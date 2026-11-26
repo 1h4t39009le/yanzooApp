@@ -3,7 +3,7 @@
 
 #include <QMainWindow>
 
-class UserSession;
+class AuthSession;
 
 // Тонкая оболочка QMainWindow: всё содержимое окна — в MainPage (TrWidget),
 // поэтому здесь нет ни интерфейсных виджетов, ни обработки смены языка.
@@ -12,7 +12,7 @@ class MainWindow : public QMainWindow
 {
     Q_OBJECT
 public:
-    explicit MainWindow(UserSession *session = nullptr, QWidget *parent = nullptr);
+    explicit MainWindow(AuthSession *session = nullptr, QWidget *parent = nullptr);
     ~MainWindow() override;
 };
 

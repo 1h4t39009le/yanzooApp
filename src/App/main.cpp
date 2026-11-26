@@ -13,9 +13,6 @@
 #include "Core/Sql/Repo/SqlAuthRepo.hpp"
 #include "Core/Sql/SqlSessionFactory.hpp"
 
-// Пока UI работает на v1.
-#include "Core/v1/UserSession.hpp"
-
 int main(int argc, char *argv[])
 {
     Q_INIT_RESOURCE(assetsLib_icons);
@@ -47,12 +44,8 @@ int main(int argc, char *argv[])
     SqlAuthRepo authRepo(&coreDb);
     SqlSessionFactory sessionFactory(&coreDb);
     AuthSession authSession(&authRepo, &sessionFactory);
-    // TODO: перевести MainPage на AuthSession::signIn / signedIn и убрать v1.
 
-    // v1 остаётся подключённым к UI до миграции страниц.
-    UserSession coreSession;
-
-    MainWindow window(&coreSession);
+    MainWindow window(&authSession);
     window.show();
 	
     return app.exec();

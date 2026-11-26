@@ -2,7 +2,7 @@
 
 #include "Pages/MainPage.hpp"
 
-MainWindow::MainWindow(UserSession *session, QWidget *parent)
+MainWindow::MainWindow(AuthSession *session, QWidget *parent)
     : QMainWindow(parent)
 {
     setWindowTitle(QStringLiteral("yanzoo"));

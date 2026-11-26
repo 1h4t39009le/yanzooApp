@@ -1,12 +1,13 @@
 #include "MainWidget.hpp"
 #include "ui_MainWidget.h"
 
+#include <QMessageBox>
+#include <variant>
+
 #include "KeeperData.hpp"
 #include "Pages/AnimalsPage.hpp"
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
-
-#include <QMessageBox>
 
 KeeperMainWidget::KeeperMainWidget(QWidget *parent)
     : TrWidget(parent)
@@ -23,43 +24,42 @@ KeeperMainWidget::KeeperMainWidget(QWidget *parent)
 
 KeeperMainWidget::~KeeperMainWidget() = default;
 
-void KeeperMainWidget::setAccess(KeeperAccessView *view)
+void KeeperMainWidget::setSession(KeeperSession *session)
 {
-    if (m_access == view) {
+    if (m_session == session) {
         return;
     }
-    if (m_access) {
-        disconnect(m_access, nullptr, this, nullptr);
+    if (m_session) {
+        disconnect(m_session, nullptr, this, nullptr);
     }
 
-    m_access = view;
+    m_session = session;
 
-    // Любая сессия начинается со списка вольеров: после logout() стек не
+    // Любая сессия начинается со списка вольеров: после signOut() стек не
     // должен оставаться на странице животного или кормления прошлого пользователя.
     ui->pageStack->setCurrentWidget(m_enclosurePage);
     updateNavigation();
 
-    if (!m_access) {
-        // Отцепились от Core: не оставляем данные прошлой сессии на экране.
+    if (!m_session) {
         m_enclosurePage->setEnclosures({});
         m_animalsPage->setAnimals({});
         m_feedingPage->setAnimalDetails({}, {});
         return;
     }
 
-    connect(m_access, &KeeperAccessView::enclosuresRefreshed,
-            this, &KeeperMainWidget::onEnclosuresRefreshed);
-    connect(m_access, &KeeperAccessView::animalsLoaded,
-            this, &KeeperMainWidget::onAnimalsLoaded);
-    connect(m_access, &KeeperAccessView::animalDetailsLoaded,
-            this, &KeeperMainWidget::onAnimalDetailsLoaded);
-    connect(m_access, &KeeperAccessView::errorOccurred,
+    connect(m_session, &KeeperSession::globalLayerChanged,
+            this, &KeeperMainWidget::onGlobalLayer);
+    connect(m_session, &KeeperSession::enclosureLayerChanged,
+            this, &KeeperMainWidget::onEnclosureLayer);
+    connect(m_session, &KeeperSession::animalLayerChanged,
+            this, &KeeperMainWidget::onAnimalLayer);
+    connect(m_session, &Session::errorOccurred,
             this, [this](const QString &message) {
                 QMessageBox::critical(this, tr("Data Error"), message);
             });
 
-    // Данные придут обратно синхронно сигналом enclosuresRefreshed().
-    m_access->refreshData();
+    // Обновлённый слой придёт синхронно сигналом globalLayerChanged().
+    m_session->refreshGlobal();
 }
 
 void KeeperMainWidget::setupPages()
@@ -81,85 +81,99 @@ void KeeperMainWidget::setupPages()
             this, &KeeperMainWidget::onFeedingRequested);
 }
 
-void KeeperMainWidget::onEnclosuresRefreshed(const QList<KeeperAccessView::EnclosureInfo> &enclosures)
+void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &state)
 {
-    // Адаптер Core -> UI: страница не знает про вьюху и работает
-    // с собственным представлением данных.
-    QList<KeeperData::EnclosureInfo> items;
-    items.reserve(enclosures.size());
-    for (const KeeperAccessView::EnclosureInfo &enclosure : enclosures) {
-        items.append({enclosure.id, enclosure.name, enclosure.count});
+    if (const auto *layer = std::get_if<KeeperSession::GlobalLayer>(&state)) {
+        QList<KeeperData::EnclosureInfo> items;
+        items.reserve(layer->enclosures.size());
+        for (const Enclosure &enclosure : layer->enclosures) {
+            items.append({static_cast<int>(enclosure.id.value),
+                          enclosure.name,
+                          enclosure.animalCount});
+        }
+        m_enclosurePage->setEnclosures(items);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        m_enclosurePage->setEnclosures({});
     }
+}
 
-    m_enclosurePage->setEnclosures(items);
+void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState &state)
+{
+    if (const auto *layer = std::get_if<KeeperSession::EnclosureLayer>(&state)) {
+        QList<KeeperData::AnimalInfo> items;
+        items.reserve(layer->animals.size());
+        for (const Animal &animal : layer->animals) {
+            items.append({static_cast<int>(animal.id.value),
+                          animal.species,
+                          animal.nickname,
+                          animal.gender,
+                          animal.age,
+                          animal.hoursSinceFed});
+        }
+        m_animalsPage->setAnimals(items);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        m_animalsPage->setAnimals({});
+    }
+}
+
+void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &state)
+{
+    if (const auto *layer = std::get_if<KeeperSession::AnimalLayer>(&state)) {
+        KeeperData::AnimalDetails details;
+        details.base = {static_cast<int>(layer->animal.id.value),
+                        layer->animal.species,
+                        layer->animal.nickname,
+                        layer->animal.gender,
+                        layer->animal.age,
+                        layer->animal.hoursSinceFed};
+        details.feedingFrequency = layer->ration.frequency;
+        details.rationName = layer->ration.name;
+        // v2 больше не присылает fedTodayCount — считаем 0.
+        details.fedTodayCount = 0;
+
+        QList<KeeperData::RationIngredient> ingredients;
+        ingredients.reserve(layer->ration.ingredients.size());
+        for (const RationIngredient &item : layer->ration.ingredients) {
+            ingredients.append({item.name,
+                                QStringLiteral("%1 %2").arg(item.amount).arg(item.unit)});
+        }
+
+        m_feedingPage->setAnimalDetails(details, ingredients);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        m_feedingPage->setAnimalDetails({}, {});
+    }
 }
 
 void KeeperMainWidget::onEnclosureSelected(int enclosureId)
 {
-    if (!m_access) {
+    if (!m_session) {
         return;
     }
 
-    // selectEnclosure() синхронно вернёт список животных сигналом
-    // animalsLoaded(), поэтому страница открывается уже с данными.
-    m_access->selectEnclosure(enclosureId);
+    m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
     ui->pageStack->setCurrentWidget(m_animalsPage);
     updateNavigation();
 }
 
 void KeeperMainWidget::onAnimalSelected(int animalId)
 {
-    if (!m_access) {
+    if (!m_session) {
         return;
     }
 
-    // selectAnimal() синхронно вернёт карточку и рацион сигналом
-    // animalDetailsLoaded(), поэтому страница открывается с данными.
-    m_access->selectAnimal(animalId);
+    m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
     ui->pageStack->setCurrentWidget(m_feedingPage);
     updateNavigation();
 }
 
 void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
 {
-    if (!m_access) {
+    if (!m_session) {
         return;
     }
 
-    m_access->registerFeeding(animalId, notes);
+    m_session->registerFeeding(AnimalId{static_cast<std::uint64_t>(animalId)}, notes);
     goBack();
-}
-
-void KeeperMainWidget::onAnimalsLoaded(const QList<KeeperAccessView::AnimalInfo> &animals)
-{
-    QList<KeeperData::AnimalInfo> items;
-    items.reserve(animals.size());
-    for (const KeeperAccessView::AnimalInfo &animal : animals) {
-        items.append({animal.id, animal.species, animal.nickname, animal.gender,
-                      animal.age, animal.hoursSinceFed});
-    }
-
-    m_animalsPage->setAnimals(items);
-}
-
-void KeeperMainWidget::onAnimalDetailsLoaded(
-    const KeeperAccessView::AnimalFullDetails &animal,
-    const QList<KeeperAccessView::RationIngredient> &ration)
-{
-    KeeperData::AnimalDetails details;
-    details.base = {animal.base.id, animal.base.species, animal.base.nickname,
-                    animal.base.gender, animal.base.age, animal.base.hoursSinceFed};
-    details.feedingFrequency = animal.feedingFrequency;
-    details.fedTodayCount = animal.fedTodayCount;
-    details.rationName = animal.rationName;
-
-    QList<KeeperData::RationIngredient> ingredients;
-    ingredients.reserve(ration.size());
-    for (const KeeperAccessView::RationIngredient &ingredient : ration) {
-        ingredients.append({ingredient.name, ingredient.amountWithUnit});
-    }
-
-    m_feedingPage->setAnimalDetails(details, ingredients);
 }
 
 void KeeperMainWidget::goBack()
@@ -170,12 +184,10 @@ void KeeperMainWidget::goBack()
     }
 
     updateNavigation();
-} 
+}
 
 void KeeperMainWidget::updateNavigation()
 {
-    // На первой странице возвращаться некуда: прячем всю верхнюю панель,
-    // иначе над списком вольеров остаётся пустая полоса.
     const bool canGoBack = ui->pageStack->currentIndex() > 0;
     ui->backButton->setVisible(canGoBack);
     ui->topBar->setVisible(canGoBack);

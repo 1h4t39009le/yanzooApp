@@ -4,7 +4,7 @@
 #include <QWidget>
 #include <memory>
 
-#include "Core/v1/KeeperAccessView.hpp"
+#include "Core/Session/KeeperSession.hpp"
 #include "Widgets/TrWidget.hpp"
 
 class AnimalsPage;
@@ -23,18 +23,17 @@ public:
     explicit KeeperMainWidget(QWidget *parent = nullptr);
     ~KeeperMainWidget() override;
 
-    // Вьюха принадлежит Core (UserSession): виджет только читает её
+    // Сессия принадлежит Core (AuthSession): виджет только читает её
     // и подписывается на сигналы, но не удаляет.
-    void setAccess(KeeperAccessView *view);
+    void setSession(KeeperSession *session);
 
 private slots:
     void onEnclosureSelected(int enclosureId);
     void onAnimalSelected(int animalId);
     void onFeedingRequested(int animalId, const QString &notes);
-    void onEnclosuresRefreshed(const QList<KeeperAccessView::EnclosureInfo> &enclosures);
-    void onAnimalsLoaded(const QList<KeeperAccessView::AnimalInfo> &animals);
-    void onAnimalDetailsLoaded(const KeeperAccessView::AnimalFullDetails &animal,
-                               const QList<KeeperAccessView::RationIngredient> &ration);
+    void onGlobalLayer(const KeeperSession::GlobalLayerState &state);
+    void onEnclosureLayer(const KeeperSession::EnclosureLayerState &state);
+    void onAnimalLayer(const KeeperSession::AnimalLayerState &state);
 
 protected:
     void retranslateUi() override;
@@ -48,7 +47,7 @@ private:
     EnclosurePage *m_enclosurePage = nullptr;
     AnimalsPage *m_animalsPage = nullptr;
     FeedingPage *m_feedingPage = nullptr;
-    KeeperAccessView *m_access = nullptr;
+    KeeperSession *m_session = nullptr;
 };
 
 #endif // KEEPERMAINWIDGET_HPP

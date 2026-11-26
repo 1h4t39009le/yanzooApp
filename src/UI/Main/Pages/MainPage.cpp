@@ -6,9 +6,9 @@
 #include "Login.hpp"
 #include "Language/LanguageManager.hpp"
 #include "Theme/ThemeManager.hpp"
-#include "Core/v1/KeeperAccessView.hpp"
-#include "Core/v1/VetAccessView.hpp"
-#include "Core/v1/UserSession.hpp"
+#include "Core/Session/AuthSession.hpp"
+#include "Core/Session/EmployeeSession.hpp"
+#include "Core/Session/KeeperSession.hpp"
 
 MainPage::MainPage(QWidget *parent)
     : TrWidget(parent)
@@ -35,45 +35,51 @@ MainPage::MainPage(QWidget *parent)
 
 MainPage::~MainPage() = default;
 
-void MainPage::setSession(UserSession *session)
+void MainPage::setSession(AuthSession *session)
 {
-    if (m_session == session) {
+    if (m_auth == session) {
         return;
     }
 
-    if (m_session) {
-        disconnect(m_session, nullptr, this, nullptr);
+    if (m_auth) {
+        disconnect(m_auth, nullptr, this, nullptr);
     }
 
-    m_session = session;
-    if (!m_session) {
+    m_auth = session;
+    if (!m_auth) {
         return;
     }
 
-    // Handle successful authentication notifications
-    connect(m_session, &UserSession::loginEnded, this, [this](RoleAccessView *view) {
-        ui->loginPage->setLoginInProgress(false);
-        ui->loginPage->resetForm();
-        setSessionUiVisible(true);
+    connect(m_auth, &AuthSession::signedIn,
+            this, &MainPage::onSignedIn);
+    connect(m_auth, &Session::errorOccurred,
+            this, &MainPage::onSessionError);
+}
 
-        // Роутинг по роли: конкретную вьюху достаём dynamic_cast'ом и
-        // отдаём соответствующей странице. Неизвестная роль — заглушка.
-        if (auto *keeper = dynamic_cast<KeeperAccessView *>(view)) {
-            ui->keeperPage->setAccess(keeper);
-            ui->roleStack->setCurrentWidget(ui->keeperPage);
-        } else if (auto *vet = dynamic_cast<VetAccessView *>(view)) {
-            ui->vetPage->setAccess(vet);
-            ui->roleStack->setCurrentWidget(ui->vetPage);
-        } else {
-            ui->roleStack->setCurrentWidget(ui->welcomePage);
-        }
-    });
+void MainPage::onSignedIn(EmployeeSession *session)
+{
+    ui->loginPage->setLoginInProgress(false);
+    ui->loginPage->resetForm();
+    setSessionUiVisible(true);
 
-    // Handle active database authorization or networking exceptions
-    connect(m_session, &DbAccessController::errorOccurred, this, [this](const QString &message) {
-        ui->loginPage->setLoginInProgress(false);
-        QMessageBox::critical(this, tr("Authorization Error"), message);
-    });
+    m_employee = session;
+    connect(session, &Session::errorOccurred,
+            this, &MainPage::onSessionError);
+
+    // v2 пока поддерживает только роль кипера.
+    if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
+        ui->keeperPage->setSession(keeper);
+        ui->roleStack->setCurrentWidget(ui->keeperPage);
+    } else {
+        ui->keeperPage->setSession(nullptr);
+        ui->roleStack->setCurrentWidget(ui->welcomePage);
+    }
+}
+
+void MainPage::onSessionError(const QString &message)
+{
+    ui->loginPage->setLoginInProgress(false);
+    QMessageBox::critical(this, tr("Error"), message);
 }
 
 void MainPage::retranslateUi()
@@ -89,33 +95,29 @@ void MainPage::onThemeButtonToggled(bool dark)
 void MainPage::onLanguageButtonClicked()
 {
     auto &manager = LanguageManager::instance();
-    const auto languages = manager.supportedLanguages();
 
-    // Индекс берём из текущего языка, а не из локального счётчика: стартовый
-    // язык выставляет applySystemLanguage(), и счётчик с ним расходился.
+    const auto languages = manager.supportedLanguages();
     const int current = languages.indexOf(manager.currentLanguage());
     manager.applyLanguage(languages[(current + 1) % languages.size()]);
 }
 
 void MainPage::onLoginRequested(const QString &login)
 {
-    if (!m_session) {
+    if (!m_auth) {
         return;
     }
 
     ui->loginPage->setLoginInProgress(true);
-    m_session->requestLogin(login);
+    m_auth->signIn(login);
 }
 
 void MainPage::onSignOutClicked()
 {
-    // Сначала отцепляем UI от вьюхи: logout() удалит её через deleteLater(),
-    // и виджет не должен остаться с висячим указателем.
-    ui->keeperPage->setAccess(nullptr);
-    ui->vetPage->setAccess(nullptr);
+    ui->keeperPage->setSession(nullptr);
 
-    if (m_session) {
-        m_session->logout();
+    if (m_employee) {
+        m_employee->signOut();   // сам удалится через deleteLater()
+        m_employee = nullptr;
     }
 
     setSessionUiVisible(false);
