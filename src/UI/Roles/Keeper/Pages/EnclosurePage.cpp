@@ -1,7 +1,8 @@
 #include "EnclosurePage.hpp"
 #include "ui_EnclosurePage.h"
 
-#include "Widgets/ListCardWidget.hpp"
+#include "Widgets/ListCardDelegate.hpp"
+#include "Common/WidgetUpdateGuard.hpp"
 
 #include <QKeyEvent>
 #include <QListWidgetItem>
@@ -19,6 +20,8 @@ EnclosurePage::EnclosurePage(QWidget *parent)
     ui->enclosureList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     ui->enclosureList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     ui->enclosureList->setCursor(Qt::PointingHandCursor);
+    ui->enclosureList->setItemDelegate(new ListCardDelegate(ui->enclosureList));
+    ui->enclosureList->setUniformItemSizes(true);
 
     connect(ui->enclosureList, &QListWidget::itemClicked,
             this, [this](QListWidgetItem *item) {
@@ -70,17 +73,16 @@ bool EnclosurePage::eventFilter(QObject *watched, QEvent *event)
 
 void EnclosurePage::rebuild()
 {
+    WidgetUpdateGuard guard(ui->enclosureList);
     ui->enclosureList->clear();
 
     for (const KeeperData::EnclosureInfo &enclosure : m_enclosures) {
-        auto *item = new QListWidgetItem(ui->enclosureList);
+        auto *item = new QListWidgetItem();
         item->setData(Qt::UserRole, enclosure.id);
-        item->setSizeHint(QSize(0, 78));
-
-        auto *card = new ListCardWidget(enclosure.name,
-                                        tr("Animals: %1").arg(enclosure.animalCount),
-                                        ui->enclosureList);
-        ui->enclosureList->setItemWidget(item, card);
+        item->setData(Qt::DisplayRole, enclosure.name);
+        item->setData(ListCardDelegate::SubtitleRole,
+                      tr("Animals: %1").arg(enclosure.animalCount));
+        ui->enclosureList->addItem(item);
     }
 
     const bool empty = m_enclosures.isEmpty();
