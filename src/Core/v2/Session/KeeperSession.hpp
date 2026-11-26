@@ -2,10 +2,12 @@
 #include <QList>
 #include <QString>
 #include <optional>
+#include <variant>
 #include "Core/Entities/Animal.hpp"
 #include "Core/Entities/Enclosure.hpp"
 #include "Core/Entities/Ids.hpp"
 #include "Core/Entities/Ration.hpp"
+#include "LayerAssembler.hpp"
 #include "EmployeeSession.hpp"
 
 class KeeperRepo;
@@ -18,7 +20,7 @@ public:
     };
 
     struct EnclosureLayer {
-        EnclosureId enclosureId;
+		Enclosure enclosure;
         QList<Animal> animals;
     };
 
@@ -27,11 +29,11 @@ public:
         Ration ration;
     };
 
-    explicit KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent = nullptr);
+    using GlobalLayerState    = LayerState<GlobalLayer>;
+    using EnclosureLayerState = LayerState<EnclosureLayer>;
+    using AnimalLayerState    = LayerState<AnimalLayer>;
 
-    const GlobalLayer& globalLayer() const { return m_globalLayer; }
-    const std::optional<EnclosureLayer>& enclosureLayer() const { return m_enclosureLayer; }
-    const std::optional<AnimalLayer>& animalLayer() const { return m_animalLayer; }
+    explicit KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent = nullptr);
 
 public slots:
 	// UI API
@@ -42,9 +44,9 @@ public slots:
 
 signals:
 	// UI API
-    void globalLayerChanged(const KeeperSession::GlobalLayer& layer);
-    void enclosureLayerChanged(const std::optional<KeeperSession::EnclosureLayer>& layer);
-    void animalLayerChanged(const std::optional<KeeperSession::AnimalLayer>& layer);
+    void globalLayerChanged(const KeeperSession::GlobalLayerState& state);
+    void enclosureLayerChanged(const KeeperSession::EnclosureLayerState& state);
+    void animalLayerChanged(const KeeperSession::AnimalLayerState& state);
     void feedingRegistered();
 
 protected:
@@ -55,27 +57,29 @@ protected:
 private slots:
 	// Repo API
     void onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures);
-    void onAnimalsInEnclosureLoaded(RequestId reqId, EnclosureId enclosureId, const QList<Animal>& animals);
+    void onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure);
+    void onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const QList<Animal>& animals);
     void onAnimalLoaded(RequestId reqId, std::optional<Animal> animal);
     void onRationLoaded(RequestId reqId, std::optional<Ration> ration);
     void onFeedingRegistered(RequestId reqId);
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
-    void resetGlobalLayer();
-    void resetEnclosureLayer();
-    void resetAnimalLayer();
+    enum class LayerStep { Head, Details };
+
+    void reloadLoadedLayers();
 
     KeeperRepo* m_repo;
 
-    GlobalLayer m_globalLayer;
-    std::optional<EnclosureLayer> m_enclosureLayer;
-    std::optional<AnimalLayer> m_animalLayer;
+    LayerLoader<GlobalLayer, QList<Enclosure>> m_globalLoader;
+    LayerLoader<EnclosureLayer, Enclosure, QList<Animal>> m_enclosureLoader;
+    LayerLoader<AnimalLayer, Animal, Ration> m_animalLoader;
 
 	//For private slots
 	enum class Req {
         Global,
-        Enclosure,
+        EnclosureHead,
+        EnclosureAnimals,
         Animal,
         Ration,
         Feeding,

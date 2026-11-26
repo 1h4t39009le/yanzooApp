@@ -1,0 +1,19 @@
+#include "SqlSessionFactory.hpp"
+#include "Core/Session/KeeperSession.hpp"
+#include "Core/Sql/Repo/SqlKeeperRepo.hpp"
+#include <utility>
+
+SqlSessionFactory::SqlSessionFactory(DbConnection* db)
+	: m_db{std::move(db)}
+{}
+
+EmployeeSession* SqlSessionFactory::createSession(Employee employee, QObject* parent){
+	switch(employee.role()){
+		case EmployeeRole::Keeper: {
+			auto *repo = new SqlKeeperRepo(m_db);
+			return new KeeperSession(std::move(employee), repo, parent);
+		}
+		default:
+			return nullptr;
+	}
+}

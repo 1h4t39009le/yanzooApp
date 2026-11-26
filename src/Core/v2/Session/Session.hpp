@@ -1,12 +1,22 @@
 #pragma once
 #include <QObject>
 #include <QString>
-#include <initializer_list>
-#include <vector>
-#include "Core/Entities/Ids.hpp"
+#include <algorithm>
 #include <array>
 #include <concepts>
+#include <cstddef>
 #include <cstdint>
+#include <functional>
+#include <optional>
+#include <tuple>
+#include <type_traits>
+#include <utility>
+#include "Core/Entities/Ids.hpp"
+
+template <typename E>
+concept RequestEnum = std::is_enum_v<E> && requires {
+    { E::Count } -> std::convertible_to<E>;
+};
 
 class Session : public QObject {
     Q_OBJECT
@@ -17,7 +27,9 @@ signals:
     void errorOccurred(const QString& message);
 
 protected:
-    explicit Session(QObject* parent = nullptr) : QObject(parent) {}
+    explicit Session(QObject* parent = nullptr)
+        : QObject(parent)
+    {}
 
     struct RequestSlot {
         RequestId id{0};
@@ -28,11 +40,13 @@ protected:
             inFlight = false;
         }
 
-        bool accept(RequestId responseId) noexcept {
-			if (!inFlight || id != responseId) return false;
-			reset();
-			return true;
-		}
+        [[nodiscard]] bool accept(RequestId responseId) noexcept {
+            if (!inFlight || id.value == 0 || id != responseId) {
+                return false;
+            }
+            reset();
+            return true;
+        }
     };
 
     RequestId track(RequestSlot& slot) noexcept {
@@ -40,30 +54,34 @@ protected:
         slot.inFlight = true;
         return slot.id;
     }
-	
-	template <typename E>
-	concept RequestEnum = std::is_enum_v<E> && requires {
-		{ E::Count } -> std::convertible_to<E>;
-	};
-	
-	template <RequestEnum Enum>
-	class RequestGroup {
-	public:
-		RequestSlot& operator[](Enum key) noexcept {
-			return m_slots[static_cast<std::size_t>(key)];
-		}
 
-		const RequestSlot& operator[](Enum key) const noexcept {
-			return m_slots[static_cast<std::size_t>(key)];
-		}
+    template <RequestEnum Enum>
+    class RequestGroup {
+    public:
+        RequestSlot& operator[](Enum key) noexcept {
+            return m_slots[static_cast<std::size_t>(key)];
+        }
 
-		void resetAll() noexcept {
-			std::ranges::for_each(m_slots, &RequestSlot::reset);
-		}
+        const RequestSlot& operator[](Enum key) const noexcept {
+            return m_slots[static_cast<std::size_t>(key)];
+        }
 
-	private:
-		std::array<RequestSlot, static_cast<std::size_t>(Enum::Count)> m_slots{};
-	};
+        [[nodiscard]] std::optional<Enum> acceptAny(RequestId responseId) noexcept {
+            for (std::size_t i = 0; i < m_slots.size(); ++i) {
+                if (m_slots[i].accept(responseId)) {
+                    return static_cast<Enum>(i);
+                }
+            }
+            return std::nullopt;
+        }
+
+        void resetAll() noexcept {
+            std::ranges::for_each(m_slots, &RequestSlot::reset);
+        }
+
+    private:
+        std::array<RequestSlot, static_cast<std::size_t>(Enum::Count)> m_slots{};
+    };
 
 private:
     std::uint64_t m_lastRequestId{0};

@@ -11,5 +11,4 @@ struct Animal {
     QString gender;
     int age{0};
     int hoursSinceFed{0};
-    int fedTodayCount{0};
 };

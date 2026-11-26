@@ -15,6 +15,7 @@ public:
 
 public slots:
     virtual void requestAssignedEnclosures(RequestId reqId, EmployeeId employeeId) = 0;
+    virtual void requestEnclosure(RequestId reqId, EnclosureId enclosureId) = 0;
     virtual void requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId) = 0;
     virtual void requestAnimal(RequestId reqId, AnimalId animalId) = 0;
     virtual void requestRation(RequestId reqId, RationId rationId) = 0;
@@ -22,6 +23,7 @@ public slots:
 
 signals:
     void assignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures);
+    void enclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure);
     void animalsInEnclosureLoaded(RequestId reqId, EnclosureId enclosureId, const QList<Animal>& animals);
     void animalLoaded(RequestId reqId, std::optional<Animal> animal);
     void rationLoaded(RequestId reqId, std::optional<Ration> ration);

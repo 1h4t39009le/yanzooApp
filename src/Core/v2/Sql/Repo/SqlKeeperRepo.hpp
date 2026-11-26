@@ -10,6 +10,7 @@ public:
 
 public slots:
     void requestAssignedEnclosures(RequestId reqId, EmployeeId employeeId) override;
+    void requestEnclosure(RequestId reqId, EnclosureId enclosureId) override;
     void requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId) override;
     void requestAnimal(RequestId reqId, AnimalId animalId) override;
     void requestRation(RequestId reqId, RationId rationId) override;
