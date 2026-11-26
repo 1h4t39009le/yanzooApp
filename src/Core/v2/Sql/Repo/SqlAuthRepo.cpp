@@ -1,4 +1,5 @@
 #include "SqlAuthRepo.hpp"
+#include <QSqlError>
 #include <QVariant>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
 
@@ -18,13 +19,16 @@ void SqlAuthRepo::searchEmployee(RequestId reqId, const QString& login)
     }
 
     query->prepare(
-        u8"SELECT employee_id, position "
-        u8"FROM Employee "
-        u8"WHERE full_name = :login AND condition = N'Действующий'"
+        "SELECT l.employee_id, e.position "
+        "FROM LoginTable l "
+        "LEFT JOIN Employee e ON e.employee_id = l.employee_id "
+        "AND e.condition = N'Действующий' "
+        "WHERE l.login = :login"_L1
     );
     query->bindValue(":login"_L1, login);
 
-    if (!execQuery(this, *query, reqId)) {
+    if (!query->exec()) {
+        emit errorOccurred(reqId, tr("Authorization error: %1").arg(query->lastError().text()));
         return;
     }
 
@@ -33,13 +37,21 @@ void SqlAuthRepo::searchEmployee(RequestId reqId, const QString& login)
         return;
     }
 
-    const auto id = EmployeeId{ query->value(0).toULongLong() };
-    const auto role = parseEmployeeRole(query->value(1).toString());
+    const auto employeeId = EmployeeId{ query->value(0).toULongLong() };
 
-    if (!role.has_value()) {
-        emit errorOccurred(reqId, tr("Unknown employee role in database."));
+    if (query->value(1).isNull()) {
+        emit errorOccurred(reqId, tr("Active employee %1 was not found.")
+                                       .arg(static_cast<qulonglong>(employeeId.value)));
         return;
     }
 
-    emit searchFinished(reqId, EmployeeInfo{ id, *role });
+    const QString position = query->value(1).toString();
+    const auto role = parseEmployeeRole(position);
+    if (!role.has_value()) {
+        emit errorOccurred(reqId, tr("Unknown employee role in database: %1")
+                                       .arg(position));
+        return;
+    }
+
+    emit searchFinished(reqId, EmployeeInfo{employeeId, *role});
 }
