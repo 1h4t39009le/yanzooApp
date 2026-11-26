@@ -1,9 +1,12 @@
 #include "MainPage.hpp"
 #include "ui_MainPage.h"
 
+#include <QLayout>
 #include <QMessageBox>
+#include <QVBoxLayout>
 
 #include "Login.hpp"
+#include "Roles/Keeper/MainWidget.hpp"
 #include "Language/LanguageManager.hpp"
 #include "Theme/ThemeManager.hpp"
 #include "Core/Session/AuthSession.hpp"
@@ -15,6 +18,10 @@ MainPage::MainPage(QWidget *parent)
     , ui(std::make_unique<Ui::MainPage>())
 {
     ui->setupUi(this);
+
+    // Страница роли создаётся только после логина и удаляется при выходе.
+    auto *roleLayout = new QVBoxLayout(ui->roleHost);
+    roleLayout->setContentsMargins(0, 0, 0, 0);
 
     // Первой в стеке идёт страница входа: элементы сессии (карточка профиля
     // и выход) появляются только после успешной авторизации.
@@ -66,12 +73,21 @@ void MainPage::onSignedIn(EmployeeSession *session)
     connect(session, &Session::errorOccurred,
             this, &MainPage::onSessionError);
 
-    // v2 пока поддерживает только роль кипера.
+    if (m_rolePage) {
+        ui->roleHost->layout()->removeWidget(m_rolePage);
+        m_rolePage->setParent(nullptr);
+        m_rolePage->deleteLater();
+        m_rolePage = nullptr;
+    }
+
+    // v2 пока поддерживает только роль кипера: создаём только её страницу.
     if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
-        ui->keeperPage->setSession(keeper);
-        ui->roleStack->setCurrentWidget(ui->keeperPage);
+        auto *page = new KeeperMainWidget(ui->roleHost);
+        ui->roleHost->layout()->addWidget(page);
+        m_rolePage = page;
+        page->setSession(keeper);
+        ui->roleStack->setCurrentWidget(ui->roleHost);
     } else {
-        ui->keeperPage->setSession(nullptr);
         ui->roleStack->setCurrentWidget(ui->welcomePage);
     }
 }
@@ -113,7 +129,15 @@ void MainPage::onLoginRequested(const QString &login)
 
 void MainPage::onSignOutClicked()
 {
-    ui->keeperPage->setSession(nullptr);
+    if (auto *keeperPage = qobject_cast<KeeperMainWidget *>(m_rolePage)) {
+        keeperPage->setSession(nullptr);
+    }
+    if (m_rolePage) {
+        ui->roleHost->layout()->removeWidget(m_rolePage);
+        m_rolePage->setParent(nullptr);
+        m_rolePage->deleteLater();
+        m_rolePage = nullptr;
+    }
 
     if (m_employee) {
         m_employee->signOut();   // сам удалится через deleteLater()

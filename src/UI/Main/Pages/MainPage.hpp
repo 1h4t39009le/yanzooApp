@@ -45,6 +45,7 @@ private:
 
     AuthSession *m_auth = nullptr;
     EmployeeSession *m_employee = nullptr;
+    QWidget *m_rolePage = nullptr;   // создаётся на логин, удаляется на выход
     std::unique_ptr<Ui::MainPage> ui;
 };
 
