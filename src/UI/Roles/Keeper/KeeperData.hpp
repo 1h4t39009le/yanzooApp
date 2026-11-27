@@ -6,7 +6,7 @@
 
 // Представление данных роли «Кипер» на стороне UI.
 //
-// Источник — Core/UserSession/KeeperAccessView. Страницы получают готовый
+// Источник — Core/Session/KeeperSession. Страницы получают готовый
 // список через setEnclosures() и не зависят от Core напрямую.
 //
 // Данные намеренно не содержат готовых подписей: количество животных — это
@@ -32,7 +32,6 @@ struct AnimalInfo {
 struct AnimalDetails {
     AnimalInfo base;
     QString feedingFrequency;
-    int fedTodayCount = 0;
     QString rationName;
 };
 

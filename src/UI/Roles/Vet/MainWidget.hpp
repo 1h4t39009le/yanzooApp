@@ -23,7 +23,7 @@ public:
     explicit VetMainWidget(QWidget *parent = nullptr);
     ~VetMainWidget() override;
 
-    // Вьюха принадлежит Core (UserSession): виджет только читает её
+    // Вьюха принадлежит Core v1: виджет только читает её
     // и подписывается на сигналы, но не удаляет.
     void setAccess(VetAccessView *view);
 

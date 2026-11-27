@@ -6,7 +6,7 @@
 
 // Представление данных роли «Ветеринарный врач» на стороне UI.
 //
-// Источник — Core/UserSession/VetAccessView. Страницы получают готовые списки
+// Источник — Core/v1/VetAccessView. Страницы получают готовые списки
 // через setEvents()/setHistory() и не зависят от Core напрямую.
 namespace VetData {
 

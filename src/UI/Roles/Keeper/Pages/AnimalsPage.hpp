@@ -14,7 +14,7 @@ class AnimalsPage;
 // Список животных выбранного вольера.
 //
 // Данные странице передаёт KeeperMainWidget: Core отдаёт их сигналом
-// KeeperAccessView::animalsLoaded() после selectEnclosure().
+// KeeperSession::enclosureLayerChanged() после selectEnclosure().
 class AnimalsPage : public TrWidget
 {
     Q_OBJECT

@@ -14,7 +14,7 @@ class FeedingPage;
 // Карточка выбранного животного и регистрация кормления.
 //
 // Данные приходят из KeeperMainWidget (адаптер Core -> UI): Core отдаёт их
-// сигналом KeeperAccessView::animalDetailsLoaded(). Сам факт кормления
+// сигналом KeeperSession::animalLayerChanged(). Сам факт кормления
 // страница не записывает — она только сообщает о нём сигналом.
 class FeedingPage : public TrWidget
 {

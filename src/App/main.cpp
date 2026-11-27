@@ -30,7 +30,7 @@ int main(int argc, char *argv[])
     ThemeManager::instance().applyTheme(ThemeManager::Light);
     LanguageManager::instance().applySystemLanguage();
 
-    // v2: отдельное имя соединения, чтобы не конфликтовать с v1 UserSession.
+    // v2: отдельное имя соединения для ядра.
     auto v2Database = QSqlDatabase::addDatabase("QODBC", "YanZooV2Connection");
     v2Database.setDatabaseName(
         "DRIVER={ODBC Driver 17 for SQL Server};"

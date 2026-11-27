@@ -67,12 +67,7 @@ void MainPage::onSignedIn(EmployeeSession *session)
     connect(session, &Session::errorOccurred,
             this, &MainPage::onSessionError);
 
-    if (m_rolePage) {
-        ui->roleStack->removeWidget(m_rolePage);
-        m_rolePage->setParent(nullptr);
-        m_rolePage->deleteLater();
-        m_rolePage = nullptr;
-    }
+    clearRolePage();
 
     // v2 пока поддерживает только роль кипера: создаём только её страницу.
     if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
@@ -123,15 +118,7 @@ void MainPage::onLoginRequested(const QString &login)
 
 void MainPage::onSignOutClicked()
 {
-    if (auto *keeperPage = qobject_cast<KeeperMainWidget *>(m_rolePage)) {
-        keeperPage->setSession(nullptr);
-    }
-    if (m_rolePage) {
-        ui->roleStack->removeWidget(m_rolePage);
-        m_rolePage->setParent(nullptr);
-        m_rolePage->deleteLater();
-        m_rolePage = nullptr;
-    }
+    clearRolePage();
 
     if (m_employee) {
         m_employee->signOut();   // сам удалится через deleteLater()
@@ -141,6 +128,18 @@ void MainPage::onSignOutClicked()
     setSessionUiVisible(false);
     ui->loginPage->resetForm();
     ui->roleStack->setCurrentWidget(ui->loginPage);
+}
+
+void MainPage::clearRolePage()
+{
+    if (!m_rolePage) {
+        return;
+    }
+
+    ui->roleStack->removeWidget(m_rolePage);
+    m_rolePage->setParent(nullptr);
+    m_rolePage->deleteLater();
+    m_rolePage = nullptr;
 }
 
 void MainPage::setSessionUiVisible(bool visible)

@@ -35,17 +35,9 @@ void KeeperMainWidget::setSession(KeeperSession *session)
 
     m_session = session;
 
-    // Любая сессия начинается со списка вольеров: после signOut() стек не
-    // должен оставаться на странице животного или кормления прошлого пользователя.
+    // Любая сессия начинается со списка вольеров.
     ui->pageStack->setCurrentWidget(m_enclosurePage);
     updateNavigation();
-
-    if (!m_session) {
-        m_enclosurePage->setEnclosures({});
-        m_animalsPage->setAnimals({});
-        m_feedingPage->setAnimalDetails({}, {});
-        return;
-    }
 
     connect(m_session, &KeeperSession::globalLayerChanged,
             this, &KeeperMainWidget::onGlobalLayer);
@@ -128,8 +120,6 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &stat
                         layer->animal.hoursSinceFed};
         details.feedingFrequency = layer->ration.frequency;
         details.rationName = layer->ration.name;
-        // v2 больше не присылает fedTodayCount — считаем 0.
-        details.fedTodayCount = 0;
 
         QList<KeeperData::RationIngredient> ingredients;
         ingredients.reserve(layer->ration.ingredients.size());

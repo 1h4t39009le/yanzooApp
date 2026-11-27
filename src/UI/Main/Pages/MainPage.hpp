@@ -41,6 +41,7 @@ protected:
     void retranslateUi() override;
 
 private:
+    void clearRolePage();
     void setSessionUiVisible(bool visible);
 
     AuthSession *m_auth = nullptr;
