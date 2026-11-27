@@ -114,8 +114,6 @@
        </item>
       </layout>
      </widget>
-     <widget class="QWidget" name="roleHost"/>
-     
     </widget>
    </item>
    <item>

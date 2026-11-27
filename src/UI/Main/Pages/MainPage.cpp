@@ -1,9 +1,7 @@
 #include "MainPage.hpp"
 #include "ui_MainPage.h"
 
-#include <QLayout>
 #include <QMessageBox>
-#include <QVBoxLayout>
 
 #include "Login.hpp"
 #include "Roles/Keeper/MainWidget.hpp"
@@ -18,10 +16,6 @@ MainPage::MainPage(QWidget *parent)
     , ui(std::make_unique<Ui::MainPage>())
 {
     ui->setupUi(this);
-
-    // Страница роли создаётся только после логина и удаляется при выходе.
-    auto *roleLayout = new QVBoxLayout(ui->roleHost);
-    roleLayout->setContentsMargins(0, 0, 0, 0);
 
     // Первой в стеке идёт страница входа: элементы сессии (карточка профиля
     // и выход) появляются только после успешной авторизации.
@@ -74,7 +68,7 @@ void MainPage::onSignedIn(EmployeeSession *session)
             this, &MainPage::onSessionError);
 
     if (m_rolePage) {
-        ui->roleHost->layout()->removeWidget(m_rolePage);
+        ui->roleStack->removeWidget(m_rolePage);
         m_rolePage->setParent(nullptr);
         m_rolePage->deleteLater();
         m_rolePage = nullptr;
@@ -82,11 +76,11 @@ void MainPage::onSignedIn(EmployeeSession *session)
 
     // v2 пока поддерживает только роль кипера: создаём только её страницу.
     if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
-        auto *page = new KeeperMainWidget(ui->roleHost);
-        ui->roleHost->layout()->addWidget(page);
+        auto *page = new KeeperMainWidget(this);
+        ui->roleStack->insertWidget(2, page);
         m_rolePage = page;
         page->setSession(keeper);
-        ui->roleStack->setCurrentWidget(ui->roleHost);
+        ui->roleStack->setCurrentWidget(page);
     } else {
         ui->roleStack->setCurrentWidget(ui->welcomePage);
     }
@@ -133,7 +127,7 @@ void MainPage::onSignOutClicked()
         keeperPage->setSession(nullptr);
     }
     if (m_rolePage) {
-        ui->roleHost->layout()->removeWidget(m_rolePage);
+        ui->roleStack->removeWidget(m_rolePage);
         m_rolePage->setParent(nullptr);
         m_rolePage->deleteLater();
         m_rolePage = nullptr;

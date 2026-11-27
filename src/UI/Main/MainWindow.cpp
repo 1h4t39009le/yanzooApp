@@ -5,7 +5,7 @@
 MainWindow::MainWindow(AuthSession *session, QWidget *parent)
     : QMainWindow(parent)
 {
-    setWindowTitle(QStringLiteral("yanzoo"));
+    setWindowTitle(u8"yanzoo");
     setMinimumSize(900, 600);
     resize(1100, 700);
 
