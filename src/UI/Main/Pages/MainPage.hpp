@@ -30,12 +30,15 @@ public:
 private slots:
 	void onSignInRequested(const QString &login);
     void onSignedIn(EmployeeSession *session);
+	void onSignedOut();
 	
     void onSessionError(const QString &message);
 	
     void onThemeButtonToggled(bool dark);
     void onLanguageButtonClicked();
     void onSignOutClicked();
+	
+	
 
 protected:
     void retranslateUi() override;

@@ -66,6 +66,8 @@ void MainPage::onSignedIn(EmployeeSession *session)
     m_employee = session;
     connect(session, &Session::errorOccurred,
             this, &MainPage::onSessionError);
+    connect(session, &EmployeeSession::signedOut,
+            this, &MainPage::onSignedOut);
 
     clearRolePage();
 
@@ -118,10 +120,17 @@ void MainPage::onSignInRequested(const QString &login)
 
 void MainPage::onSignOutClicked()
 {
+    if (m_employee) {
+        m_employee->signOut();   // сигнал signedOut сам сделает уборку UI
+    }
+}
+
+void MainPage::onSignedOut()
+{
     clearRolePage();
 
     if (m_employee) {
-        m_employee->signOut();   // сам удалится через deleteLater()
+        disconnect(m_employee, nullptr, this, nullptr);
         m_employee = nullptr;
     }
 
