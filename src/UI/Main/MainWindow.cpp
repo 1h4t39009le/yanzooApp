@@ -1,6 +1,7 @@
 #include "MainWindow.hpp"
 
 #include "Pages/MainPage.hpp"
+#include "Core/Session/AuthSession.hpp"
 
 MainWindow::MainWindow(AuthSession *session, QWidget *parent)
     : QMainWindow(parent)

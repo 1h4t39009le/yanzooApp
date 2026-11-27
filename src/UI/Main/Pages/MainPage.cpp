@@ -10,6 +10,7 @@
 #include "Core/Session/AuthSession.hpp"
 #include "Core/Session/EmployeeSession.hpp"
 #include "Core/Session/KeeperSession.hpp"
+#include "Core/Session/Session.hpp"
 
 MainPage::MainPage(QWidget *parent)
     : TrWidget(parent)
@@ -36,51 +37,64 @@ MainPage::MainPage(QWidget *parent)
 
 MainPage::~MainPage() = default;
 
-void MainPage::setSession(AuthSession *session)
+void MainPage::setSession(Session *session)
 {
-    if (m_auth == session) {
+    // Ядро: живёт всё приложение, просто подписываемся на его сигналы.
+    if (auto *auth = qobject_cast<AuthSession *>(session)) {
+        if (m_auth == auth) {
+            return;
+        }
+        setSession(nullptr);   // сбросить предыдущую видимую сессию
+
+        m_auth = auth;
+        connect(m_auth, &AuthSession::signedIn,
+                this, [this](EmployeeSession *employee) { setSession(employee); });
+        connect(m_auth, &Session::errorOccurred,
+                this, &MainPage::onSessionError);
         return;
     }
 
-    if (m_auth) {
-        disconnect(m_auth, nullptr, this, nullptr);
+    // Сменяемая сессия: сначала убрать старую страницу и связи.
+    if (m_rolePage) {
+        ui->roleStack->removeWidget(m_rolePage);
+        m_rolePage->setParent(nullptr);
+        m_rolePage->deleteLater();
+        m_rolePage = nullptr;
+    }
+    if (m_employee) {
+        disconnect(m_employee, nullptr, this, nullptr);
+        m_employee = nullptr;
     }
 
-    m_auth = session;
-    if (!m_auth) {
+    if (auto *employee = qobject_cast<EmployeeSession *>(session)) {
+        m_employee = employee;
+        connect(employee, &Session::errorOccurred,
+                this, &MainPage::onSessionError);
+        connect(employee, &EmployeeSession::signedOut,
+                this, [this] { setSession(nullptr); });
+
+        ui->loginPage->setLoginInProgress(false);
+        ui->loginPage->resetForm();
+        setSessionUiVisible(true);
+
+        // v2 пока поддерживает только роль кипера.
+        if (auto *keeper = qobject_cast<KeeperSession *>(employee)) {
+            auto *page = new KeeperMainWidget(this);
+            ui->roleStack->insertWidget(2, page);
+            m_rolePage = page;
+            page->setSession(keeper);
+            ui->roleStack->setCurrentWidget(page);
+        } else {
+            ui->roleStack->setCurrentWidget(ui->welcomePage);
+        }
         return;
     }
 
-    connect(m_auth, &AuthSession::signedIn,
-            this, &MainPage::onSignedIn);
-    connect(m_auth, &Session::errorOccurred,
-            this, &MainPage::onSessionError);
-}
-
-void MainPage::onSignedIn(EmployeeSession *session)
-{
+    // nullptr: сессии на экране нет — возвращаем форму входа.
     ui->loginPage->setLoginInProgress(false);
     ui->loginPage->resetForm();
-    setSessionUiVisible(true);
-
-    m_employee = session;
-    connect(session, &Session::errorOccurred,
-            this, &MainPage::onSessionError);
-    connect(session, &EmployeeSession::signedOut,
-            this, &MainPage::onSignedOut);
-
-    clearRolePage();
-
-    // v2 пока поддерживает только роль кипера: создаём только её страницу.
-    if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
-        auto *page = new KeeperMainWidget(this);
-        ui->roleStack->insertWidget(2, page);
-        m_rolePage = page;
-        page->setSession(keeper);
-        ui->roleStack->setCurrentWidget(page);
-    } else {
-        ui->roleStack->setCurrentWidget(ui->welcomePage);
-    }
+    setSessionUiVisible(false);
+    ui->roleStack->setCurrentWidget(ui->loginPage);
 }
 
 void MainPage::onSessionError(const QString &message)
@@ -121,34 +135,8 @@ void MainPage::onSignInRequested(const QString &login)
 void MainPage::onSignOutClicked()
 {
     if (m_employee) {
-        m_employee->signOut();   // сигнал signedOut сам сделает уборку UI
+        m_employee->signOut();   // signedOut сам вызовет setSession(nullptr)
     }
-}
-
-void MainPage::onSignedOut()
-{
-    clearRolePage();
-
-    if (m_employee) {
-        disconnect(m_employee, nullptr, this, nullptr);
-        m_employee = nullptr;
-    }
-
-    setSessionUiVisible(false);
-    ui->loginPage->resetForm();
-    ui->roleStack->setCurrentWidget(ui->loginPage);
-}
-
-void MainPage::clearRolePage()
-{
-    if (!m_rolePage) {
-        return;
-    }
-
-    ui->roleStack->removeWidget(m_rolePage);
-    m_rolePage->setParent(nullptr);
-    m_rolePage->deleteLater();
-    m_rolePage = nullptr;
 }
 
 void MainPage::setSessionUiVisible(bool visible)

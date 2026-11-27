@@ -10,6 +10,7 @@ namespace Ui {
 class MainPage;
 }
 
+class Session;
 class AuthSession;
 class EmployeeSession;
 
@@ -25,26 +26,24 @@ class MainPage : public TrWidget
 public:
     explicit MainPage(QWidget *parent = nullptr);
     ~MainPage() override;
-    void setSession(AuthSession *session);
+
+    // Единая точка смены сессии:
+    //   AuthSession     — подключение к ядру, живёт всё приложение;
+    //   EmployeeSession — сессия, видимая на экране, живёт до signOut;
+    //   nullptr         — вернуться на экран входа.
+    void setSession(Session *session);
 
 private slots:
-	void onSignInRequested(const QString &login);
-    void onSignedIn(EmployeeSession *session);
-	void onSignedOut();
-	
+    void onSignInRequested(const QString &login);
+    void onSignOutClicked();
     void onSessionError(const QString &message);
-	
     void onThemeButtonToggled(bool dark);
     void onLanguageButtonClicked();
-    void onSignOutClicked();
-	
-	
 
 protected:
     void retranslateUi() override;
 
 private:
-    void clearRolePage();
     void setSessionUiVisible(bool visible);
 
     AuthSession *m_auth = nullptr;
