@@ -14,7 +14,6 @@ public slots:
     void signOut() {
         if (m_signingOut) return;
 		m_signingOut = true;
-        onSigningOut();
         emit signedOut();
         deleteLater();
     }
@@ -27,8 +26,6 @@ protected:
         : Session(parent)
         , m_employee{std::move(employee)}
     {}
-
-    virtual void onSigningOut() = 0;
 
 private:
     Employee m_employee;

@@ -25,16 +25,16 @@ class MainPage : public TrWidget
 public:
     explicit MainPage(QWidget *parent = nullptr);
     ~MainPage() override;
-
-    // Подключает Core v2: авторизация через AuthSession, роль — через signedIn.
     void setSession(AuthSession *session);
 
 private slots:
+	void onSignInRequested(const QString &login);
     void onSignedIn(EmployeeSession *session);
+	
     void onSessionError(const QString &message);
+	
     void onThemeButtonToggled(bool dark);
     void onLanguageButtonClicked();
-    void onLoginRequested(const QString &login);
     void onSignOutClicked();
 
 protected:

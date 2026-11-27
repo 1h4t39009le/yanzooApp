@@ -49,11 +49,6 @@ signals:
     void animalLayerChanged(const KeeperSession::AnimalLayerState& state);
     void feedingRegistered();
 
-protected:
-    void onSigningOut() override {
-        m_reqs.resetAll();
-    }
-
 private slots:
 	// Repo API
     void onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures);

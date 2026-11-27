@@ -31,7 +31,7 @@ MainPage::MainPage(QWidget *parent)
 
     // Страница входа сама проверяет ввод и отдаёт логин сигналом.
     connect(ui->loginPage, &Login::loginRequested,
-            this, &MainPage::onLoginRequested);
+            this, &MainPage::onSignInRequested);
 }
 
 MainPage::~MainPage() = default;
@@ -106,7 +106,7 @@ void MainPage::onLanguageButtonClicked()
     manager.applyLanguage(languages[(current + 1) % languages.size()]);
 }
 
-void MainPage::onLoginRequested(const QString &login)
+void MainPage::onSignInRequested(const QString &login)
 {
     if (!m_auth) {
         return;
