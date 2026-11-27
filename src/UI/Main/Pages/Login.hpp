@@ -18,8 +18,6 @@ public:
     explicit Login(QWidget *parent = nullptr);
     ~Login() override;
 
-    // Пока Core ищет сотрудника, кнопка и поле блокируются.
-    void setLoginInProgress(bool inProgress);
     // Возврат к вводу после выхода из роли.
     void resetForm();
 

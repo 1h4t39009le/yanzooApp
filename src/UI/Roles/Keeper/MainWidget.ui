@@ -90,10 +90,30 @@
        <verstretch>1</verstretch>
       </sizepolicy>
      </property>
+     <widget class="EnclosurePage" name="enclosurePage"/>
+     <widget class="AnimalsPage" name="animalsPage"/>
+     <widget class="FeedingPage" name="feedingPage"/>
     </widget>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>EnclosurePage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/EnclosurePage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>AnimalsPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/AnimalsPage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>FeedingPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/FeedingPage.hpp</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

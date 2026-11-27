@@ -9,37 +9,16 @@
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
 
-KeeperMainWidget::KeeperMainWidget(QWidget *parent)
+KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::KeeperMainWidget>())
+    , m_session(session)
 {
     ui->setupUi(this);
 
-    setupPages();
+//Session
 
-    connect(ui->backButton, &QPushButton::clicked, this, &KeeperMainWidget::goBack);
-
-    updateNavigation();
-}
-
-KeeperMainWidget::~KeeperMainWidget() = default;
-
-void KeeperMainWidget::setSession(KeeperSession *session)
-{
-    if (m_session == session) {
-        return;
-    }
-    if (m_session) {
-        disconnect(m_session, nullptr, this, nullptr);
-    }
-
-    m_session = session;
-
-    // Любая сессия начинается со списка вольеров.
-    ui->pageStack->setCurrentWidget(m_enclosurePage);
-    updateNavigation();
-
-    connect(m_session, &KeeperSession::globalLayerChanged,
+	connect(m_session, &KeeperSession::globalLayerChanged,
             this, &KeeperMainWidget::onGlobalLayer);
     connect(m_session, &KeeperSession::enclosureLayerChanged,
             this, &KeeperMainWidget::onEnclosureLayer);
@@ -49,29 +28,21 @@ void KeeperMainWidget::setSession(KeeperSession *session)
             this, [this](const QString &message) {
                 QMessageBox::critical(this, tr("Data Error"), message);
             });
+//Page children
+    connect(ui->enclosurePage, &EnclosurePage::enclosureSelected,
+            this, &KeeperMainWidget::onEnclosureSelected);
+    connect(ui->animalsPage, &AnimalsPage::animalSelected,
+            this, &KeeperMainWidget::onAnimalSelected);
+    connect(ui->feedingPage, &FeedingPage::feedingRequested,
+            this, &KeeperMainWidget::onFeedingRequested);
+//Ui elements
+    connect(ui->backButton, &QPushButton::clicked, this, &KeeperMainWidget::goBack);
 
-    // Обновлённый слой придёт синхронно сигналом globalLayerChanged().
+	goPage(ui->enclosurePage);
     m_session->refreshGlobal();
 }
 
-void KeeperMainWidget::setupPages()
-{
-    m_enclosurePage = new EnclosurePage(ui->pageStack);
-    m_animalsPage = new AnimalsPage(ui->pageStack);
-    m_feedingPage = new FeedingPage(ui->pageStack);
-
-    ui->pageStack->addWidget(m_enclosurePage);
-    ui->pageStack->addWidget(m_animalsPage);
-    ui->pageStack->addWidget(m_feedingPage);
-    ui->pageStack->setCurrentWidget(m_enclosurePage);
-
-    connect(m_enclosurePage, &EnclosurePage::enclosureSelected,
-            this, &KeeperMainWidget::onEnclosureSelected);
-    connect(m_animalsPage, &AnimalsPage::animalSelected,
-            this, &KeeperMainWidget::onAnimalSelected);
-    connect(m_feedingPage, &FeedingPage::feedingRequested,
-            this, &KeeperMainWidget::onFeedingRequested);
-}
+KeeperMainWidget::~KeeperMainWidget() = default;
 
 void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &state)
 {
@@ -83,9 +54,9 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &stat
                           enclosure.name,
                           enclosure.animalCount});
         }
-        m_enclosurePage->setEnclosures(items);
+        ui->enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        m_enclosurePage->setEnclosures({});
+        ui->enclosurePage->setEnclosures({});
     }
 }
 
@@ -102,9 +73,9 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState
                           animal.age,
                           animal.hoursSinceFed});
         }
-        m_animalsPage->setAnimals(items);
+        ui->animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        m_animalsPage->setAnimals({});
+        ui->animalsPage->setAnimals({});
     }
 }
 
@@ -128,59 +99,46 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &stat
                                 QStringLiteral("%1 %2").arg(item.amount).arg(item.unit)});
         }
 
-        m_feedingPage->setAnimalDetails(details, ingredients);
+        ui->feedingPage->setAnimalDetails(details, ingredients);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        m_feedingPage->setAnimalDetails({}, {});
+        ui->feedingPage->setAnimalDetails({}, {});
     }
 }
 
 void KeeperMainWidget::onEnclosureSelected(int enclosureId)
 {
-    if (!m_session) {
-        return;
-    }
-
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    ui->pageStack->setCurrentWidget(m_animalsPage);
-    updateNavigation();
+    goPage(ui->animalsPage);
 }
 
 void KeeperMainWidget::onAnimalSelected(int animalId)
 {
-    if (!m_session) {
-        return;
-    }
-
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    ui->pageStack->setCurrentWidget(m_feedingPage);
-    updateNavigation();
+    goPage(ui->feedingPage);
 }
 
 void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
 {
-    if (!m_session) {
-        return;
-    }
-
     m_session->registerFeeding(AnimalId{static_cast<std::uint64_t>(animalId)}, notes);
     goBack();
 }
 
-void KeeperMainWidget::goBack()
+void KeeperMainWidget::goPage(QWidget *page)
 {
-    const int index = ui->pageStack->currentIndex();
-    if (index > 0) {
-        ui->pageStack->setCurrentIndex(index - 1);
+    if (!page) {
+        return;
     }
 
-    updateNavigation();
-}
+    ui->pageStack->setCurrentWidget(page);
 
-void KeeperMainWidget::updateNavigation()
-{
     const bool canGoBack = ui->pageStack->currentIndex() > 0;
     ui->backButton->setVisible(canGoBack);
     ui->topBar->setVisible(canGoBack);
+}
+
+void KeeperMainWidget::goBack()
+{
+    goPage(ui->pageStack->widget(ui->pageStack->currentIndex() - 1));
 }
 
 void KeeperMainWidget::retranslateUi()

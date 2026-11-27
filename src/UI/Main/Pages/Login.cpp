@@ -22,16 +22,9 @@ void Login::retranslateUi()
 
 Login::~Login() = default;
 
-void Login::setLoginInProgress(bool inProgress)
-{
-    ui->loginButton->setEnabled(!inProgress);
-    ui->loginLineEdit->setReadOnly(inProgress);
-}
-
 void Login::resetForm()
 {
     ui->loginLineEdit->clear();
-    setLoginInProgress(false);
     ui->loginLineEdit->setFocus();
 }
 

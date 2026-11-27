@@ -10,96 +10,86 @@
 #include "Core/Session/AuthSession.hpp"
 #include "Core/Session/EmployeeSession.hpp"
 #include "Core/Session/KeeperSession.hpp"
-#include "Core/Session/Session.hpp"
 
-MainPage::MainPage(QWidget *parent)
+MainPage::MainPage(AuthSession *auth, QWidget *parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::MainPage>())
+    , m_auth(auth)
 {
     ui->setupUi(this);
 
-    // Первой в стеке идёт страница входа: элементы сессии (карточка профиля
-    // и выход) появляются только после успешной авторизации.
-    ui->roleStack->setCurrentWidget(ui->loginPage);
-    setSessionUiVisible(false);
-
+//Buttons
     connect(ui->themeButton, &QPushButton::toggled,
             this, &MainPage::onThemeButtonToggled);
     connect(ui->langButton, &QPushButton::clicked,
             this, &MainPage::onLanguageButtonClicked);
     connect(ui->signOutButton, &QPushButton::clicked,
-            this, &MainPage::onSignOutClicked);
+            this, &MainPage::onSignOutRequested);
 
-    // Страница входа сама проверяет ввод и отдаёт логин сигналом.
+//LoginPage
     connect(ui->loginPage, &Login::loginRequested,
             this, &MainPage::onSignInRequested);
+
+//AuthSession
+    if (m_auth) {
+        connect(m_auth, &AuthSession::signedIn,
+                this, &MainPage::onSignedIn);
+        connect(m_auth, &AuthSession::errorOccurred,
+                this, &MainPage::onSessionError);
+    }
+	
+	setSessionPage(ui->loginPage, false);
 }
 
 MainPage::~MainPage() = default;
 
-void MainPage::setSession(Session *session)
+void MainPage::onSignedIn(EmployeeSession *session)
 {
-    // Ядро: живёт всё приложение, просто подписываемся на его сигналы.
-    if (auto *auth = qobject_cast<AuthSession *>(session)) {
-        if (m_auth == auth) {
-            return;
-        }
-        setSession(nullptr);   // сбросить предыдущую видимую сессию
-
-        m_auth = auth;
-        connect(m_auth, &AuthSession::signedIn,
-                this, [this](EmployeeSession *employee) { setSession(employee); });
-        connect(m_auth, &Session::errorOccurred,
-                this, &MainPage::onSessionError);
+    if (m_employee || !session) {
         return;
     }
 
-    // Сменяемая сессия: сначала убрать старую страницу и связи.
+    m_employee = session;
+//EmployeeSession
+    connect(session, &EmployeeSession::errorOccurred,
+            this, &MainPage::onSessionError);
+    connect(session, &EmployeeSession::signedOut,
+            this, &MainPage::onSignedOut);
+
+    if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
+        m_rolePage = new KeeperMainWidget(keeper, this);
+        ui->roleStack->insertWidget(2, m_rolePage);
+    }
+	setSessionPage(m_rolePage ? m_rolePage : ui->welcomePage);
+}
+
+void MainPage::onSignedOut()
+{
+    if (!m_employee) {
+        return;
+    }
+
+    disconnect(m_employee, nullptr, this, nullptr);
+    m_employee = nullptr;
+
     if (m_rolePage) {
         ui->roleStack->removeWidget(m_rolePage);
-        m_rolePage->setParent(nullptr);
         m_rolePage->deleteLater();
         m_rolePage = nullptr;
     }
-    if (m_employee) {
-        disconnect(m_employee, nullptr, this, nullptr);
-        m_employee = nullptr;
-    }
 
-    if (auto *employee = qobject_cast<EmployeeSession *>(session)) {
-        m_employee = employee;
-        connect(employee, &Session::errorOccurred,
-                this, &MainPage::onSessionError);
-        connect(employee, &EmployeeSession::signedOut,
-                this, [this] { setSession(nullptr); });
+    setSessionPage(ui->loginPage, false);
+}
 
-        ui->loginPage->setLoginInProgress(false);
-        ui->loginPage->resetForm();
-        setSessionUiVisible(true);
-
-        // v2 пока поддерживает только роль кипера.
-        if (auto *keeper = qobject_cast<KeeperSession *>(employee)) {
-            auto *page = new KeeperMainWidget(this);
-            ui->roleStack->insertWidget(2, page);
-            m_rolePage = page;
-            page->setSession(keeper);
-            ui->roleStack->setCurrentWidget(page);
-        } else {
-            ui->roleStack->setCurrentWidget(ui->welcomePage);
-        }
-        return;
-    }
-
-    // nullptr: сессии на экране нет — возвращаем форму входа.
-    ui->loginPage->setLoginInProgress(false);
+void MainPage::setSessionPage(QWidget *page, bool showSessionUi)
+{
     ui->loginPage->resetForm();
-    setSessionUiVisible(false);
-    ui->roleStack->setCurrentWidget(ui->loginPage);
+    setSessionUiVisible(showSessionUi);
+    ui->roleStack->setCurrentWidget(page);
 }
 
 void MainPage::onSessionError(const QString &message)
 {
-    ui->loginPage->setLoginInProgress(false);
     QMessageBox::critical(this, tr("Error"), message);
 }
 
@@ -127,16 +117,15 @@ void MainPage::onSignInRequested(const QString &login)
     if (!m_auth) {
         return;
     }
-
-    ui->loginPage->setLoginInProgress(true);
     m_auth->signIn(login);
 }
 
-void MainPage::onSignOutClicked()
+void MainPage::onSignOutRequested()
 {
-    if (m_employee) {
-        m_employee->signOut();   // signedOut сам вызовет setSession(nullptr)
-    }
+	if(!m_employee){
+		return;
+	}
+    m_employee->signOut();
 }
 
 void MainPage::setSessionUiVisible(bool visible)

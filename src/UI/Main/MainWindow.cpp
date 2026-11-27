@@ -10,9 +10,8 @@ MainWindow::MainWindow(AuthSession *session, QWidget *parent)
     setMinimumSize(900, 600);
     resize(1100, 700);
 
-    auto *mainPage = new MainPage(this);
+    auto *mainPage = new MainPage(session, this);
     setCentralWidget(mainPage);
-    mainPage->setSession(session);
 }
 
 MainWindow::~MainWindow() = default;
