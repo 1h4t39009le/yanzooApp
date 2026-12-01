@@ -1,8 +1,8 @@
 #include "FeedingPage.hpp"
 #include "ui_FeedingPage.h"
 
-#include <QHBoxLayout>
-#include <QLabel>
+#include "RationRow.hpp"
+
 #include <QLayoutItem>
 
 FeedingPage::FeedingPage(QWidget *parent)
@@ -11,13 +11,10 @@ FeedingPage::FeedingPage(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->rationLayout->setAlignment(Qt::AlignTop);
-    ui->feedButton->setEnabled(false);
-
     connect(ui->feedButton, &QPushButton::clicked,
             this, &FeedingPage::onFeedClicked);
 
-    rebuild();
+    setUnavailable();
 }
 
 FeedingPage::~FeedingPage() = default;
@@ -27,9 +24,24 @@ void FeedingPage::setAnimalDetails(const KeeperData::AnimalDetails &animal,
 {
     m_animal = animal;
     m_ration = ration;
-    m_animalId = animal.base.id;
 
     rebuild();
+}
+
+void FeedingPage::setUnavailable()
+{
+    m_animal = {};
+    m_ration.clear();
+
+    ui->subtitleLabel->clear();
+    ui->statusValue->clear();
+    ui->speciesValue->clear();
+    ui->genderValue->clear();
+    ui->ageValue->clear();
+    ui->rationTitle->clear();
+    ui->feedButton->setEnabled(false);
+
+    clearRationRows();
 }
 
 void FeedingPage::showEvent(QShowEvent *event)
@@ -48,51 +60,28 @@ void FeedingPage::retranslateUi()
 
 void FeedingPage::onFeedClicked()
 {
-    if (m_animalId <= 0) {
-        return;
-    }
-
     const QString notes = ui->notesEdit->toPlainText();
     ui->notesEdit->clear();
-    emit feedingRequested(m_animalId, notes);
+    emit feedingRequested(m_animal.base.id, notes);
 }
 
 void FeedingPage::rebuild()
 {
-    const bool hasAnimal = m_animalId > 0;
-    ui->feedButton->setEnabled(hasAnimal);
+    ui->feedButton->setEnabled(true);
+    clearRationRows();
 
-    const QString nickname = m_animal.base.nickname.isEmpty()
-        ? tr("Animal")
-        : m_animal.base.nickname;
-    ui->subtitleLabel->setText(tr("%1 — feeding registration").arg(nickname));
+    ui->subtitleLabel->setText(
+        tr("%1 — feeding registration").arg(m_animal.base.nickname));
+    ui->statusValue->setText(tr("%1 h • Schedule: %2")
+        .arg(m_animal.base.hoursSinceFed).arg(m_animal.feedingFrequency));
+    ui->speciesValue->setText(m_animal.base.species);
+    ui->genderValue->setText(m_animal.base.gender);
+    ui->ageValue->setText(tr("%1 years").arg(m_animal.base.age));
+    ui->rationTitle->setText(tr("Ration: %1").arg(m_animal.rationName));
 
-    if (hasAnimal) {
-        const QString frequency = m_animal.feedingFrequency.isEmpty()
-            ? QStringLiteral("—")
-            : m_animal.feedingFrequency;
-        ui->statusValue->setText(
-            tr("%1 h • Schedule: %2").arg(m_animal.base.hoursSinceFed).arg(frequency));
-    } else {
-        ui->statusValue->setText(QStringLiteral("—"));
+    for (const KeeperData::RationIngredient &ingredient : m_ration) {
+        ui->rationLayout->addWidget(new RationRow(ingredient, ui->rationContainer));
     }
-
-    ui->speciesValue->setText(m_animal.base.species.isEmpty()
-                                  ? QStringLiteral("—")
-                                  : m_animal.base.species);
-    ui->genderValue->setText(m_animal.base.gender.isEmpty()
-                                 ? QStringLiteral("—")
-                                 : m_animal.base.gender);
-    ui->ageValue->setText(hasAnimal
-                              ? tr("%1 years").arg(m_animal.base.age)
-                              : QStringLiteral("—"));
-
-    const QString rationName = m_animal.rationName.isEmpty()
-        ? tr("Standard")
-        : m_animal.rationName;
-    ui->rationTitle->setText(tr("Ration: %1").arg(rationName));
-
-    populateRation();
 }
 
 void FeedingPage::clearRationRows()
@@ -102,36 +91,5 @@ void FeedingPage::clearRationRows()
             delete widget;
         }
         delete item;
-    }
-}
-
-void FeedingPage::populateRation()
-{
-    clearRationRows();
-
-    if (m_ration.isEmpty()) {
-        auto *empty = new QLabel(tr("No ration data"), ui->rationContainer);
-        empty->setProperty("role", QStringLiteral("secondary"));
-        empty->setWordWrap(true);
-        ui->rationLayout->addWidget(empty);
-        return;
-    }
-
-    for (const KeeperData::RationIngredient &ingredient : m_ration) {
-        auto *row = new QWidget(ui->rationContainer);
-        auto *rowLayout = new QHBoxLayout(row);
-        rowLayout->setContentsMargins(0, 0, 0, 0);
-        rowLayout->setSpacing(8);
-
-        auto *name = new QLabel(QStringLiteral("• %1").arg(ingredient.name), row);
-        name->setWordWrap(true);
-
-        auto *amount = new QLabel(ingredient.amountWithUnit, row);
-        amount->setProperty("role", QStringLiteral("secondary"));
-        amount->setAlignment(Qt::AlignRight | Qt::AlignTop);
-
-        rowLayout->addWidget(name, 1);
-        rowLayout->addWidget(amount, 0);
-        ui->rationLayout->addWidget(row);
     }
 }

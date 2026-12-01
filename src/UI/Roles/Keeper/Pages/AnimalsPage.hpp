@@ -24,18 +24,17 @@ public:
     ~AnimalsPage() override;
 
     void setAnimals(const QList<KeeperData::AnimalInfo> &animals);
+    void setUnavailable();
 
 signals:
     void animalSelected(int animalId);
 
 protected:
     void showEvent(QShowEvent *event) override;
-    bool eventFilter(QObject *watched, QEvent *event) override;
     void retranslateUi() override;
 
 private:
     void rebuild();
-    void openCurrentItem();
 
     std::unique_ptr<Ui::AnimalsPage> ui;
     QList<KeeperData::AnimalInfo> m_animals;

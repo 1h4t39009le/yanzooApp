@@ -28,11 +28,12 @@ private slots:
     void onEnclosureSelected(int enclosureId);
     void onAnimalSelected(int animalId);
     void onFeedingRequested(int animalId, const QString &notes);
+//Ui elements
+	void goBack();
 protected:
     void retranslateUi() override;
 private:
     void goPage(QWidget *page);
-    void goBack();
 
     std::unique_ptr<Ui::KeeperMainWidget> ui;
     KeeperSession *m_session = nullptr;

@@ -7,7 +7,7 @@
 #include "Core/Entities/Enclosure.hpp"
 #include "Core/Entities/Ids.hpp"
 #include "Core/Entities/Ration.hpp"
-#include "LayerAssembler.hpp"
+#include "LayerLoader.hpp"
 #include "EmployeeSession.hpp"
 
 class KeeperRepo;
@@ -44,9 +44,9 @@ public slots:
 
 signals:
 	// UI API
-    void globalLayerChanged(const KeeperSession::GlobalLayerState& state);
-    void enclosureLayerChanged(const KeeperSession::EnclosureLayerState& state);
-    void animalLayerChanged(const KeeperSession::AnimalLayerState& state);
+    void globalLayerChanged(KeeperSession::GlobalLayerState state);
+    void enclosureLayerChanged(KeeperSession::EnclosureLayerState state);
+    void animalLayerChanged(KeeperSession::AnimalLayerState state);
     void feedingRegistered();
 
 private slots:

@@ -1,11 +1,9 @@
 #include "AnimalsPage.hpp"
 #include "ui_AnimalsPage.h"
 
-#include "Widgets/ListCardWidget.hpp"
 #include "Widgets/ListCardDelegate.hpp"
 #include "Common/WidgetUpdateGuard.hpp"
 
-#include <QKeyEvent>
 #include <QListWidgetItem>
 
 AnimalsPage::AnimalsPage(QWidget *parent)
@@ -14,15 +12,7 @@ AnimalsPage::AnimalsPage(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->animalList->setMouseTracking(true);
-    ui->animalList->viewport()->setMouseTracking(true);
-    ui->animalList->setSelectionMode(QAbstractItemView::SingleSelection);
-    ui->animalList->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    ui->animalList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    ui->animalList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    ui->animalList->setCursor(Qt::PointingHandCursor);
-	ui->animalList->setItemDelegate(new ListCardDelegate(ui->animalList));
-    ui->animalList->setUniformItemSizes(true);
+    ui->animalList->setItemDelegate(new ListCardDelegate(ui->animalList));
 
     connect(ui->animalList, &QListWidget::itemClicked,
             this, [this](QListWidgetItem *item) {
@@ -31,9 +21,7 @@ AnimalsPage::AnimalsPage(QWidget *parent)
         }
     });
 
-    ui->animalList->installEventFilter(this);
-
-    rebuild();
+    setUnavailable();
 }
 
 AnimalsPage::~AnimalsPage() = default;
@@ -44,11 +32,19 @@ void AnimalsPage::setAnimals(const QList<KeeperData::AnimalInfo> &animals)
     rebuild();
 }
 
+void AnimalsPage::setUnavailable()
+{
+    m_animals.clear();
+    ui->animalList->clear();
+    ui->animalList->clearSelection();
+    ui->animalList->setCurrentRow(-1);
+    ui->emptyLabel->setVisible(true);
+    ui->animalList->setVisible(false);
+}
+
 void AnimalsPage::showEvent(QShowEvent *event)
 {
     TrWidget::showEvent(event);
-
-    // При возврате на страницу выделение сбрасывается, как у списка вольеров.
     ui->animalList->clearSelection();
     ui->animalList->setCurrentRow(-1);
 }
@@ -59,22 +55,9 @@ void AnimalsPage::retranslateUi()
     rebuild();
 }
 
-bool AnimalsPage::eventFilter(QObject *watched, QEvent *event)
-{
-    if (watched == ui->animalList && event->type() == QEvent::KeyPress) {
-        auto *keyEvent = static_cast<QKeyEvent *>(event);
-        if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
-            openCurrentItem();
-            return true;
-        }
-    }
-
-    return TrWidget::eventFilter(watched, event);
-}
-
 void AnimalsPage::rebuild()
 {
-	WidgetUpdateGuard guard(ui->animalList);
+    WidgetUpdateGuard guard(ui->animalList);
     ui->animalList->clear();
     for (const KeeperData::AnimalInfo &animal : m_animals) {
         const QString subtitle = tr("%1, age %2, fed %3 h ago")
@@ -91,16 +74,6 @@ void AnimalsPage::rebuild()
         ui->animalList->addItem(item);
     }
 
-    const bool empty = m_animals.isEmpty();
-    ui->emptyLabel->setVisible(empty);
-    ui->animalList->setVisible(!empty);
-}
-
-
-void AnimalsPage::openCurrentItem()
-{
-    QListWidgetItem *item = ui->animalList->currentItem();
-    if (item) {
-        emit animalSelected(item->data(Qt::UserRole).toInt());
-    }
+    ui->emptyLabel->setVisible(false);
+    ui->animalList->setVisible(true);
 }

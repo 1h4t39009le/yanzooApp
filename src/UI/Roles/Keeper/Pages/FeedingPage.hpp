@@ -26,6 +26,7 @@ public:
 
     void setAnimalDetails(const KeeperData::AnimalDetails &animal,
                           const QList<KeeperData::RationIngredient> &ration);
+    void setUnavailable();
 
 signals:
     void feedingRequested(int animalId, const QString &notes);
@@ -40,12 +41,10 @@ private slots:
 private:
     void rebuild();
     void clearRationRows();
-    void populateRation();
 
     std::unique_ptr<Ui::FeedingPage> ui;
     KeeperData::AnimalDetails m_animal;
     QList<KeeperData::RationIngredient> m_ration;
-    int m_animalId = -1;
 };
 
 #endif // FEEDINGPAGE_HPP

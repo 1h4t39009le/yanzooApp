@@ -4,7 +4,7 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	EmployeeSession.hpp
 	KeeperSession.hpp
 	KeeperSession.cpp
-	LayerAssembler.hpp
+	LayerLoader.hpp
 	Session.hpp
 	SessionFactory.hpp
 )

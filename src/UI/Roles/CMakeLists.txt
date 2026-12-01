@@ -24,6 +24,9 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Keeper/Pages/FeedingPage.hpp
 	Keeper/Pages/FeedingPage.cpp
 	Keeper/Pages/FeedingPage.ui
+	Keeper/Pages/RationRow.hpp
+	Keeper/Pages/RationRow.cpp
+	Keeper/Pages/RationRow.ui
 ##Vet
 	#MainWidget
 	Vet/MainWidget.hpp

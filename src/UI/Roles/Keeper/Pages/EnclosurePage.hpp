@@ -23,18 +23,17 @@ public:
     ~EnclosurePage() override;
 
     void setEnclosures(const QList<KeeperData::EnclosureInfo> &enclosures);
+    void setUnavailable();
 
 signals:
     void enclosureSelected(int enclosureId);
 
 protected:
     void showEvent(QShowEvent *event) override;
-    bool eventFilter(QObject *watched, QEvent *event) override;
     void retranslateUi() override;
 
 private:
     void rebuild();
-    void openCurrentItem();
 
     std::unique_ptr<Ui::EnclosurePage> ui;
     QList<KeeperData::EnclosureInfo> m_enclosures;

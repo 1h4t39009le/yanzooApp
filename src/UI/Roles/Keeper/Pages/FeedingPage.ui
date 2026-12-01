@@ -303,6 +303,9 @@
               </rect>
              </property>
              <layout class="QVBoxLayout" name="rationLayout">
+              <property name="alignment">
+               <set>Qt::AlignTop</set>
+              </property>
               <property name="spacing">
                <number>6</number>
               </property>

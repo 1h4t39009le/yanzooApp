@@ -56,7 +56,7 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &stat
         }
         ui->enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->enclosurePage->setEnclosures({});
+        ui->enclosurePage->setUnavailable();
     }
 }
 
@@ -75,7 +75,7 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState
         }
         ui->animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->animalsPage->setAnimals({});
+        ui->animalsPage->setUnavailable();
     }
 }
 
@@ -101,7 +101,7 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &stat
 
         ui->feedingPage->setAnimalDetails(details, ingredients);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->feedingPage->setAnimalDetails({}, {});
+        ui->feedingPage->setUnavailable();
     }
 }
 

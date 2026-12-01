@@ -4,7 +4,6 @@
 #include "Widgets/ListCardDelegate.hpp"
 #include "Common/WidgetUpdateGuard.hpp"
 
-#include <QKeyEvent>
 #include <QListWidgetItem>
 
 EnclosurePage::EnclosurePage(QWidget *parent)
@@ -13,15 +12,7 @@ EnclosurePage::EnclosurePage(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->enclosureList->setMouseTracking(true);
-    ui->enclosureList->viewport()->setMouseTracking(true);
-    ui->enclosureList->setSelectionMode(QAbstractItemView::SingleSelection);
-    ui->enclosureList->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    ui->enclosureList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    ui->enclosureList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
-    ui->enclosureList->setCursor(Qt::PointingHandCursor);
     ui->enclosureList->setItemDelegate(new ListCardDelegate(ui->enclosureList));
-    ui->enclosureList->setUniformItemSizes(true);
 
     connect(ui->enclosureList, &QListWidget::itemClicked,
             this, [this](QListWidgetItem *item) {
@@ -30,9 +21,7 @@ EnclosurePage::EnclosurePage(QWidget *parent)
         }
     });
 
-    ui->enclosureList->installEventFilter(this);
-
-    rebuild();
+    setUnavailable();
 }
 
 EnclosurePage::~EnclosurePage() = default;
@@ -43,11 +32,20 @@ void EnclosurePage::setEnclosures(const QList<KeeperData::EnclosureInfo> &enclos
     rebuild();
 }
 
+void EnclosurePage::setUnavailable()
+{
+    m_enclosures.clear();
+    ui->enclosureList->clear();
+    ui->enclosureList->clearSelection();
+    ui->enclosureList->setCurrentRow(-1);
+    ui->emptyLabel->setVisible(true);
+    ui->enclosureList->setVisible(false);
+}
+
 void EnclosurePage::showEvent(QShowEvent *event)
 {
     TrWidget::showEvent(event);
 
-    // Как и в QML-версии, при возврате на страницу выделение сбрасывается.
     ui->enclosureList->clearSelection();
     ui->enclosureList->setCurrentRow(-1);
 }
@@ -56,19 +54,6 @@ void EnclosurePage::retranslateUi()
 {
     ui->retranslateUi(this);
     rebuild();
-}
-
-bool EnclosurePage::eventFilter(QObject *watched, QEvent *event)
-{
-    if (watched == ui->enclosureList && event->type() == QEvent::KeyPress) {
-        auto *keyEvent = static_cast<QKeyEvent *>(event);
-        if (keyEvent->key() == Qt::Key_Return || keyEvent->key() == Qt::Key_Enter) {
-            openCurrentItem();
-            return true;
-        }
-    }
-
-    return TrWidget::eventFilter(watched, event);
 }
 
 void EnclosurePage::rebuild()
@@ -85,16 +70,6 @@ void EnclosurePage::rebuild()
         ui->enclosureList->addItem(item);
     }
 
-    const bool empty = m_enclosures.isEmpty();
-    ui->emptyLabel->setText(tr("No enclosures assigned"));
-    ui->emptyLabel->setVisible(empty);
-    ui->enclosureList->setVisible(!empty);
-}
-
-void EnclosurePage::openCurrentItem()
-{
-    QListWidgetItem *item = ui->enclosureList->currentItem();
-    if (item) {
-        emit enclosureSelected(item->data(Qt::UserRole).toInt());
-    }
+    ui->emptyLabel->setVisible(false);
+    ui->enclosureList->setVisible(true);
 }

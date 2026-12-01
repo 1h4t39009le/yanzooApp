@@ -18,7 +18,7 @@ using LayerState = std::variant<LayerLoading, Layer, LayerUnavailable>;
 template <typename Layer, typename... Parts>
 class LayerLoader {
 public:
-    using OnState     = std::function<void(const LayerState<Layer>&)>;
+    using OnState     = std::function<void(LayerState<Layer>)>;
     using Recipe      = std::function<void()>;
     using Hooks       = std::tuple<std::vector<std::function<void(const Parts&)>>...>;
     using LoadedParts = std::tuple<std::optional<Parts>...>;

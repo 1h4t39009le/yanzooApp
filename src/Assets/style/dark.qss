@@ -1,314 +1,82 @@
-/* ============================================================
-   YanZoo — тёмная тема
+/* YanZoo — тёмная тема.
+   Структура полностью повторяет light.qss: меняются только цвета.
+   Свои атрибуты задаются в .ui-формах: role="title", card="true", iconName="sun". */
 
-   Палитра:
-     фон окна          #121214 → #1e1e24
-     поверхность       #1a1a1d → #242429
-     поле ввода        #18181b
-     граница           #2d2d33 / #3f3f46
-     текст             #ffffff
-     текст вторичный   #a1a1aa
-     акцент            #0284c7 / #38bdf8
-   ============================================================ */
-
-/* ---------- База ---------- */
+/* 1. Базовый текст и шрифт для всех виджетов */
 QWidget {
     color: #ffffff;
     font-family: "Roboto", "Segoe UI", sans-serif;
-}
-
-QMainWindow,
-QDialog {
-    background: qradialgradient(
-        cx: 0.5, cy: 0.5, radius: 0.8,
-        fx: 0.5, fy: 0.5,
-        stop: 0 #1e1e24,
-        stop: 1 #121214
-    );
-}
-
-/* ---------- Текст ---------- */
-QLabel {
     background: transparent;
 }
 
-QLabel[role="title"],
-QLabel[role="section"] {
-    color: #ffffff;
-}
-
-QLabel[role="subtitle"],
-QLabel[role="caption"],
-QLabel[role="secondary"] {
-    color: #a1a1aa;
-}
-
-QLabel[role="accent"],
-QLabel[role="accentValue"],
-QLabel[role="avatar"] {
-    color: #38bdf8;
-}
-
-/* ---------- Карточки, аватары, баннеры, разделители ---------- */
-QFrame[card="true"] {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 1,
-        stop: 0 #242429,
-        stop: 1 #1a1a1d
-    );
-    border: 1px solid #333339;
-    border-radius: 14px;
-}
-
-QFrame[avatar="true"] {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #2d2d33,
-        stop: 1 #212125
-    );
-    border: 1px solid #3f3f46;
-    border-radius: 18px;
-}
-
-QFrame[banner="true"] {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #0b253a,
-        stop: 1 #164e63
-    );
-    border: 1px solid #007acc;
-    border-radius: 8px;
-}
-
-QFrame[banner="true"] QLabel {
-    color: #e0f2fe;
-}
-
-QFrame[banner="true"] QLabel[role="title"],
-QFrame[banner="true"] QLabel[role="section"] {
-    color: #ffffff;
-}
-
-QFrame[banner="true"] QLabel[role="subtitle"],
-QFrame[banner="true"] QLabel[role="caption"],
-QFrame[banner="true"] QLabel[role="secondary"] {
-    color: #bae6fd;
-}
-
-QFrame[divider="true"] {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 transparent,
-        stop: 0.5 #3f3f46,
-        stop: 1 transparent
-    );
-    border: none;
-}
-
-/* ---------- Поля ввода ---------- */
-QLineEdit,
-QTextEdit,
-QPlainTextEdit {
+/* 2. Фон главного окна — один сплошной цвет */
+QMainWindow, QDialog {
     background: #18181b;
+}
+
+/* 3. Панели: карточка, аватар, баннер, горизонтальная полоска */
+QFrame[card="true"] { background: #242429; border: 1px solid #3f3f46; border-radius: 14px; }
+QFrame[avatar="true"] { background: #3f3f46; border: 1px solid #52525b; border-radius: 18px; }
+QFrame[banner="true"] { background: #1e3a5f; border: 1px solid #38bdf8; border-radius: 8px; }
+QFrame[banner="true"] QLabel { color: #e0f2fe; }
+QFrame[divider="true"] { background: #3f3f46; border: none; }
+
+/* 4. Текст: три роли (заголовок / второстепенный / акцент) */
+QLabel[role="title"], QLabel[role="section"] { color: #fafafa; }
+QLabel[role="secondary"] { color: #a1a1aa; }
+QLabel[role="accent"], QLabel[role="accentValue"], QLabel[role="avatar"] { color: #38bdf8; }
+
+/* 5. Поля ввода: обычное, фокус, выделение */
+QLineEdit, QTextEdit, QPlainTextEdit {
+    background: #242429;
     color: #ffffff;
-    border: 1px solid #2d2d33;
+    border: 1px solid #3f3f46;
     border-radius: 8px;
     padding: 8px 12px;
     selection-background-color: #0284c7;
     selection-color: #ffffff;
-    placeholder-text-color: #71717a;
 }
+QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus { border: 2px solid #38bdf8; }
 
-QLineEdit:focus,
-QTextEdit:focus,
-QPlainTextEdit:focus {
-    border: 2px solid #38bdf8;
-}
-
-/* ---------- Кнопки ---------- */
+/* 6. Кнопки: обычная, наведение, нажатие, недоступная, акцентная */
 QPushButton {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #2d2d33,
-        stop: 1 #222226
-    );
+    background: #27272c;
     color: #ffffff;
-    border: 1px solid #3a3a40;
+    border: 1px solid #3f3f46;
     border-radius: 6px;
     padding: 10px 20px;
 }
+QPushButton:hover { background: #3f3f46; }
+QPushButton:pressed { background: #52525b; }
+QPushButton:disabled { background: #27272c; color: #71717a; }
+QPushButton[accent="true"] { background: #0284c7; color: #ffffff; border-color: #0284c7; }
+QPushButton[accent="true"]:hover { background: #38bdf8; }
 
-QPushButton:hover {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 0, y2: 1,
-        stop: 0 #3a3a42,
-        stop: 1 #2d2d33
-    );
-    border-color: #4f4f56;
-}
+/* 7. Иконки кнопок берутся из ресурсов по свойству iconName в .ui */
+QPushButton[iconName="arrow-left"] { qproperty-icon: url(:/icons/dark/arrow-left); qproperty-iconSize: 16px 16px; }
+QPushButton[iconName="angle-right"] { qproperty-icon: url(:/icons/dark/angle-right); qproperty-iconSize: 16px 16px; }
+QPushButton[iconName="sun"] { qproperty-icon: url(:/icons/dark/sun); qproperty-iconSize: 16px 16px; }
+QPushButton[iconName="settings-sliders"] { qproperty-icon: url(:/icons/dark/settings-sliders); qproperty-iconSize: 16px 16px; }
 
-QPushButton:pressed {
-    background: #1c1c1f;
-    border-color: #2d2d33;
-}
-
-QPushButton:disabled {
-    background: #1c1c1f;
-    border-color: #2d2d33;
-    color: #52525b;
-}
-
-QPushButton[accent="true"] {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #0284c7,
-        stop: 1 #0369a1
-    );
-    color: #ffffff;
-    border: 1px solid #0284c7;
-}
-
-QPushButton[accent="true"]:hover {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #38bdf8,
-        stop: 1 #0284c7
-    );
-    border-color: #38bdf8;
-}
-
-QPushButton[accent="true"]:pressed {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #0369a1,
-        stop: 1 #075985
-    );
-    border-color: #0369a1;
-}
-
-QPushButton[iconName="arrow-left"] {
-    qproperty-icon: url(:/icons/dark/arrow-left);
-    qproperty-iconSize: 16px 16px;
-}
-
-QPushButton[iconName="sun"] {
-    qproperty-icon: url(:/icons/dark/sun);
-    qproperty-iconSize: 16px 16px;
-}
-
-QPushButton[iconName="settings-sliders"] {
-    qproperty-icon: url(:/icons/dark/settings-sliders);
-    qproperty-iconSize: 16px 16px;
-}
-
-QPushButton[iconName="angle-right"] {
-    qproperty-icon: url(:/icons/dark/angle-right);
-    qproperty-iconSize: 16px 16px;
-}
-
-/* ---------- Иконки в карточках списка ---------- */
-QLabel[role="icon"] {
-    qproperty-scaledContents: true;
-}
-
-QLabel[iconName="angle-right"] {
-    qproperty-pixmap: url(:/icons/dark/angle-right);
-}
-
-/* ---------- Списки ---------- */
+/* 8. Списки: цвет выбора задаётся на самом QListWidget — delegate берёт его из палитры */
 QListWidget {
     background: transparent;
     border: none;
     outline: none;
-    padding: 0;
+    selection-background-color: #0284c7;
+    selection-color: #ffffff;
 }
+QListWidget::item { background: #242429; border: 1px solid #3f3f46; border-radius: 8px; }
+QListWidget::item:hover { background: #3f3f46; border-color: #38bdf8; }
 
-QListWidget::item {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #1e1e21,
-        stop: 1 #18181b
-    );
-    border: 1px solid #2d2d33;
-    border-radius: 8px;
-    margin-bottom: 4px;
-}
+/* 9. Стрелка в карточке списка */
+QLabel[role="icon"] { qproperty-scaledContents: true; }
+QLabel[iconName="angle-right"] { qproperty-pixmap: url(:/icons/dark/angle-right); }
 
-QListWidget::item:hover {
-    background: #27272a;
-    border-color: #38bdf8;
-}
-
-QListWidget::item:selected {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 0,
-        stop: 0 #0284c7,
-        stop: 1 #075985
-    );
-    color: #ffffff;
-    border-color: #38bdf8;
-}
-
-/* ---------- Прокрутка ---------- */
-QScrollArea,
-QScrollArea > QWidget > QWidget {
-    background: transparent;
-    border: none;
-}
-
-QScrollBar:vertical {
-    background: transparent;
-    width: 10px;
-    margin: 2px;
-}
-
-QScrollBar:horizontal {
-    background: transparent;
-    height: 10px;
-    margin: 2px;
-}
-
-QScrollBar::handle:vertical,
-QScrollBar::handle:horizontal {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 1,
-        stop: 0 #3f3f46,
-        stop: 1 #27272a
-    );
-    border-radius: 4px;
-    min-height: 30px;
-    min-width: 30px;
-}
-
-QScrollBar::handle:vertical:hover,
-QScrollBar::handle:horizontal:hover {
-    background: qlineargradient(
-        x1: 0, y1: 0, x2: 1, y2: 1,
-        stop: 0 #38bdf8,
-        stop: 1 #0284c7
-    );
-}
-
-QScrollBar::add-line,
-QScrollBar::sub-line,
-QScrollBar::add-page,
-QScrollBar::sub-page {
-    background: transparent;
-    width: 0;
-    height: 0;
-}
-
-/* ---------- Системные элементы ---------- */
-QStatusBar {
-    background: #18181b;
-    color: #a1a1aa;
-    border-top: 1px solid #2d2d33;
-}
-
-QToolTip {
-    background: #242429;
-    color: #ffffff;
-    border: 1px solid #38bdf8;
-    border-radius: 4px;
-    padding: 4px;
-}
+/* 10. Полоса прокрутки и всплывающая подсказка */
+QScrollBar:vertical { background: transparent; width: 10px; }
+QScrollBar::handle:vertical { background: #3f3f46; border-radius: 4px; min-height: 30px; }
+QScrollBar::handle:vertical:hover { background: #71717a; }
+QScrollBar::add-line, QScrollBar::sub-line,
+QScrollBar::add-page, QScrollBar::sub-page { background: transparent; height: 0; }
+QToolTip { background: #27272c; color: #ffffff; border: 1px solid #3f3f46; padding: 4px; }
