@@ -8,4 +8,6 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Repo/SqlHelpers.hpp
 	Repo/SqlKeeperRepo.hpp
 	Repo/SqlKeeperRepo.cpp
+	Repo/SqlVetRepo.hpp
+	Repo/SqlVetRepo.cpp
 )
