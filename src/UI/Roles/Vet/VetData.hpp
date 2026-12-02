@@ -4,10 +4,22 @@
 #include <QDateTime>
 #include <QString>
 
+#include "Core/Entities/MedEventType.hpp"
+
 // Представление данных роли «Ветеринарный врач» на стороне UI.
 //
-// Источник — Core/v1/VetAccessView. Страницы получают готовые списки
+// Источник — Core/Session/VetSession. Страницы получают готовые списки
 // через setEvents()/setHistory() и не зависят от Core напрямую.
+
+inline QString medEventTypeName(MedEventType type)
+{
+    switch (type) {
+    case MedEventType::CheckUp:     return QStringLiteral("Осмотр");
+    case MedEventType::Vaccination: return QStringLiteral("Вакцинация");
+    case MedEventType::Treatment:   return QStringLiteral("Лечение");
+    }
+    return {};
+}
 namespace VetData {
 
 struct MedicalEventInfo {
@@ -32,7 +44,6 @@ struct AnimalInfo {
 };
 
 struct MedicalHistoryEntry {
-    int animalId = 0;
     QDateTime date;
     QString type;
     QString result;

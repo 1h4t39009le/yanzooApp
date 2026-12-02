@@ -1,112 +1,41 @@
 #include "MainWidget.hpp"
 #include "ui_VetMainWidget.h"
 
-#include "VetData.hpp"
+#include <QMessageBox>
+
 #include "Pages/EventsPage.hpp"
 #include "Pages/HistoryPage.hpp"
 #include "Pages/RegistrationPage.hpp"
 
-#include <QMessageBox>
-
-namespace {
-
-VetData::MedicalEventInfo toUiEvent(const VetAccessView::MedicalEventInfo &event)
-{
-    VetData::MedicalEventInfo item;
-    item.id = event.eventId;
-    item.animalId = event.animalId;
-    item.type = event.type;
-    item.nickname = event.nickname;
-    item.date = event.date;
-    item.species = event.species;
-    item.age = event.age;
-    return item;
-}
-
-VetData::AnimalInfo toUiAnimal(const VetAccessView::AnimalInfo &animal)
-{
-    VetData::AnimalInfo item;
-    item.id = animal.id;
-    item.enclosureId = animal.enclosureId;
-    item.species = animal.species;
-    item.nickname = animal.nickname;
-    item.gender = animal.gender;
-    item.age = animal.age;
-    item.hoursSinceFed = animal.hoursSinceFed;
-    item.rationId = animal.rationId;
-    return item;
-}
-
-VetData::MedicalHistoryEntry toUiHistoryEntry(
-    const VetAccessView::MedicalHistoryEntry &entry)
-{
-    VetData::MedicalHistoryEntry item;
-    item.animalId = entry.animalId;
-    item.date = entry.date;
-    item.type = entry.type;
-    item.result = entry.result;
-    return item;
-}
-
-} // namespace
-
-VetMainWidget::VetMainWidget(QWidget *parent)
+VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::VetMainWidget>())
+    , m_session(session)
 {
     ui->setupUi(this);
 
-    setupPages();
+    connectPages();
+    goPage(m_eventsPage);
 
     connect(ui->backButton, &QPushButton::clicked, this, &VetMainWidget::goBack);
 
-    updateNavigation();
+    connect(m_session, &VetSession::globalLayerChanged,
+            this, &VetMainWidget::onGlobalLayer);
+    connect(m_session, &VetSession::medEventLayerChanged,
+            this, &VetMainWidget::onMedEventLayer);
+    connect(m_session, &Session::errorOccurred,
+            this, [this](const QString &message) {
+                QMessageBox::critical(this, tr("Data Error"), message);
+            });
+    connect(m_session, &VetSession::medEventRecorded,
+            this, &VetMainWidget::goBack);
+
+    m_session->refreshGlobal();
 }
 
 VetMainWidget::~VetMainWidget() = default;
 
-void VetMainWidget::setAccess(VetAccessView *view)
-{
-    if (m_access == view) {
-        return;
-    }
-    if (m_access) {
-        disconnect(m_access, nullptr, this, nullptr);
-    }
-
-    m_access = view;
-
-    // Сессия всегда начинается со списка назначенных мероприятий.
-    ui->pageStack->setCurrentWidget(m_eventsPage);
-    updateNavigation();
-
-    if (!m_access) {
-        // Отцепились от Core: не оставляем данные прошлой сессии на экране.
-        m_events.clear();
-        m_eventsPage->setEvents({});
-        m_registrationPage->setEvent({});
-        m_registrationPage->setAnimal({});
-        m_historyPage->setAnimalName({});
-        m_historyPage->setHistory({});
-        return;
-    }
-
-    connect(m_access, &VetAccessView::assignedMedicalEventsLoaded,
-            this, &VetMainWidget::onAssignedMedicalEventsLoaded);
-    connect(m_access, &VetAccessView::animalLoaded,
-            this, &VetMainWidget::onAnimalLoaded);
-    connect(m_access, &VetAccessView::medicalHistoryLoaded,
-            this, &VetMainWidget::onMedicalHistoryLoaded);
-    connect(m_access, &VetAccessView::errorOccurred,
-            this, [this](const QString &message) {
-                QMessageBox::critical(this, tr("Data Error"), message);
-            });
-
-    // Данные придут обратно синхронно сигналом assignedMedicalEventsLoaded().
-    m_access->refreshAssignedMedicalEvents();
-}
-
-void VetMainWidget::setupPages()
+void VetMainWidget::connectPages()
 {
     m_eventsPage = new EventsPage(ui->pageStack);
     m_registrationPage = new RegistrationPage(ui->pageStack);
@@ -115,7 +44,6 @@ void VetMainWidget::setupPages()
     ui->pageStack->addWidget(m_eventsPage);
     ui->pageStack->addWidget(m_registrationPage);
     ui->pageStack->addWidget(m_historyPage);
-    ui->pageStack->setCurrentWidget(m_eventsPage);
 
     connect(m_eventsPage, &EventsPage::eventSelected,
             this, &VetMainWidget::onEventSelected);
@@ -125,108 +53,110 @@ void VetMainWidget::setupPages()
             this, &VetMainWidget::onHistoryRequested);
 }
 
-void VetMainWidget::onAssignedMedicalEventsLoaded(
-    const QList<VetAccessView::MedicalEventInfo> &events)
+void VetMainWidget::onGlobalLayer(const VetSession::GlobalLayerState &state)
 {
-    m_events = events;
-
-    // Адаптер Core -> UI: страница не знает про вьюху и работает
-    // с собственным представлением данных.
-    QList<VetData::MedicalEventInfo> items;
-    items.reserve(events.size());
-    for (const VetAccessView::MedicalEventInfo &event : events) {
-        items.append(toUiEvent(event));
+    if (std::holds_alternative<LayerUnavailable>(state)) {
+        m_events.clear();
+        m_eventsPage->setUnavailable();
+        m_registrationPage->setUnavailable();
+        m_historyPage->setUnavailable();
+        return;
     }
+    if (const auto *layer = std::get_if<VetSession::GlobalLayer>(&state)) {
+        m_events.clear();
+        for (const MedEvent &event : layer->events) {
+            m_events.append({
+                static_cast<int>(event.id.value),
+                static_cast<int>(event.animalId.value),
+                medEventTypeName(event.type),
+                event.nickname,
+                QDateTime(event.date, QTime()),
+                event.species,
+                event.age
+            });
+        }
+        m_eventsPage->setEvents(m_events);
+    }
+}
 
-    m_eventsPage->setEvents(items);
+void VetMainWidget::onMedEventLayer(const VetSession::MedEventLayerState &state)
+{
+    if (std::holds_alternative<LayerUnavailable>(state)) {
+        m_registrationPage->setUnavailable();
+        m_historyPage->setUnavailable();
+        return;
+    }
+    if (const auto *layer = std::get_if<VetSession::MedEventLayer>(&state)) {
+        m_registrationPage->setEvent({
+            static_cast<int>(layer->event.id.value),
+            static_cast<int>(layer->event.animalId.value),
+            medEventTypeName(layer->event.type),
+            layer->event.nickname,
+            QDateTime(layer->event.date, QTime()),
+            layer->event.species,
+            layer->event.age
+        });
+        m_registrationPage->setAnimal({
+            static_cast<int>(layer->animal.id.value),
+            static_cast<int>(layer->animal.enclosureId.value),
+            layer->animal.species,
+            layer->animal.nickname,
+            layer->animal.gender,
+            layer->animal.age,
+            layer->animal.hoursSinceFed,
+            static_cast<int>(layer->animal.rationId.value)
+        });
+        m_historyPage->setAnimalName(layer->animal.nickname.isEmpty()
+            ? layer->animal.species : layer->animal.nickname);
+
+        QList<VetData::MedicalHistoryEntry> history;
+        for (const MedHistoryEntry &entry : layer->history.entries) {
+            history.append({
+                QDateTime(entry.date, QTime()),
+                medEventTypeName(entry.type),
+                entry.result
+            });
+        }
+        m_historyPage->setHistory(history);
+    }
 }
 
 void VetMainWidget::onEventSelected(int eventId)
 {
-    if (!m_access) {
-        return;
-    }
-
-    for (const VetAccessView::MedicalEventInfo &event : m_events) {
-        if (event.eventId != eventId) {
-            continue;
+    for (const VetData::MedicalEventInfo &event : m_events) {
+        if (event.id == eventId) {
+            m_session->selectMedEvent(MedEventId{static_cast<std::uint64_t>(eventId)});
+            goPage(m_registrationPage);
+            return;
         }
-
-        m_registrationPage->setEvent(toUiEvent(event));
-        m_registrationPage->setAnimal({});
-        m_historyPage->setAnimalName({});
-        m_historyPage->setHistory({});
-
-        // selectAnimal() синхронно вернёт карточку животного и историю.
-        m_access->selectAnimal(event.animalId);
-        ui->pageStack->setCurrentWidget(m_registrationPage);
-        updateNavigation();
-        return;
     }
-}
-
-void VetMainWidget::onAnimalLoaded(const VetAccessView::AnimalInfo &animal)
-{
-    const VetData::AnimalInfo details = toUiAnimal(animal);
-    m_registrationPage->setAnimal(details);
-    m_historyPage->setAnimalName(details.nickname.isEmpty()
-                                     ? details.species
-                                     : details.nickname);
-}
-
-void VetMainWidget::onMedicalHistoryLoaded(
-    int animalId,
-    const QList<VetAccessView::MedicalHistoryEntry> &history)
-{
-    Q_UNUSED(animalId);
-
-    QList<VetData::MedicalHistoryEntry> items;
-    items.reserve(history.size());
-    for (const VetAccessView::MedicalHistoryEntry &entry : history) {
-        items.append(toUiHistoryEntry(entry));
-    }
-
-    m_historyPage->setHistory(items);
 }
 
 void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
 {
-    if (!m_access) {
-        return;
-    }
-
-    m_access->updateMedicalEventResult(eventId, result);
+    m_session->recordMedEvent(MedEventId{static_cast<std::uint64_t>(eventId)}, result);
 }
 
-void VetMainWidget::onHistoryRequested(int animalId)
+void VetMainWidget::onHistoryRequested(int)
 {
-    if (!m_access) {
-        return;
-    }
+    goPage(m_historyPage);
+}
 
-    // История уже загружена вместе с карточкой, но повторный запрос
-    // гарантирует актуальные данные после сохранения результата.
-    m_access->loadMedicalHistory(animalId);
-    ui->pageStack->setCurrentWidget(m_historyPage);
-    updateNavigation();
+void VetMainWidget::goPage(QWidget *page)
+{
+    ui->pageStack->setCurrentWidget(page);
+
+    const bool canGoBack = ui->pageStack->currentIndex() > 0;
+    ui->backButton->setVisible(canGoBack);
+    ui->topBar->setVisible(canGoBack);
 }
 
 void VetMainWidget::goBack()
 {
     const int index = ui->pageStack->currentIndex();
     if (index > 0) {
-        ui->pageStack->setCurrentIndex(index - 1);
+        goPage(ui->pageStack->widget(index - 1));
     }
-
-    updateNavigation();
-}
-
-void VetMainWidget::updateNavigation()
-{
-    // На первой странице возвращаться некуда.
-    const bool canGoBack = ui->pageStack->currentIndex() > 0;
-    ui->backButton->setVisible(canGoBack);
-    ui->topBar->setVisible(canGoBack);
 }
 
 void VetMainWidget::retranslateUi()

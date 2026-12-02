@@ -21,18 +21,17 @@ public:
     ~EventsPage() override;
 
     void setEvents(const QList<VetData::MedicalEventInfo> &events);
+    void setUnavailable();
 
 signals:
     void eventSelected(int eventId);
 
 protected:
     void showEvent(QShowEvent *event) override;
-    bool eventFilter(QObject *watched, QEvent *event) override;
     void retranslateUi() override;
 
 private:
     void rebuild();
-    void openCurrentItem();
 
     std::unique_ptr<Ui::EventsPage> ui;
     QList<VetData::MedicalEventInfo> m_events;

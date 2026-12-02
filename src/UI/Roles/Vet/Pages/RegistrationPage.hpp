@@ -25,6 +25,7 @@ public:
 
     void setEvent(const VetData::MedicalEventInfo &event);
     void setAnimal(const VetData::AnimalInfo &animal);
+    void setUnavailable();
 
 signals:
     void resultSubmitted(int eventId, const QString &result);

@@ -12,16 +12,9 @@ HistoryPage::HistoryPage(QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->historyList->setMouseTracking(true);
-    ui->historyList->viewport()->setMouseTracking(true);
-    ui->historyList->setSelectionMode(QAbstractItemView::NoSelection);
-    ui->historyList->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    ui->historyList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    ui->historyList->setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
     ui->historyList->setItemDelegate(new ListCardDelegate(ui->historyList));
-    ui->historyList->setUniformItemSizes(true);
 
-    rebuild();
+    setUnavailable();
 }
 
 HistoryPage::~HistoryPage() = default;
@@ -36,6 +29,15 @@ void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry> &history)
 {
     m_history = history;
     rebuild();
+}
+
+void HistoryPage::setUnavailable()
+{
+    m_animalName.clear();
+    m_history.clear();
+    ui->historyList->clear();
+    ui->emptyLabel->setVisible(true);
+    ui->historyList->setVisible(false);
 }
 
 void HistoryPage::retranslateUi()
@@ -77,7 +79,6 @@ void HistoryPage::rebuild()
         ui->historyList->addItem(item);
     }
 
-    const bool empty = m_history.isEmpty();
-    ui->emptyLabel->setVisible(empty);
-    ui->historyList->setVisible(!empty);
+    ui->emptyLabel->setVisible(false);
+    ui->historyList->setVisible(true);
 }

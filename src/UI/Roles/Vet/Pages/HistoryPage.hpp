@@ -25,6 +25,7 @@ public:
 
     void setAnimalName(const QString &nickname);
     void setHistory(const QList<VetData::MedicalHistoryEntry> &history);
+    void setUnavailable();
 
 protected:
     void retranslateUi() override;

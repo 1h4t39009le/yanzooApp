@@ -50,7 +50,7 @@ private:
     AuthSession *m_auth = nullptr;
 	
     EmployeeSession *m_employee = nullptr;
-    KeeperMainWidget *m_rolePage = nullptr;   // страница роли, живёт от входа до выхода
+    QWidget *m_rolePage = nullptr;   // страница роли, живёт от входа до выхода
 	
     std::unique_ptr<Ui::MainPage> ui;
 };

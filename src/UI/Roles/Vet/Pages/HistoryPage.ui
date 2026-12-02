@@ -85,6 +85,9 @@
      <property name="visible">
       <bool>false</bool>
      </property>
+     <property name="mouseTracking">
+      <bool>true</bool>
+     </property>
      <property name="sizePolicy">
       <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
        <horstretch>0</horstretch>

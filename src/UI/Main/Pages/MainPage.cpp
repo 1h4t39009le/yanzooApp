@@ -5,11 +5,13 @@
 
 #include "Login.hpp"
 #include "Roles/Keeper/MainWidget.hpp"
+#include "Roles/Vet/MainWidget.hpp"
 #include "Language/LanguageManager.hpp"
 #include "Theme/ThemeManager.hpp"
 #include "Core/Session/AuthSession.hpp"
 #include "Core/Session/EmployeeSession.hpp"
 #include "Core/Session/KeeperSession.hpp"
+#include "Core/Session/VetSession.hpp"
 
 MainPage::MainPage(AuthSession *auth, QWidget *parent)
     : TrWidget(parent)
@@ -58,6 +60,9 @@ void MainPage::onSignedIn(EmployeeSession *session)
 
     if (auto *keeper = qobject_cast<KeeperSession *>(session)) {
         m_rolePage = new KeeperMainWidget(keeper, this);
+        ui->roleStack->insertWidget(2, m_rolePage);
+    } else if (auto *vet = qobject_cast<VetSession *>(session)) {
+        m_rolePage = new VetMainWidget(vet, this);
         ui->roleStack->insertWidget(2, m_rolePage);
     }
 	setSessionPage(m_rolePage ? m_rolePage : ui->welcomePage);

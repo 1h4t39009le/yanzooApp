@@ -1,10 +1,12 @@
 #ifndef VETMAINWIDGET_HPP
 #define VETMAINWIDGET_HPP
 
+#include <QList>
 #include <QWidget>
 #include <memory>
 
-#include "Core/v1/VetAccessView.hpp"
+#include "Core/Session/VetSession.hpp"
+#include "VetData.hpp"
 #include "Widgets/TrWidget.hpp"
 
 class EventsPage;
@@ -20,19 +22,13 @@ class VetMainWidget : public TrWidget
     Q_OBJECT
 
 public:
-    explicit VetMainWidget(QWidget *parent = nullptr);
+    explicit VetMainWidget(VetSession *session, QWidget *parent = nullptr);
     ~VetMainWidget() override;
 
-    // Вьюха принадлежит Core v1: виджет только читает её
-    // и подписывается на сигналы, но не удаляет.
-    void setAccess(VetAccessView *view);
-
 private slots:
-    void onAssignedMedicalEventsLoaded(const QList<VetAccessView::MedicalEventInfo> &events);
+    void onGlobalLayer(const VetSession::GlobalLayerState &state);
+    void onMedEventLayer(const VetSession::MedEventLayerState &state);
     void onEventSelected(int eventId);
-    void onAnimalLoaded(const VetAccessView::AnimalInfo &animal);
-    void onMedicalHistoryLoaded(int animalId,
-                                const QList<VetAccessView::MedicalHistoryEntry> &history);
     void onResultSubmitted(int eventId, const QString &result);
     void onHistoryRequested(int animalId);
 
@@ -40,16 +36,16 @@ protected:
     void retranslateUi() override;
 
 private:
-    void setupPages();
+    void connectPages();
+    void goPage(QWidget *page);
     void goBack();
-    void updateNavigation();
 
     std::unique_ptr<Ui::VetMainWidget> ui;
     EventsPage *m_eventsPage = nullptr;
     RegistrationPage *m_registrationPage = nullptr;
     HistoryPage *m_historyPage = nullptr;
-    QList<VetAccessView::MedicalEventInfo> m_events;
-    VetAccessView *m_access = nullptr;
+    VetSession *m_session = nullptr;
+    QList<VetData::MedicalEventInfo> m_events;
 };
 
 #endif // VETMAINWIDGET_HPP
