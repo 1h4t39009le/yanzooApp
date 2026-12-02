@@ -5,4 +5,7 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Enclosure.hpp
 	Ids.hpp
 	Ration.hpp
+	MedEvent.hpp
+	MedEventType.hpp
+	MedHistory.hpp
 )
