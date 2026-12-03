@@ -8,6 +8,38 @@
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
 
+namespace {
+
+KeeperData::EnclosureInfo parseEnclosure(const Enclosure &enclosure)
+{
+    return {static_cast<int>(enclosure.id.value),
+            enclosure.name,
+            enclosure.animalCount};
+}
+
+KeeperData::AnimalInfo parseAnimal(const Animal &animal)
+{
+    return {static_cast<int>(animal.id.value),
+            animal.species,
+            animal.nickname,
+            animal.gender,
+            animal.age,
+            animal.hoursSinceFed};
+}
+
+KeeperData::RationIngredient parseRationIngredient(const RationIngredient &item)
+{
+    return {item.name,
+            QStringLiteral("%1 %2").arg(item.amount).arg(item.unit)};
+}
+
+KeeperData::AnimalDetails parseAnimalDetails(const Animal &animal, const Ration &ration)
+{
+    return {parseAnimal(animal), ration.frequency, ration.name};
+}
+
+} // namespace
+
 KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::KeeperMainWidget>())
@@ -45,9 +77,7 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &stat
         QList<KeeperData::EnclosureInfo> items;
         items.reserve(layer->enclosures.size());
         for (const Enclosure &enclosure : layer->enclosures) {
-            items.append({static_cast<int>(enclosure.id.value),
-                          enclosure.name,
-                          enclosure.animalCount});
+            items.append(parseEnclosure(enclosure));
         }
         ui->enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
@@ -61,12 +91,7 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState
         QList<KeeperData::AnimalInfo> items;
         items.reserve(layer->animals.size());
         for (const Animal &animal : layer->animals) {
-            items.append({static_cast<int>(animal.id.value),
-                          animal.species,
-                          animal.nickname,
-                          animal.gender,
-                          animal.age,
-                          animal.hoursSinceFed});
+            items.append(parseAnimal(animal));
         }
         ui->animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
@@ -77,24 +102,14 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState
 void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &state)
 {
     if (const auto *layer = std::get_if<KeeperSession::AnimalLayer>(&state)) {
-        KeeperData::AnimalDetails details;
-        details.base = {static_cast<int>(layer->animal.id.value),
-                        layer->animal.species,
-                        layer->animal.nickname,
-                        layer->animal.gender,
-                        layer->animal.age,
-                        layer->animal.hoursSinceFed};
-        details.feedingFrequency = layer->ration.frequency;
-        details.rationName = layer->ration.name;
-
         QList<KeeperData::RationIngredient> ingredients;
         ingredients.reserve(layer->ration.ingredients.size());
         for (const RationIngredient &item : layer->ration.ingredients) {
-            ingredients.append({item.name,
-                                QStringLiteral("%1 %2").arg(item.amount).arg(item.unit)});
+            ingredients.append(parseRationIngredient(item));
         }
 
-        ui->feedingPage->setAnimalDetails(details, ingredients);
+        ui->feedingPage->setAnimalDetails(
+            parseAnimalDetails(layer->animal, layer->ration), ingredients);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
         ui->feedingPage->setUnavailable();
     }

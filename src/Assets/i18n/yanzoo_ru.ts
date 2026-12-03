@@ -205,7 +205,6 @@
     </message>
     <message>
         <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="55"/>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="54"/>
         <source>Animal — medical history</source>
         <translation>Животное — история болезни</translation>
     </message>
@@ -213,21 +212,6 @@
         <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="73"/>
         <source>No history entries for this animal</source>
         <translation>Записей в истории для этого животного нет</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="55"/>
-        <source>Animal: %1</source>
-        <translation>Животное: %1</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="59"/>
-        <source>Medical event</source>
-        <translation>Мероприятие</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="62"/>
-        <source>No result</source>
-        <translation>Нет результата</translation>
     </message>
     <message>
         <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="64"/>

@@ -90,10 +90,30 @@
        <verstretch>1</verstretch>
       </sizepolicy>
      </property>
+     <widget class="EventsPage" name="eventsPage"/>
+     <widget class="RegistrationPage" name="registrationPage"/>
+     <widget class="HistoryPage" name="historyPage"/>
     </widget>
    </item>
   </layout>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>EventsPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Vet/Pages/EventsPage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>RegistrationPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Vet/Pages/RegistrationPage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>HistoryPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Vet/Pages/HistoryPage.hpp</header>
+  </customwidget>
+ </customwidgets>
  <resources/>
  <connections/>
 </ui>

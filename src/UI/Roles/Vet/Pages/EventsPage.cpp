@@ -45,8 +45,6 @@ void EventsPage::setUnavailable()
 void EventsPage::showEvent(QShowEvent *event)
 {
     TrWidget::showEvent(event);
-
-    // При возврате на страницу выделение сбрасывается.
     ui->eventList->clearSelection();
     ui->eventList->setCurrentRow(-1);
 }
@@ -63,12 +61,9 @@ void EventsPage::rebuild()
     ui->eventList->clear();
 
     for (const VetData::MedicalEventInfo &event : m_events) {
-        // Подписи собираем при отрисовке, чтобы они обновились при смене языка.
         const QString title = tr("%1: %2").arg(event.type, event.nickname);
         const QString subtitle = tr("%1, %2, %3 years")
-                                     .arg(event.date.isValid()
-                                              ? event.date.toString(QStringLiteral("dd.MM.yyyy"))
-                                              : QString())
+                                     .arg(event.date.toString(QStringLiteral("dd.MM.yyyy")))
                                      .arg(event.species)
                                      .arg(event.age);
         auto *item = new QListWidgetItem();

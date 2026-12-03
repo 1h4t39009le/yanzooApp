@@ -64,12 +64,9 @@ void AnimalsPage::rebuild()
                                      .arg(animal.species)
                                      .arg(animal.age)
                                      .arg(animal.hoursSinceFed);
-
-        const QString title = animal.nickname.isEmpty() ? animal.species : animal.nickname;
-
         auto *item = new QListWidgetItem();
         item->setData(Qt::UserRole, animal.id);
-        item->setData(Qt::DisplayRole, title);
+        item->setData(Qt::DisplayRole, animal.nickname);
         item->setData(ListCardDelegate::SubtitleRole, subtitle);
         ui->animalList->addItem(item);
     }

@@ -19,12 +19,6 @@ HistoryPage::HistoryPage(QWidget *parent)
 
 HistoryPage::~HistoryPage() = default;
 
-void HistoryPage::setAnimalName(const QString &nickname)
-{
-    m_animalName = nickname;
-    rebuild();
-}
-
 void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry> &history)
 {
     m_history = history;
@@ -33,7 +27,6 @@ void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry> &history)
 
 void HistoryPage::setUnavailable()
 {
-    m_animalName.clear();
     m_history.clear();
     ui->historyList->clear();
     ui->emptyLabel->setVisible(true);
@@ -51,31 +44,15 @@ void HistoryPage::rebuild()
     WidgetUpdateGuard guard(ui->historyList);
     ui->historyList->clear();
 
-    ui->subtitleLabel->setText(
-        m_animalName.isEmpty()
-            ? tr("Animal — medical history")
-            : tr("Animal: %1").arg(m_animalName));
-
     for (const VetData::MedicalHistoryEntry &entry : m_history) {
-        const QString title = entry.type.isEmpty()
-            ? tr("Medical event")
-            : entry.type;
-        const QString result = entry.result.isEmpty()
-            ? tr("No result")
-            : entry.result;
         const QString subtitle = tr("%1 — %2")
-                                     .arg(entry.date.isValid()
-                                              ? entry.date.toString(QStringLiteral("dd.MM.yyyy HH:mm"))
-                                              : QStringLiteral("—"))
-                                     .arg(result);
+                                     .arg(entry.date.toString(QStringLiteral("dd.MM.yyyy HH:mm")),
+                                          entry.result);
 
         auto *item = new QListWidgetItem();
-        item->setData(Qt::DisplayRole, title);
+        item->setData(Qt::DisplayRole, entry.type);
         item->setData(ListCardDelegate::SubtitleRole, subtitle);
-        item->setData(ListCardDelegate::BadgeRole,
-                      entry.date.isValid()
-                          ? entry.date.toString(QStringLiteral("HH:mm"))
-                          : QString());
+        item->setData(ListCardDelegate::BadgeRole, entry.date.toString(QStringLiteral("HH:mm")));
         ui->historyList->addItem(item);
     }
 

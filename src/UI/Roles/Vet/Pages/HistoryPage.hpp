@@ -23,7 +23,6 @@ public:
     explicit HistoryPage(QWidget *parent = nullptr);
     ~HistoryPage() override;
 
-    void setAnimalName(const QString &nickname);
     void setHistory(const QList<VetData::MedicalHistoryEntry> &history);
     void setUnavailable();
 
@@ -34,7 +33,6 @@ private:
     void rebuild();
 
     std::unique_ptr<Ui::HistoryPage> ui;
-    QString m_animalName;
     QList<VetData::MedicalHistoryEntry> m_history;
 };
 
