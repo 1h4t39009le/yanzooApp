@@ -1,7 +1,6 @@
 #include "MainWidget.hpp"
 #include "ui_MainWidget.h"
 
-#include <QMessageBox>
 #include <variant>
 
 #include "KeeperData.hpp"
@@ -24,10 +23,6 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
             this, &KeeperMainWidget::onEnclosureLayer);
     connect(m_session, &KeeperSession::animalLayerChanged,
             this, &KeeperMainWidget::onAnimalLayer);
-    connect(m_session, &Session::errorOccurred,
-            this, [this](const QString &message) {
-                QMessageBox::critical(this, tr("Data Error"), message);
-            });
 //Page children
     connect(ui->enclosurePage, &EnclosurePage::enclosureSelected,
             this, &KeeperMainWidget::onEnclosureSelected);

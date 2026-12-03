@@ -1,7 +1,6 @@
 #include "MainWidget.hpp"
 #include "ui_VetMainWidget.h"
 
-#include <QMessageBox>
 
 #include "Pages/EventsPage.hpp"
 #include "Pages/HistoryPage.hpp"
@@ -23,10 +22,6 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
             this, &VetMainWidget::onGlobalLayer);
     connect(m_session, &VetSession::medEventLayerChanged,
             this, &VetMainWidget::onMedEventLayer);
-    connect(m_session, &Session::errorOccurred,
-            this, [this](const QString &message) {
-                QMessageBox::critical(this, tr("Data Error"), message);
-            });
     connect(m_session, &VetSession::medEventRecorded,
             this, &VetMainWidget::goBack);
 

@@ -70,7 +70,7 @@ void VetSession::recordMedEvent(MedEventId medEventId, const QString &result) {
 	if(m_reqs[Req::MedEventRecording].inFlight){
 		return;
 	}
-	m_repo->recordMedEvent(track(m_reqs[Req::MedEventRecording]), medEventId, result);
+	m_repo->recordMedEventWithChecks(track(m_reqs[Req::MedEventRecording]), medEventId, result);
 }
 
 void VetSession::onAssignedMedEventsLoaded(RequestId reqId, const QList<MedEvent> &medEvents) {

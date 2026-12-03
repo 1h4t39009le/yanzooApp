@@ -2,6 +2,7 @@
 
 #include <QApplication>
 #include <QDebug>
+#include <QElapsedTimer>
 #include <QFile>
 #include <QFontDatabase>
 #include <QTextStream>
@@ -46,13 +47,19 @@ QString ThemeManager::stylesheetFor(Theme theme)
 
 void ThemeManager::applyTheme(Theme theme)
 {
+    QElapsedTimer timer;
+    timer.start();
+
     const QString stylesheet = stylesheetFor(theme);
     if (stylesheet.isEmpty()) {
+        qDebug() << "[theme] empty stylesheet," << timer.elapsed() << "ms";
         return;
     }
     qApp->setStyleSheet(stylesheet);
     m_currentTheme = theme;
     emit themeChanged(m_currentTheme);
-	
-	qDebug() << QString("[ThemeManager] Theme changed %1").arg(isDark() ? "Dark" : "Light");
+
+	qDebug() << QString("[ThemeManager] Theme changed %1").arg(isDark() ? "Dark" : "Light")
+             << "in" << timer.elapsed() << "ms"
+             << "widgets=" << qApp->allWidgets().size();
 }

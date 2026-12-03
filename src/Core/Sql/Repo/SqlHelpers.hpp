@@ -1,4 +1,6 @@
 #pragma once
+#include <QCoreApplication>
+#include <QDebug>
 #include <QSqlError>
 #include <QSqlQuery>
 #include <optional>
@@ -15,10 +17,17 @@ inline std::optional<QSqlQuery> openQuery(Repo* repo, DbConnection* db, RequestI
     return db->createQuery();
 }
 
+inline QString sqlErrorMessage()
+{
+    return QCoreApplication::translate("SqlHelpers", "Repository request query error");
+}
+
 inline bool execQuery(Repo* repo, QSqlQuery& query, RequestId reqId)
 {
     if (!query.exec()) {
-        emit repo->errorOccurred(reqId, query.lastError().text());
+        const QSqlError error = query.lastError();
+        qWarning() << "[SQL]" << error.text() << "native" << error.nativeErrorCode();
+        emit repo->errorOccurred(reqId, sqlErrorMessage());
         return false;
     }
     return true;

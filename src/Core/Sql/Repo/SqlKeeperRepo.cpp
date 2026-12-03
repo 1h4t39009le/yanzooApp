@@ -146,7 +146,7 @@ void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC KeeperRegisterFeeding :employee_id, :animal_id, :note");
+    q->prepare("EXEC dbo.KeeperRegisterFeeding :employee_id, :animal_id, :note");
     const QString note = notes.trimmed();
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":employee_id", employeeId.value);
