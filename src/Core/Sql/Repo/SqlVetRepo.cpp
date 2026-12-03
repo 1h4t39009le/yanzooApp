@@ -3,6 +3,54 @@
 #include <utility>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
 
+namespace {
+
+Animal parseAnimal(const QSqlQuery& q)
+{
+    return Animal{
+        AnimalId{q.value("animal_id").toULongLong()},
+        EnclosureId{q.value("enclosure_id").toULongLong()},
+        RationId{q.value("ration_id").toULongLong()},
+        q.value("species").toString(),
+        q.value("nickname").toString(),
+        q.value("gender").toString(),
+        q.value("age").toInt(),
+        q.value("hours_since_fed").isNull() ? 0 : q.value("hours_since_fed").toInt()
+    };
+}
+
+MedHistoryEntry parseMedHistoryEntry(const QSqlQuery& q)
+{
+    return MedHistoryEntry{
+        q.value("date").toDate(),
+        parseMedEventType(q.value("type").toString()).value_or(MedEventType::CheckUp),
+        q.value("result").toString()
+    };
+}
+
+std::optional<MedEvent> parseMedEvent(Repo* repo, RequestId reqId, const QSqlQuery& q)
+{
+    const QString rawType = q.value("type").toString();
+    const auto type = parseMedEventType(rawType);
+    if (!type) {
+        emit repo->errorOccurred(reqId,
+            SqlVetRepo::tr("Unknown med event type in database: %1").arg(rawType));
+        return std::nullopt;
+    }
+
+    return MedEvent{
+        MedEventId{q.value("event_id").toULongLong()},
+        AnimalId{q.value("animal_id").toULongLong()},
+        q.value("date").toDate(),
+        *type,
+        q.value("nickname").toString(),
+        q.value("species").toString(),
+        q.value("age").toInt()
+    };
+}
+
+} // namespace
+
 SqlVetRepo::SqlVetRepo(DbConnection* db, QObject* parent)
     : VetRepo(parent), m_db{db}
 {
@@ -20,15 +68,11 @@ void SqlVetRepo::requestAssignedMedEvents(RequestId reqId, EmployeeId employeeId
 
     QList<MedEvent> events;
     while (q->next()) {
-        events.append({
-            MedEventId{q->value("event_id").toULongLong()},
-            AnimalId{q->value("animal_id").toULongLong()},
-            q->value("date").toDate(),
-            parseMedEventType(q->value("type").toString()).value_or(MedEventType::CheckUp),
-            q->value("nickname").toString(),
-            q->value("species").toString(),
-            q->value("age").toInt()
-        });
+        auto event = parseMedEvent(this, reqId, *q);
+        if (!event) {
+            return;
+        }
+        events.append(std::move(*event));
     }
     emit assignedMedEventsLoaded(reqId, events);
 }
@@ -46,16 +90,12 @@ void SqlVetRepo::requestMedEvent(RequestId reqId, MedEventId medEventId)
         emit medEventLoaded(reqId, std::nullopt);
         return;
     }
+    auto event = parseMedEvent(this, reqId, *q);
+    if (!event) {
+        return;
+    }
 
-    emit medEventLoaded(reqId, MedEvent{
-        MedEventId{q->value("event_id").toULongLong()},
-        AnimalId{q->value("animal_id").toULongLong()},
-        q->value("date").toDate(),
-        parseMedEventType(q->value("type").toString()).value_or(MedEventType::CheckUp),
-        q->value("nickname").toString(),
-        q->value("species").toString(),
-        q->value("age").toInt()
-    });
+    emit medEventLoaded(reqId, std::move(*event));
 }
 
 void SqlVetRepo::requestAnimal(RequestId reqId, AnimalId animalId)
@@ -72,16 +112,7 @@ void SqlVetRepo::requestAnimal(RequestId reqId, AnimalId animalId)
         return;
     }
 
-    emit animalLoaded(reqId, Animal{
-        AnimalId{q->value("animal_id").toULongLong()},
-        EnclosureId{q->value("enclosure_id").toULongLong()},
-        RationId{q->value("ration_id").toULongLong()},
-        q->value("species").toString(),
-        q->value("nickname").toString(),
-        q->value("gender").toString(),
-        q->value("age").toInt(),
-        q->value("hours_since_fed").isNull() ? 0 : q->value("hours_since_fed").toInt()
-    });
+    emit animalLoaded(reqId, parseAnimal(*q));
 }
 
 void SqlVetRepo::requestMedHistory(RequestId reqId, AnimalId animalId)
@@ -96,11 +127,7 @@ void SqlVetRepo::requestMedHistory(RequestId reqId, AnimalId animalId)
 
     MedHistory history;
     while (q->next()) {
-        history.entries.append({
-            q->value("date").toDate(),
-            parseMedEventType(q->value("type").toString()).value_or(MedEventType::CheckUp),
-            q->value("result").toString()
-        });
+        history.entries.append(parseMedHistoryEntry(*q));
     }
     emit medHistoryLoaded(reqId, std::move(history));
 }

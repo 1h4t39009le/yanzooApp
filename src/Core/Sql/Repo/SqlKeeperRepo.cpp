@@ -3,6 +3,52 @@
 #include <utility>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
 
+namespace {
+
+Animal parseAnimal(const QSqlQuery& q)
+{
+    return Animal{
+        AnimalId{q.value("animal_id").toULongLong()},
+        EnclosureId{q.value("enclosure_id").toULongLong()},
+        RationId{q.value("ration_id").toULongLong()},
+        q.value("species").toString(),
+        q.value("nickname").toString(),
+        q.value("gender").toString(),
+        q.value("age").toInt(),
+        q.value("hours_since_fed").isNull() ? 0 : q.value("hours_since_fed").toInt()
+    };
+}
+
+Enclosure parseEnclosure(const QSqlQuery& q)
+{
+    return Enclosure{
+        EnclosureId{q.value("enclosure_id").toULongLong()},
+        q.value("name").toString(),
+        q.value("animal_count").toInt(),
+        q.value("max_hours_since_fed").toInt()
+    };
+}
+
+Ration parseRation(QSqlQuery& q)
+{
+    Ration ration{
+        RationId{q.value("ration_id").toULongLong()},
+        q.value("name").toString(),
+        q.value("frequency").toString(),
+        {}
+    };
+    do {
+        ration.ingredients.append({
+            q.value("feed_name").toString(),
+            q.value("amount").toInt(),
+            q.value("unit").toString()
+        });
+    } while (q.next());
+    return ration;
+}
+
+} // namespace
+
 SqlKeeperRepo::SqlKeeperRepo(DbConnection* db, QObject* parent)
     : KeeperRepo(parent), m_db{db}
 {
@@ -21,12 +67,7 @@ void SqlKeeperRepo::requestAssignedEnclosures(RequestId reqId, EmployeeId employ
 
     QList<Enclosure> enclosures;
     while (q->next()) {
-        enclosures.append({
-            EnclosureId{q->value("enclosure_id").toULongLong()},
-            q->value("name").toString(),
-            q->value("animal_count").toInt(),
-            q->value("max_hours_since_fed").isNull() ? 0 : q->value("max_hours_since_fed").toInt()
-        });
+        enclosures.append(parseEnclosure(*q));
     }
     emit assignedEnclosuresLoaded(reqId, enclosures);
 }
@@ -45,12 +86,7 @@ void SqlKeeperRepo::requestEnclosure(RequestId reqId, EnclosureId enclosureId)
         return;
     }
 
-    emit enclosureLoaded(reqId, Enclosure{
-        EnclosureId{q->value("enclosure_id").toULongLong()},
-        q->value("name").toString(),
-        q->value("animal_count").toInt(),
-        q->value("max_hours_since_fed").isNull() ? 0 : q->value("max_hours_since_fed").toInt()
-    });
+    emit enclosureLoaded(reqId, parseEnclosure(*q));
 }
 
 void SqlKeeperRepo::requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId)
@@ -64,16 +100,7 @@ void SqlKeeperRepo::requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclo
 
     QList<Animal> animals;
     while (q->next()) {
-        animals.append({
-            AnimalId{q->value("animal_id").toULongLong()},
-            EnclosureId{q->value("enclosure_id").toULongLong()},
-            RationId{q->value("ration_id").toULongLong()},
-            q->value("species").toString(),
-            q->value("nickname").toString(),
-            q->value("gender").toString(),
-            q->value("age").toInt(),
-            q->value("hours_since_fed").isNull() ? 0 : q->value("hours_since_fed").toInt()
-        });
+        animals.append(parseAnimal(*q));
     }
     emit animalsInEnclosureLoaded(reqId, enclosureId, animals);
 }
@@ -92,16 +119,7 @@ void SqlKeeperRepo::requestAnimal(RequestId reqId, AnimalId animalId)
         return;
     }
 
-    emit animalLoaded(reqId, Animal{
-        AnimalId{q->value("animal_id").toULongLong()},
-        EnclosureId{q->value("enclosure_id").toULongLong()},
-        RationId{q->value("ration_id").toULongLong()},
-        q->value("species").toString(),
-        q->value("nickname").toString(),
-        q->value("gender").toString(),
-        q->value("age").toInt(),
-        q->value("hours_since_fed").isNull() ? 0 : q->value("hours_since_fed").toInt()
-    });
+    emit animalLoaded(reqId, parseAnimal(*q));
 }
 
 void SqlKeeperRepo::requestRation(RequestId reqId, RationId rationId)
@@ -119,21 +137,7 @@ void SqlKeeperRepo::requestRation(RequestId reqId, RationId rationId)
         return;
     }
 
-    Ration ration{
-        RationId{q->value("ration_id").toULongLong()},
-        q->value("name").toString(),
-        q->value("frequency").toString(),
-        {}
-    };
-    do {
-        ration.ingredients.append({
-            q->value("feed_name").toString(),
-            q->value("amount").toInt(),
-            q->value("unit").toString()
-        });
-    } while (q->next());
-
-    emit rationLoaded(reqId, std::move(ration));
+    emit rationLoaded(reqId, parseRation(*q));
 }
 
 void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId,
@@ -142,13 +146,11 @@ void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("INSERT INTO Feeding (animal_id, employee_id, date, note) "
-               "VALUES (:animal_id, :employee_id, GETDATE(), :note)");
+    q->prepare("EXEC KeeperRegisterFeeding :employee_id, :animal_id, :note");
     const QString note = notes.trimmed();
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":employee_id", employeeId.value);
-    q->bindValue(":note", note.isEmpty()
-        ? QVariant(QMetaType(QMetaType::QString)) : QVariant(note));
+    q->bindValue(":note", note);
     if (!execQuery(this, *q, reqId)) return;
 
     emit feedingRegistered(reqId);

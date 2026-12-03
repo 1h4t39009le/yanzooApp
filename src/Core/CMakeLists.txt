@@ -11,5 +11,3 @@ target_link_libraries(${LIBRARY_NAME} PUBLIC
 	Qt6::Core
 	Qt6::Sql
 )
-
-add_subdirectory(v1)

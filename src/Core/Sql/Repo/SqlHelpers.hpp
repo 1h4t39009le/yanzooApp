@@ -23,3 +23,4 @@ inline bool execQuery(Repo* repo, QSqlQuery& query, RequestId reqId)
     }
     return true;
 }
+

@@ -12,3 +12,10 @@ qt_add_translation вместо custom_command
 + KeeperView
 - ManagerView
 - VetView
+
+#TASK2 (на 03.12.2026)
+
+[ ] TODO
++ Перечитать VetSession 100% 
++ Рефакторинг Sql*Repo [SqlKeeperRepo 100%, SqlAuthRepo 100%, SqlVetRepo 100%]
++ Полный рефакторинг UI/Vet

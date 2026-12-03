@@ -8,7 +8,6 @@ add_subdirectory(Main)
 
 target_link_libraries(uiLib PRIVATE
     Qt6::Widgets
-	coreUserSessionLib
 	themeLib
 	languageLib
 )
