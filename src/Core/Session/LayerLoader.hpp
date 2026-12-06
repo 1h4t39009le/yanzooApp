@@ -75,10 +75,8 @@ public:
         );
 
         if (isComplete) {
-            Layer layer = std::apply(
-                [](auto&... opt) { return Layer{ std::move(*opt)... }; },
-                m_parts
-            );
+            Layer layer{};
+			((layer.*MemberPtrs = std::move(*std::get<indexOf<MemberPtrs>()>(m_parts))), ...);
             reset(false);
             returnState(std::move(layer));
         } else {

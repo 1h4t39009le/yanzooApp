@@ -5,13 +5,13 @@
 KeeperSession::KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
     , m_repo(repo)
-    , m_globalLoader([this](GlobalLayerState state) {
+    , m_globalLoader([this](GlobalLoader::State state) {
         emit globalLayerChanged(std::move(state));
     })
-    , m_enclosureLoader([this](EnclosureLayerState state) {
+    , m_enclosureLoader([this](EnclosureLoader::State state) {
         emit enclosureLayerChanged(std::move(state));
     })
-    , m_animalLoader([this](AnimalLayerState state) {
+    , m_animalLoader([this](AnimalLoader::State state) {
         emit animalLayerChanged(std::move(state));
     })
 {

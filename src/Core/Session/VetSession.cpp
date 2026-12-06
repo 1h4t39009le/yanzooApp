@@ -5,10 +5,10 @@
 VetSession::VetSession(Employee employee, VetRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
     , m_repo(repo)
-    , m_globalLoader([this](GlobalLayerState state) {
+    , m_globalLoader([this](GlobalLoader::State state) {
         emit globalLayerChanged(std::move(state));
     })
-    , m_medEventLoader([this](MedEventLayerState state) {
+    , m_medEventLoader([this](MedEventLoader::State state) {
         emit medEventLayerChanged(std::move(state));
     })
 {

@@ -73,7 +73,7 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
 
 VetMainWidget::~VetMainWidget() = default;
 
-void VetMainWidget::onGlobalLayer(const VetSession::GlobalLayerState &state)
+void VetMainWidget::onGlobalLayer(const VetSession::GlobalLoader::State &state)
 {
     if (const auto *layer = std::get_if<VetSession::GlobalLayer>(&state)) {
         QList<VetData::MedicalEventInfo> events;
@@ -87,7 +87,7 @@ void VetMainWidget::onGlobalLayer(const VetSession::GlobalLayerState &state)
     }
 }
 
-void VetMainWidget::onMedEventLayer(const VetSession::MedEventLayerState &state)
+void VetMainWidget::onMedEventLayer(const VetSession::MedEventLoader::State &state)
 {
     if (const auto *layer = std::get_if<VetSession::MedEventLayer>(&state)) {
 		//MedEvent

@@ -61,18 +61,28 @@ public:
 		/* root */ QList<Employee> availableVets;
 	};
 	
-	//States
-	using RegAdmissionLayerState = LayerState<RegAdmissionLayer>;
-
-	using RegMovementLayerState = LayerState<RegMovementLayer>;
-
-	using RegExitLayerState = LayerState<RegExitLayer>;
-
-    using GlobalLayerState    = LayerState<GlobalLayer>;
-    using EnclosureLayerState = LayerState<EnclosureLayer>;
-    using AnimalLayerState    = LayerState<AnimalLayer>;
-	using AnimalRationAssignmentLayerState = LayerState<AnimalRationAssignmentLayer>;
-	using AnimalMedEventAssignmentLayerState = LayerState<AnimalMedEventAssignmentLayer>;
+	//Loaders
+	using RegAdmissionLoader = LayerLoader<RegAdmissionLayer,
+		&RegAdmissionLayer::availableEnclosures,
+		&RegAdmissionLayer::availableRations>;
+	using RegMovementLoader = LayerLoader<RegMovementLayer,
+		&RegMovementLayer::availableEnclosures,
+		&RegMovementLayer::availableAnimals>;
+	using RegExitLoader = LayerLoader<RegExitLayer, &RegExitLayer::availableAnimals>;
+	using GlobalLoader = LayerLoader<GlobalLayer, &GlobalLayer::enclosures>;
+	using EnclosureLoader = LayerLoader<EnclosureLayer,
+		&EnclosureLayer::enclosure,
+		&EnclosureLayer::animals>;
+	using AnimalLoader = LayerLoader<AnimalLayer,
+		&AnimalLayer::animal,
+		&AnimalLayer::ration,
+		&AnimalLayer::history>;
+	using RationAssignmentLoader = LayerLoader<AnimalRationAssignmentLayer,
+		&AnimalRationAssignmentLayer::animal,
+		&AnimalRationAssignmentLayer::availableRations>;
+	using MedEventAssignmentLoader = LayerLoader<AnimalMedEventAssignmentLayer,
+		&AnimalMedEventAssignmentLayer::animal,
+		&AnimalMedEventAssignmentLayer::availableVets>;
 
     explicit ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent = nullptr);
 
@@ -112,14 +122,14 @@ public slots:
 
 signals:
 	// UI API: layers
-	void regAdmissionLayerChanged(RegAdmissionLayerState state);
-	void regMovementLayerChanged(RegMovementLayerState state);
-	void regExitLayerChanged(RegExitLayerState state);
-    void globalLayerChanged(ZootechSession::GlobalLayerState state);
-    void enclosureLayerChanged(ZootechSession::EnclosureLayerState state);
-    void animalLayerChanged(ZootechSession::AnimalLayerState state);
-	void animalRationAssignmentLayerChanged(AnimalRationAssignmentLayerState state);
-	void animalMedEventAssignmentLayerChanged(AnimalMedEventAssignmentLayerState state);
+	void regAdmissionLayerChanged(RegAdmissionLoader::State state);
+	void regMovementLayerChanged(RegMovementLoader::State state);
+	void regExitLayerChanged(RegExitLoader::State state);
+    void globalLayerChanged(GlobalLoader::State state);
+    void enclosureLayerChanged(EnclosureLoader::State state);
+    void animalLayerChanged(AnimalLoader::State state);
+	void animalRationAssignmentLayerChanged(RationAssignmentLoader::State state);
+	void animalMedEventAssignmentLayerChanged(MedEventAssignmentLoader::State state);
 
 	// UI API: commands
 	void admissionRegistered();
@@ -158,30 +168,14 @@ private:
 
     ZootechRepo* m_repo;
 
-	//Loaders
-	LayerLoader<RegAdmissionLayer,
-		&RegAdmissionLayer::availableEnclosures,
-		&RegAdmissionLayer::availableRations> m_admissionLoader;
-	LayerLoader<RegMovementLayer,
-		&RegMovementLayer::availableEnclosures,
-		&RegMovementLayer::availableAnimals> m_movementLoader;
-	LayerLoader<RegExitLayer, &RegExitLayer::availableAnimals> m_exitLoader;
-
-    LayerLoader<GlobalLayer, &GlobalLayer::enclosures> m_globalLoader;
-    LayerLoader<EnclosureLayer,
-		&EnclosureLayer::enclosure,
-		&EnclosureLayer::animals> m_enclosureLoader;
-    LayerLoader<AnimalLayer,
-		&AnimalLayer::animal,
-		&AnimalLayer::ration,
-		&AnimalLayer::history> m_animalLoader;
-
-	LayerLoader<AnimalRationAssignmentLayer,
-		&AnimalRationAssignmentLayer::animal,
-		&AnimalRationAssignmentLayer::availableRations> m_rationAssignmentLoader;
-	LayerLoader<AnimalMedEventAssignmentLayer,
-		&AnimalMedEventAssignmentLayer::animal,
-		&AnimalMedEventAssignmentLayer::availableVets> m_medEventAssignmentLoader;
+	RegAdmissionLoader m_admissionLoader;
+	RegMovementLoader m_movementLoader;
+	RegExitLoader m_exitLoader;
+	GlobalLoader m_globalLoader;
+	EnclosureLoader m_enclosureLoader;
+	AnimalLoader m_animalLoader;
+	RationAssignmentLoader m_rationAssignmentLoader;
+	MedEventAssignmentLoader m_medEventAssignmentLoader;
 
 	//For private slots
 	//Global region

@@ -21,8 +21,8 @@ public:
 
 private slots:
 //Session
-    void onGlobalLayer(const VetSession::GlobalLayerState &state);
-    void onMedEventLayer(const VetSession::MedEventLayerState &state);
+    void onGlobalLayer(const VetSession::GlobalLoader::State &state);
+    void onMedEventLayer(const VetSession::MedEventLoader::State &state);
 //Page children
 	void onEventSelected(int eventId);
     void onResultSubmitted(int eventId, const QString &result);

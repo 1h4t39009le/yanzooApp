@@ -21,9 +21,9 @@ public:
 
 private slots:
 //Session
-    void onGlobalLayer(const KeeperSession::GlobalLayerState &state);
-    void onEnclosureLayer(const KeeperSession::EnclosureLayerState &state);
-    void onAnimalLayer(const KeeperSession::AnimalLayerState &state);
+    void onGlobalLayer(const KeeperSession::GlobalLoader::State &state);
+    void onEnclosureLayer(const KeeperSession::EnclosureLoader::State &state);
+    void onAnimalLayer(const KeeperSession::AnimalLoader::State &state);
 //Page children
     void onEnclosureSelected(int enclosureId);
     void onAnimalSelected(int animalId);

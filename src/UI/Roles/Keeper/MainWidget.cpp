@@ -71,7 +71,7 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
 
 KeeperMainWidget::~KeeperMainWidget() = default;
 
-void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &state)
+void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLoader::State &state)
 {
     if (const auto *layer = std::get_if<KeeperSession::GlobalLayer>(&state)) {
         QList<KeeperData::EnclosureInfo> items;
@@ -85,7 +85,7 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLayerState &stat
     }
 }
 
-void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState &state)
+void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLoader::State &state)
 {
     if (const auto *layer = std::get_if<KeeperSession::EnclosureLayer>(&state)) {
         QList<KeeperData::AnimalInfo> items;
@@ -99,7 +99,7 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLayerState
     }
 }
 
-void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLayerState &state)
+void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLoader::State &state)
 {
     if (const auto *layer = std::get_if<KeeperSession::AnimalLayer>(&state)) {
         QList<KeeperData::RationIngredient> ingredients;

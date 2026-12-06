@@ -25,8 +25,9 @@ public:
 		MedHistory history;
     };
 
-    using GlobalLayerState     = LayerState<GlobalLayer>;
-    using MedEventLayerState   = LayerState<MedEventLayer>;
+    using GlobalLoader   = LayerLoader<GlobalLayer, &GlobalLayer::events>;
+    using MedEventLoader = LayerLoader<MedEventLayer, &MedEventLayer::event,
+                                       &MedEventLayer::animal, &MedEventLayer::history>;
 
     explicit VetSession(Employee employee, VetRepo* repo, QObject* parent = nullptr);
 
@@ -38,8 +39,8 @@ public slots:
 
 signals:
 	// UI API
-    void globalLayerChanged(VetSession::GlobalLayerState state);
-    void medEventLayerChanged(VetSession::MedEventLayerState state);
+    void globalLayerChanged(GlobalLoader::State state);
+    void medEventLayerChanged(MedEventLoader::State state);
     void medEventRecorded();
 
 private slots:
@@ -54,8 +55,8 @@ private slots:
 private:
     VetRepo* m_repo;
 
-    LayerLoader<GlobalLayer, &GlobalLayer::events> m_globalLoader;
-    LayerLoader<MedEventLayer, &MedEventLayer::event, &MedEventLayer::animal, &MedEventLayer::history> m_medEventLoader;
+    GlobalLoader m_globalLoader;
+    MedEventLoader m_medEventLoader;
 
 	//For private slots
 	REQUEST_GROUP(Req, m_reqs,

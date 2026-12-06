@@ -29,9 +29,9 @@ public:
         Ration ration;
     };
 
-    using GlobalLayerState    = LayerState<GlobalLayer>;
-    using EnclosureLayerState = LayerState<EnclosureLayer>;
-    using AnimalLayerState    = LayerState<AnimalLayer>;
+    using GlobalLoader    = LayerLoader<GlobalLayer, &GlobalLayer::enclosures>;
+    using EnclosureLoader = LayerLoader<EnclosureLayer, &EnclosureLayer::enclosure, &EnclosureLayer::animals>;
+    using AnimalLoader    = LayerLoader<AnimalLayer, &AnimalLayer::animal, &AnimalLayer::ration>;
 
     explicit KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent = nullptr);
 
@@ -44,9 +44,9 @@ public slots:
 
 signals:
 	// UI API
-    void globalLayerChanged(KeeperSession::GlobalLayerState state);
-    void enclosureLayerChanged(KeeperSession::EnclosureLayerState state);
-    void animalLayerChanged(KeeperSession::AnimalLayerState state);
+    void globalLayerChanged(GlobalLoader::State state);
+    void enclosureLayerChanged(EnclosureLoader::State state);
+    void animalLayerChanged(AnimalLoader::State state);
     void feedingRegistered();
 
 private slots:
@@ -64,9 +64,9 @@ private:
 
     KeeperRepo* m_repo;
 
-    LayerLoader<GlobalLayer, &GlobalLayer::enclosures> m_globalLoader;
-    LayerLoader<EnclosureLayer, &EnclosureLayer::enclosure, &EnclosureLayer::animals> m_enclosureLoader;
-    LayerLoader<AnimalLayer, &AnimalLayer::animal, &AnimalLayer::ration> m_animalLoader;
+    GlobalLoader m_globalLoader;
+    EnclosureLoader m_enclosureLoader;
+    AnimalLoader m_animalLoader;
 
 	//For private slots
 	REQUEST_GROUP(Req, m_reqs,
