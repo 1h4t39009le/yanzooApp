@@ -60,25 +60,21 @@ private slots:
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
-    enum class LayerStep { Head, Details };
-
     void reloadLoadedLayers();
 
     KeeperRepo* m_repo;
 
-    LayerLoader<GlobalLayer, QList<Enclosure>> m_globalLoader;
-    LayerLoader<EnclosureLayer, Enclosure, QList<Animal>> m_enclosureLoader;
-    LayerLoader<AnimalLayer, Animal, Ration> m_animalLoader;
+    LayerLoader<GlobalLayer, &GlobalLayer::enclosures> m_globalLoader;
+    LayerLoader<EnclosureLayer, &EnclosureLayer::enclosure, &EnclosureLayer::animals> m_enclosureLoader;
+    LayerLoader<AnimalLayer, &AnimalLayer::animal, &AnimalLayer::ration> m_animalLoader;
 
 	//For private slots
-	enum class Req {
+	REQUEST_GROUP(Req, m_reqs,
         Global,
         EnclosureHead,
         EnclosureAnimals,
         Animal,
         Ration,
-        Feeding,
-        Count
-    };
-    RequestGroup<Req> m_reqs;
+        Feeding
+    )
 };

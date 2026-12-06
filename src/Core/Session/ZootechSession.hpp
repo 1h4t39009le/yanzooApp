@@ -50,12 +50,18 @@ public:
         /* root */ Animal animal;
         /*^ needs Animal */ Ration ration;
 		/*^ needs Animal */ FeedingHistory history;
-		
-		//Assignments details
-		/* root */ QList<Ration> availableRations; //Doesn't need animal for get request but logically for assignment we need animal
-		/* root */ QList<Employee> availableVets;
     };
 
+	struct AnimalRationAssignmentLayer {
+		/* root */ Animal animal;
+		/* root */ QList<Ration> availableRations;
+	};
+	struct AnimalMedEventAssignmentLayer {
+		/* root */ Animal animal;
+		/* root */ QList<Employee> availableVets;
+	};
+	
+	//States
 	using RegAdmissionLayerState = LayerState<RegAdmissionLayer>;
 
 	using RegMovementLayerState = LayerState<RegMovementLayer>;
@@ -65,6 +71,8 @@ public:
     using GlobalLayerState    = LayerState<GlobalLayer>;
     using EnclosureLayerState = LayerState<EnclosureLayer>;
     using AnimalLayerState    = LayerState<AnimalLayer>;
+	using AnimalRationAssignmentLayerState = LayerState<AnimalRationAssignmentLayer>;
+	using AnimalMedEventAssignmentLayerState = LayerState<AnimalMedEventAssignmentLayer>;
 
     explicit ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent = nullptr);
 
@@ -79,8 +87,10 @@ public slots:
     void refreshGlobal();
     void selectEnclosure(EnclosureId enclosureId);
     void selectAnimal(AnimalId animalId);
+	void openRationAssignment(AnimalId animalId);
+	void openMedEventAssignment(AnimalId animalId);
 	void assignRation(AnimalId animalId, RationId rationId);
-    void assignMedEvent(AnimalId animalId, MedEventType type, const QDateTime& date);
+    void assignMedEvent(AnimalId animalId, EmployeeId vetId, MedEventType type, const QDateTime& date);
 
 	// UI API: commands
 	void registerAdmission(const QString& nickname,
@@ -108,6 +118,8 @@ signals:
     void globalLayerChanged(ZootechSession::GlobalLayerState state);
     void enclosureLayerChanged(ZootechSession::EnclosureLayerState state);
     void animalLayerChanged(ZootechSession::AnimalLayerState state);
+	void animalRationAssignmentLayerChanged(AnimalRationAssignmentLayerState state);
+	void animalMedEventAssignmentLayerChanged(AnimalMedEventAssignmentLayerState state);
 
 	// UI API: commands
 	void admissionRegistered();
@@ -142,72 +154,77 @@ private slots:
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
-    enum class LayerStep { Head, Details };
-	// Порядок элементов должен совпадать с порядком типов в m_animalLoader.
-	enum class AnimalLayerStep { Animal = 0, Ration = 1, History = 2, AvailableRations = 3, AvailableVets = 4 };
-
     void reloadLoadedLayers();
 
     ZootechRepo* m_repo;
 
-	LayerLoader<RegAdmissionLayer, QList<Enclosure>, QList<Ration>> m_admissionLoader;
-	LayerLoader<RegMovementLayer, QList<Enclosure>, QList<Animal>> m_movementLoader;
-	LayerLoader<RegExitLayer, QList<Animal>> m_exitLoader;
+	//Loaders
+	LayerLoader<RegAdmissionLayer,
+		&RegAdmissionLayer::availableEnclosures,
+		&RegAdmissionLayer::availableRations> m_admissionLoader;
+	LayerLoader<RegMovementLayer,
+		&RegMovementLayer::availableEnclosures,
+		&RegMovementLayer::availableAnimals> m_movementLoader;
+	LayerLoader<RegExitLayer, &RegExitLayer::availableAnimals> m_exitLoader;
 
-    LayerLoader<GlobalLayer, QList<Enclosure>> m_globalLoader;
-    LayerLoader<EnclosureLayer, Enclosure, QList<Animal>> m_enclosureLoader;
-    LayerLoader<AnimalLayer, Animal, Ration, FeedingHistory, QList<Ration>, QList<Employee>> m_animalLoader;
+    LayerLoader<GlobalLayer, &GlobalLayer::enclosures> m_globalLoader;
+    LayerLoader<EnclosureLayer,
+		&EnclosureLayer::enclosure,
+		&EnclosureLayer::animals> m_enclosureLoader;
+    LayerLoader<AnimalLayer,
+		&AnimalLayer::animal,
+		&AnimalLayer::ration,
+		&AnimalLayer::history> m_animalLoader;
+
+	LayerLoader<AnimalRationAssignmentLayer,
+		&AnimalRationAssignmentLayer::animal,
+		&AnimalRationAssignmentLayer::availableRations> m_rationAssignmentLoader;
+	LayerLoader<AnimalMedEventAssignmentLayer,
+		&AnimalMedEventAssignmentLayer::animal,
+		&AnimalMedEventAssignmentLayer::availableVets> m_medEventAssignmentLoader;
 
 	//For private slots
 	//Global region
-	enum class GlobalReq {
+	REQUEST_GROUP(GlobalReq, m_globalReqs,
 		Global,
 		EnclosureHead,
 		EnclosureAnimals,
 		Animal,
 		Ration,
-		FeedingHistory,
-		AnimalAvailableRations,
+		FeedingHistory
+	)
+
+	//Assignment regions
+	REQUEST_GROUP(RationAssignmentReq, m_rationAssignmentReqs,
+		Animal,
+		AvailableRations,
+		Assign
+	)
+
+	REQUEST_GROUP(MedEventAssignmentReq, m_medEventAssignmentReqs,
+		Animal,
 		AvailableVets,
-		AssignRation,
-		AssignMedEvent,
-		Count
-	};
-	RequestGroup<GlobalReq> m_globalReqs;
+		Assign
+	)
 
 	//Registration regions
-	enum class AdmissionReq {
+	REQUEST_GROUP(AdmissionReq, m_admissionReqs,
 		AvailableEnclosures,
 		AvailableRations,
-		Register,
-		Count
-	};
-	RequestGroup<AdmissionReq> m_admissionReqs;
+		Register
+	)
 
-	enum class MovementReq {
+	REQUEST_GROUP(MovementReq, m_movementReqs,
 		AvailableEnclosures,
 		AvailableAnimals,
-		Register,
-		Count
-	};
-	RequestGroup<MovementReq> m_movementReqs;
+		Register
+	)
 
-	enum class ExitReq {
+	REQUEST_GROUP(ExitReq, m_exitReqs,
 		AvailableAnimals,
-		Register,
-		Count
-	};
-	RequestGroup<ExitReq> m_exitReqs;
+		Register
+	)
 
-	enum class EnclosureRegReq {
-		Register,
-		Count
-	};
-	RequestGroup<EnclosureRegReq> m_enclosureRegReqs;
-
-	enum class RationRegReq {
-		Register,
-		Count
-	};
-	RequestGroup<RationRegReq> m_rationRegReqs;
+	RequestSlot m_enclosureRegReq;
+	RequestSlot m_rationRegReq;
 };

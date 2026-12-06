@@ -13,6 +13,11 @@
 #include <utility>
 #include "Core/Entities/Ids.hpp"
 
+#define REQUEST_GROUP(EnumName, MemberName, ...) \
+    enum class EnumName { __VA_ARGS__, Count }; \
+    RequestGroup<EnumName> MemberName;
+
+
 template <typename E>
 concept RequestEnum = std::is_enum_v<E> && requires {
     { E::Count } -> std::convertible_to<E>;
@@ -86,3 +91,7 @@ protected:
 private:
     std::uint64_t m_lastRequestId{0};
 };
+
+#define REQUEST_GROUP(Name, Member, ...)          \
+    enum class Name { __VA_ARGS__, Count };       \
+    RequestGroup<Name> Member;

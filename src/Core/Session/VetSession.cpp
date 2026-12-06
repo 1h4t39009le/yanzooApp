@@ -22,7 +22,7 @@ VetSession::VetSession(Employee employee, VetRepo* repo, QObject* parent)
     });
 	
 	//MedEvent
-	m_medEventLoader.onPart<LayerStep::Head>([this](const MedEvent& medEvent) {
+	m_medEventLoader.onPart<&MedEventLayer::event>([this](const MedEvent& medEvent) {
         m_repo->requestAnimal(track(m_reqs[Req::MedEventAnimal]), medEvent.animalId);
 		m_repo->requestMedHistory(track(m_reqs[Req::MedHistory]), medEvent.animalId);
     });
@@ -77,7 +77,7 @@ void VetSession::onAssignedMedEventsLoaded(RequestId reqId, const QList<MedEvent
 	if(!m_reqs[Req::Global].accept(reqId)){
 		return;
 	}
-	m_globalLoader.set<LayerStep::Head>(medEvents);
+	m_globalLoader.set<&GlobalLayer::events>(medEvents);
 }
 
 void VetSession::onMedEventLoaded(RequestId reqId, std::optional<MedEvent> medEvent)
@@ -92,7 +92,7 @@ void VetSession::onMedEventLoaded(RequestId reqId, std::optional<MedEvent> medEv
         return;
     }
 
-    m_medEventLoader.set<LayerStep::Head>(std::move(*medEvent));
+    m_medEventLoader.set<&MedEventLayer::event>(std::move(*medEvent));
 }
 
 void VetSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
@@ -107,7 +107,7 @@ void VetSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
         return;
     }
 
-    m_medEventLoader.set<MedEventStep::Animal>(std::move(*animal));
+    m_medEventLoader.set<&MedEventLayer::animal>(std::move(*animal));
 }
 
 void VetSession::onMedHistoryLoaded(RequestId reqId, std::optional<MedHistory> medHistory)
@@ -122,7 +122,7 @@ void VetSession::onMedHistoryLoaded(RequestId reqId, std::optional<MedHistory> m
         return;
     }
 
-    m_medEventLoader.set<MedEventStep::History>(std::move(*medHistory));
+    m_medEventLoader.set<&MedEventLayer::history>(std::move(*medHistory));
 }
 
 void VetSession::onMedEventRecorded(RequestId reqId)

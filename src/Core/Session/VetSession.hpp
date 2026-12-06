@@ -52,23 +52,17 @@ private slots:
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
-    enum class LayerStep { Head, Details };
-	
-	enum class MedEventStep { Animal = static_cast<int>(LayerStep::Details), History };
-
     VetRepo* m_repo;
 
-    LayerLoader<GlobalLayer,  QList<MedEvent>> m_globalLoader;
-    LayerLoader<MedEventLayer, MedEvent, Animal, MedHistory> m_medEventLoader;
+    LayerLoader<GlobalLayer, &GlobalLayer::events> m_globalLoader;
+    LayerLoader<MedEventLayer, &MedEventLayer::event, &MedEventLayer::animal, &MedEventLayer::history> m_medEventLoader;
 
 	//For private slots
-	enum class Req {
+	REQUEST_GROUP(Req, m_reqs,
         Global,
         MedEventHead,
         MedEventAnimal,
         MedHistory,
-        MedEventRecording,
-        Count
-    };
-    RequestGroup<Req> m_reqs;
+        MedEventRecording
+    )
 };

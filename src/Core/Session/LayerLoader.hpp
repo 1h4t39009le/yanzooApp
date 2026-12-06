@@ -1,5 +1,5 @@
 #pragma once
-#include <concepts>
+
 #include <cstddef>
 #include <functional>
 #include <optional>
@@ -15,13 +15,18 @@ struct LayerUnavailable {};
 template <typename Layer>
 using LayerState = std::variant<LayerLoading, Layer, LayerUnavailable>;
 
-template <typename Layer, typename... Parts>
+template <typename Layer, auto... MemberPtrs>
 class LayerLoader {
 public:
-    using OnState     = std::function<void(LayerState<Layer>)>;
+    using State       = LayerState<Layer>;
+    using OnState     = std::function<void(State)>;
     using Recipe      = std::function<void()>;
-    using Hooks       = std::tuple<std::vector<std::function<void(const Parts&)>>...>;
-    using LoadedParts = std::tuple<std::optional<Parts>...>;
+
+    template <auto Ptr>
+    using MemberType = std::remove_cvref_t<decltype(std::declval<Layer>().*Ptr)>;
+
+    using Hooks       = std::tuple<std::vector<std::function<void(const MemberType<MemberPtrs>&)>>...>;
+    using LoadedParts = std::tuple<std::optional<MemberType<MemberPtrs>>...>;
 
     explicit LayerLoader(OnState onState)
         : m_onState(std::move(onState))
@@ -32,10 +37,9 @@ public:
         m_onReset = std::forward<Fn>(fn);
     }
 
-    template <auto Key, typename Fn>
+    template <auto TargetPtr, typename Fn>
     void onPart(Fn&& fn) {
-        constexpr auto idx = static_cast<std::size_t>(Key);
-        static_assert(idx < sizeof...(Parts), "Key out of range");
+        constexpr auto idx = indexOf<TargetPtr>();
         std::get<idx>(m_hooks).emplace_back(std::forward<Fn>(fn));
     }
 
@@ -58,11 +62,9 @@ public:
         returnState(LayerUnavailable{});
     }
 
-    template <auto Key, typename T>
-        requires (!std::same_as<std::decay_t<T>, std::nullopt_t>)
+    template <auto TargetPtr, typename T>
     void set(T&& value) {
-        constexpr auto idx = static_cast<std::size_t>(Key);
-        static_assert(idx < sizeof...(Parts), "Key out of range");
+        constexpr auto idx = indexOf<TargetPtr>();
 
         auto& slot = std::get<idx>(m_parts);
         slot = std::forward<T>(value);
@@ -88,13 +90,34 @@ public:
         }
     }
 
-    template <typename T>
-        requires (sizeof...(Parts) == 1)
-    void set(T&& value) {
-        set<0>(std::forward<T>(value));
+private:
+    struct Match { std::size_t index{}; bool found{}; };
+
+    template <auto TargetPtr, auto Ptr>
+    static constexpr void tryMatch(Match& match, std::size_t i) {
+        if constexpr (std::is_same_v<decltype(TargetPtr), decltype(Ptr)>) {
+            if (TargetPtr == Ptr) {
+                match.index = i;
+                match.found = true;
+            }
+        }
     }
 
-private:
+    template <auto TargetPtr, std::size_t... Is>
+    static constexpr Match matchImpl(std::index_sequence<Is...>) {
+        Match result{};
+        (LayerLoader::tryMatch<TargetPtr, MemberPtrs>(result, Is), ...);
+        return result;
+    }
+
+    template <auto TargetPtr>
+    static constexpr std::size_t indexOf() {
+        constexpr Match match = matchImpl<TargetPtr>(
+            std::make_index_sequence<sizeof...(MemberPtrs)>{});
+        static_assert(match.found, "TargetPtr is not a part of this LayerLoader");
+        return match.index;
+    }
+
     void returnState(auto&& state) {
         if (m_onState) {
             m_onState(std::forward<decltype(state)>(state));

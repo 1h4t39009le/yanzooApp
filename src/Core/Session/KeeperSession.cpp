@@ -23,7 +23,7 @@ KeeperSession::KeeperSession(Employee employee, KeeperRepo* repo, QObject* paren
     });
 
     // Enclosure: голова → хук подтягивает животных
-    m_enclosureLoader.onPart<LayerStep::Head>([this](const Enclosure& enclosure) {
+    m_enclosureLoader.onPart<&EnclosureLayer::enclosure>([this](const Enclosure& enclosure) {
         m_repo->requestAnimalsInEnclosure(track(m_reqs[Req::EnclosureAnimals]), enclosure.id);
     });
     m_enclosureLoader.onReset([this] {
@@ -33,7 +33,7 @@ KeeperSession::KeeperSession(Employee employee, KeeperRepo* repo, QObject* paren
     });
 
     // Animal: голова → хук подтягивает рацион
-    m_animalLoader.onPart<LayerStep::Head>([this](const Animal& animal) {
+    m_animalLoader.onPart<&AnimalLayer::animal>([this](const Animal& animal) {
         m_repo->requestRation(track(m_reqs[Req::Ration]), animal.rationId);
     });
     m_animalLoader.onReset([this] {
@@ -97,7 +97,7 @@ void KeeperSession::onAssignedEnclosuresLoaded(RequestId reqId, const QList<Encl
         return;
     }
 
-    m_globalLoader.set(enclosures);
+    m_globalLoader.set<&GlobalLayer::enclosures>(enclosures);
 }
 
 void KeeperSession::onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure)
@@ -112,7 +112,7 @@ void KeeperSession::onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> 
         return;
     }
 
-    m_enclosureLoader.set<LayerStep::Head>(std::move(*enclosure));
+    m_enclosureLoader.set<&EnclosureLayer::enclosure>(std::move(*enclosure));
 }
 
 void KeeperSession::onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const QList<Animal>& animals)
@@ -121,7 +121,7 @@ void KeeperSession::onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const
         return;
     }
 
-    m_enclosureLoader.set<LayerStep::Details>(animals);
+    m_enclosureLoader.set<&EnclosureLayer::animals>(animals);
 }
 
 void KeeperSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
@@ -136,7 +136,7 @@ void KeeperSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal
         return;
     }
 
-    m_animalLoader.set<LayerStep::Head>(std::move(*animal));
+    m_animalLoader.set<&AnimalLayer::animal>(std::move(*animal));
 }
 
 void KeeperSession::onRationLoaded(RequestId reqId, std::optional<Ration> ration)
@@ -151,7 +151,7 @@ void KeeperSession::onRationLoaded(RequestId reqId, std::optional<Ration> ration
         return;
     }
 
-    m_animalLoader.set<LayerStep::Details>(std::move(*ration));
+    m_animalLoader.set<&AnimalLayer::ration>(std::move(*ration));
 }
 
 void KeeperSession::onFeedingRegistered(RequestId reqId)
