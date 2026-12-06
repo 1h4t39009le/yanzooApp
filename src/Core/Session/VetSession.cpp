@@ -133,7 +133,9 @@ void VetSession::onMedEventRecorded(RequestId reqId)
 
     emit medEventRecorded();
 
-    reloadLoadedLayers();
+    if (!m_reqs[Req::Global].inFlight) {
+        m_globalLoader.reload();
+    }
 }
 
 void VetSession::onRepoError(RequestId reqId, const QString& message)
@@ -158,13 +160,4 @@ void VetSession::onRepoError(RequestId reqId, const QString& message)
     }
 
     emit errorOccurred(message);
-}
-
-void VetSession::reloadLoadedLayers()
-{
-    if (!m_reqs[Req::Global].inFlight) {
-        m_globalLoader.reload();
-    }
-
-    m_medEventLoader.reload();
 }

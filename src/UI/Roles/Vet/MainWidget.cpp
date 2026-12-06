@@ -16,7 +16,7 @@ VetData::MedicalEventInfo parseMedEvent(const MedEvent &event)
             static_cast<int>(event.animalId.value),
             medEventTypeName(event.type),
             event.nickname,
-            QDateTime(event.date, QTime()),
+            event.date,
             event.species,
             event.age};
 }
@@ -35,7 +35,7 @@ VetData::AnimalInfo parseAnimal(const Animal &animal)
 
 VetData::MedicalHistoryEntry parseMedHistoryEntry(const MedHistoryEntry &entry)
 {
-    return {QDateTime(entry.date, QTime()),
+    return {entry.date,
             medEventTypeName(entry.type),
             entry.result};
 }

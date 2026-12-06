@@ -20,7 +20,7 @@
 
 ## 2. Сущности и данные UI
 
-- New: `Core/Entities/Feeding.hpp` — `FeedingEntry { id, animalId, employeeId, QDateTime date, QString notes }` + `FeedingHistory { QList<FeedingEntry> }` (по образцу `MedHistory.hpp`). Без неё журнал кормлений нечем вернуть.
+- New: `Core/Entities/FeedingHistory.hpp` — `FeedingEntry { id, animalId, employeeId, QDateTime date, QString notes }` + `FeedingHistory { QList<FeedingEntry> }` (по образцу `MedHistory.hpp`). Без неё журнал кормлений нечем вернуть.
 - New: `UI/Roles/Zootech/ZootechData.hpp` — `*Info`-структуры для списков/карточек (как `KeeperData` / `VetData`), чтобы страницы не зависели от Core.
 - Парсеры (`parseAnimal`, `parseEnclosure`, `parseRation`, `parseFeedingEntry`) — в безымянном `namespace` в `SqlZootechRepo.cpp` и в `ZootechMainWidget.cpp`.
 
@@ -118,7 +118,7 @@ assignAnimalMedEvent(reqId, EmployeeId, AnimalId, MedEventType, QDateTime)
 
 **Вечер 1 — registration**
 
-- 30 мин: допущения, `Feeding.hpp`, `ZootechData.hpp`, CMake.
+- 30 мин: допущения, `FeedingHistory.hpp`, `ZootechData.hpp`, CMake.
 - 1.5 ч: `ZootechRepo` + `SqlZootechRepo` (каталоги + 5 записей + парсеры).
 - 1.5 ч: `ZootechSession`, слои 1–4, сигналы.
 - 2 ч: 5 страниц регистрации + `ZootechMainWidget`.

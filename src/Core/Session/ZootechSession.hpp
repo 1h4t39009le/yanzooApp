@@ -9,7 +9,7 @@
 #include "Core/Entities/Animal.hpp"
 #include "Core/Entities/Enclosure.hpp"
 #include "Core/Entities/Employee.hpp"
-#include "Core/Entities/Feeding.hpp"
+#include "Core/Entities/FeedingHistory.hpp"
 #include "Core/Entities/Ids.hpp"
 #include "Core/Entities/MedEventType.hpp"
 #include "Core/Entities/Ration.hpp"

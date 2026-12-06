@@ -1,13 +1,13 @@
 #pragma once
 #include <QString>
-#include <QDate>
+#include <QDateTime>
 #include "Ids.hpp"
 #include "MedEventType.hpp"
 
 struct MedEvent {
 	MedEventId id;
 	AnimalId animalId;
-	QDate date;
+	QDateTime date;
 	MedEventType type;
 
 	QString nickname;

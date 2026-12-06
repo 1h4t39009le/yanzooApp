@@ -22,7 +22,7 @@ Animal parseAnimal(const QSqlQuery& q)
 MedHistoryEntry parseMedHistoryEntry(const QSqlQuery& q)
 {
     return MedHistoryEntry{
-        q.value("date").toDate(),
+        q.value("date").toDateTime(),
         parseMedEventType(q.value("type").toString()).value_or(MedEventType::CheckUp),
         q.value("result").toString()
     };
@@ -41,7 +41,7 @@ std::optional<MedEvent> parseMedEvent(Repo* repo, RequestId reqId, const QSqlQue
     return MedEvent{
         MedEventId{q.value("event_id").toULongLong()},
         AnimalId{q.value("animal_id").toULongLong()},
-        q.value("date").toDate(),
+        q.value("date").toDateTime(),
         *type,
         q.value("nickname").toString(),
         q.value("species").toString(),
@@ -137,7 +137,7 @@ void SqlVetRepo::recordMedEvent(RequestId reqId, MedEventId medEventId, const QS
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("UPDATE MedicalEvent SET result = :result WHERE event_id = :id");
+    q->prepare("EXEC VetRecordMedEvent :id, :result");
     q->bindValue(":result", result);
     q->bindValue(":id", medEventId.value);
     if (!execQuery(this, *q, reqId)) return;

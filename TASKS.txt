@@ -15,9 +15,11 @@ qt_add_translation вместо custom_command
 
 #TASK2 (на 03.12.2026)
 
-[ ] TODO
+[+] TODO
 + Перечитать VetSession 100% 
 + Рефакторинг Sql*Repo [SqlKeeperRepo 100%, SqlAuthRepo 100%, SqlVetRepo 100%]
 + Полный рефакторинг UI/Vet [MainWidget.cpp 100%]
 
 ВЕЗДЕ В hpp СДЕЛАТЬ pragma once!!
+[ ] TODO
++ EXEC VetRecordMedEvent

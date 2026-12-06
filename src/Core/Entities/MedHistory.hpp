@@ -1,12 +1,12 @@
 #pragma once
 #include <QList>
 #include <QString>
-#include <QDate>
+#include <QDateTime>
 #include "Ids.hpp"
 #include "MedEventType.hpp"
 
 struct MedHistoryEntry {
-	QDate date;
+	QDateTime date;
 	MedEventType type;
 	QString result;
 };

@@ -56,8 +56,6 @@ private:
 	
 	enum class MedEventStep { Animal = static_cast<int>(LayerStep::Details), History };
 
-    void reloadLoadedLayers();
-
     VetRepo* m_repo;
 
     LayerLoader<GlobalLayer,  QList<MedEvent>> m_globalLoader;
