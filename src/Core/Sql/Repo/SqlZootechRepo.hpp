@@ -10,7 +10,6 @@ public:
     explicit SqlZootechRepo(DbConnection* db, QObject* parent = nullptr);
 
     void requestAvailableEnclosures(RequestId reqId) override;
-    void requestAvailableAnimals(RequestId reqId) override;
     void requestAvailableRations(RequestId reqId) override;
     void requestAssignedEnclosures(RequestId reqId, EmployeeId employeeId) override;
     void requestEnclosure(RequestId reqId, EnclosureId enclosureId) override;

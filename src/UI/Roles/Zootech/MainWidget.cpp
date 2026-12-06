@@ -13,10 +13,8 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
 
     connect(m_session, &ZootechSession::regAdmissionLayerChanged,
             this, [this](auto state) { logLayer(QStringLiteral("RegAdmission"), state); });
-    connect(m_session, &ZootechSession::regMovementLayerChanged,
-            this, [this](auto state) { logLayer(QStringLiteral("RegMovement"), state); });
-    connect(m_session, &ZootechSession::regExitLayerChanged,
-            this, [this](auto state) { logLayer(QStringLiteral("RegExit"), state); });
+    connect(m_session, &ZootechSession::animalMovementLayerChanged,
+            this, [this](auto state) { logLayer(QStringLiteral("AnimalMovement"), state); });
     connect(m_session, &ZootechSession::globalLayerChanged,
             this, [this](auto state) { logLayer(QStringLiteral("Global"), state); });
     connect(m_session, &ZootechSession::enclosureLayerChanged,
@@ -48,9 +46,9 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
     connect(ui->refreshAdmissionButton, &QPushButton::clicked,
             m_session, &ZootechSession::refreshRegAdmission);
     connect(ui->refreshMovementButton, &QPushButton::clicked,
-            m_session, &ZootechSession::refreshRegMovement);
+            this, [this] { m_session->openMovementAssignment(AnimalId{1}); });
     connect(ui->refreshExitButton, &QPushButton::clicked,
-            m_session, &ZootechSession::refreshRegExit);
+            this, [this] { m_session->registerExit(AnimalId{1}, QDate::currentDate()); });
     connect(ui->refreshGlobalButton, &QPushButton::clicked,
             m_session, &ZootechSession::refreshGlobal);
 

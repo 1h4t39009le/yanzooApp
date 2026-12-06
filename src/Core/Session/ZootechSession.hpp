@@ -28,16 +28,6 @@ public:
 		/* root */ QList<Enclosure> availableEnclosures;
 		/* root */ QList<Ration> availableRations;
 	};
-
-	struct RegMovementLayer {
-		/* root */ QList<Enclosure> availableEnclosures;
-		/* root */ QList<Animal> availableAnimals;
-	};
-
-	struct RegExitLayer {
-		/* root */ QList<Animal> availableAnimals;
-	};
-
 	//Global layer region
     struct GlobalLayer {
         /* root */ QList<Enclosure> enclosures;
@@ -60,15 +50,14 @@ public:
 		/* root */ Animal animal;
 		/* root */ QList<Employee> availableVets;
 	};
-	
+	struct AnimalMovementLayer {
+		/* root */ Animal animal;
+		/* root */ QList<Enclosure> availableEnclosures;
+	};
 	//Loaders
 	using RegAdmissionLoader = LayerLoader<RegAdmissionLayer,
 		&RegAdmissionLayer::availableEnclosures,
 		&RegAdmissionLayer::availableRations>;
-	using RegMovementLoader = LayerLoader<RegMovementLayer,
-		&RegMovementLayer::availableEnclosures,
-		&RegMovementLayer::availableAnimals>;
-	using RegExitLoader = LayerLoader<RegExitLayer, &RegExitLayer::availableAnimals>;
 	using GlobalLoader = LayerLoader<GlobalLayer, &GlobalLayer::enclosures>;
 	using EnclosureLoader = LayerLoader<EnclosureLayer,
 		&EnclosureLayer::enclosure,
@@ -83,6 +72,9 @@ public:
 	using MedEventAssignmentLoader = LayerLoader<AnimalMedEventAssignmentLayer,
 		&AnimalMedEventAssignmentLayer::animal,
 		&AnimalMedEventAssignmentLayer::availableVets>;
+	using AnimalMovementLoader = LayerLoader<AnimalMovementLayer,
+		&AnimalMovementLayer::animal,
+		&AnimalMovementLayer::availableEnclosures>;
 
     explicit ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent = nullptr);
 
@@ -90,15 +82,12 @@ public slots:
 	// UI API
 	void refreshRegAdmission();
 
-	void refreshRegMovement();
-
-	void refreshRegExit();
-
     void refreshGlobal();
     void selectEnclosure(EnclosureId enclosureId);
     void selectAnimal(AnimalId animalId);
 	void openRationAssignment(AnimalId animalId);
 	void openMedEventAssignment(AnimalId animalId);
+	void openMovementAssignment(AnimalId animalId);
 	void assignRation(AnimalId animalId, RationId rationId);
     void assignMedEvent(AnimalId animalId, EmployeeId vetId, MedEventType type, const QDateTime& date);
 
@@ -123,13 +112,12 @@ public slots:
 signals:
 	// UI API: layers
 	void regAdmissionLayerChanged(RegAdmissionLoader::State state);
-	void regMovementLayerChanged(RegMovementLoader::State state);
-	void regExitLayerChanged(RegExitLoader::State state);
     void globalLayerChanged(GlobalLoader::State state);
     void enclosureLayerChanged(EnclosureLoader::State state);
     void animalLayerChanged(AnimalLoader::State state);
 	void animalRationAssignmentLayerChanged(RationAssignmentLoader::State state);
 	void animalMedEventAssignmentLayerChanged(MedEventAssignmentLoader::State state);
+	void animalMovementLayerChanged(AnimalMovementLoader::State state);
 
 	// UI API: commands
 	void admissionRegistered();
@@ -144,7 +132,6 @@ private slots:
 	// Repo API: lists
     void onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures);
 	void onAvailableEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& availableEnclosures);
-	void onAvailableAnimalsLoaded(RequestId reqId, const QList<Animal>& availableAnimals);
 	void onAvailableRationsLoaded(RequestId reqId, const QList<Ration>& availableRations);
     void onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure);
     void onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const QList<Animal>& animals);
@@ -164,18 +151,17 @@ private slots:
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
-    void reloadLoadedLayers();
+    void reloadActiveLayers();
 
     ZootechRepo* m_repo;
 
 	RegAdmissionLoader m_admissionLoader;
-	RegMovementLoader m_movementLoader;
-	RegExitLoader m_exitLoader;
 	GlobalLoader m_globalLoader;
 	EnclosureLoader m_enclosureLoader;
 	AnimalLoader m_animalLoader;
 	RationAssignmentLoader m_rationAssignmentLoader;
 	MedEventAssignmentLoader m_medEventAssignmentLoader;
+	AnimalMovementLoader m_movementLoader;
 
 	//For private slots
 	//Global region
@@ -209,16 +195,12 @@ private:
 	)
 
 	REQUEST_GROUP(MovementReq, m_movementReqs,
+		Animal,
 		AvailableEnclosures,
-		AvailableAnimals,
 		Register
 	)
 
-	REQUEST_GROUP(ExitReq, m_exitReqs,
-		AvailableAnimals,
-		Register
-	)
-
+	RequestSlot m_exitReq;
 	RequestSlot m_enclosureRegReq;
 	RequestSlot m_rationRegReq;
 };

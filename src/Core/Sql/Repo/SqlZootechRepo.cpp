@@ -41,11 +41,6 @@ void SqlZootechRepo::requestAvailableEnclosures(RequestId reqId)
     emit availableEnclosuresLoaded(reqId, fakeEnclosures());
 }
 
-void SqlZootechRepo::requestAvailableAnimals(RequestId reqId)
-{
-    emit availableAnimalsLoaded(reqId, fakeAnimals());
-}
-
 void SqlZootechRepo::requestAvailableRations(RequestId reqId)
 {
     emit availableRationsLoaded(reqId, fakeRations());

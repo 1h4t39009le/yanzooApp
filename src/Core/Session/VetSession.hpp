@@ -53,6 +53,8 @@ private slots:
     void onRepoError(RequestId reqId, const QString& message);
 
 private:
+    void reloadActiveLayers();
+
     VetRepo* m_repo;
 
     GlobalLoader m_globalLoader;

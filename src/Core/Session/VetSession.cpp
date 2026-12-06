@@ -133,9 +133,7 @@ void VetSession::onMedEventRecorded(RequestId reqId)
 
     emit medEventRecorded();
 
-    if (!m_reqs[Req::Global].inFlight) {
-        m_globalLoader.reload();
-    }
+    reloadActiveLayers();
 }
 
 void VetSession::onRepoError(RequestId reqId, const QString& message)
@@ -160,4 +158,14 @@ void VetSession::onRepoError(RequestId reqId, const QString& message)
     }
 
     emit errorOccurred(message);
+}
+
+void VetSession::reloadActiveLayers()
+{
+    // Записанное мероприятие уходит из списка назначенных — закрываем его слой.
+    m_medEventLoader.cancel();
+
+    if (!m_reqs[Req::Global].inFlight) {
+        m_globalLoader.reload();
+    }
 }
