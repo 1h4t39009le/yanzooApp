@@ -3,6 +3,7 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Employee.hpp
 	EmployeeRole.hpp
 	Enclosure.hpp
+	Feeding.hpp
 	Ids.hpp
 	Ration.hpp
 	MedEvent.hpp
