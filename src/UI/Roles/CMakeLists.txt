@@ -2,6 +2,7 @@
 target_include_directories(${LIBRARY_NAME} PRIVATE
 	${CMAKE_CURRENT_SOURCE_DIR}/Keeper
 	${CMAKE_CURRENT_SOURCE_DIR}/Vet
+	${CMAKE_CURRENT_SOURCE_DIR}/Zootech
 )
 
 target_sources(${LIBRARY_NAME} PRIVATE
@@ -46,4 +47,9 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Vet/Pages/HistoryPage.hpp
 	Vet/Pages/HistoryPage.cpp
 	Vet/Pages/HistoryPage.ui
+##Zootech
+	#MainWidget (check widget)
+	Zootech/MainWidget.hpp
+	Zootech/MainWidget.cpp
+	Zootech/ZootechMainWidget.ui
 )

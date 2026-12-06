@@ -6,6 +6,8 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	KeeperSession.cpp
 	VetSession.hpp
 	VetSession.cpp
+	ZootechSession.hpp
+	ZootechSession.cpp
 	LayerLoader.hpp
 	Session.hpp
 	SessionFactory.hpp

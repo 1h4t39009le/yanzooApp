@@ -3,4 +3,5 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	AuthRepo.hpp
 	KeeperRepo.hpp
 	VetRepo.hpp
+	ZootechRepo.hpp
 )
