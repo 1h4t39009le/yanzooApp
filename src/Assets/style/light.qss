@@ -38,6 +38,53 @@ QLineEdit, QTextEdit, QPlainTextEdit {
 }
 QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus { border: 2px solid #0284c7; }
 
+/* 5a. Выпадающие списки */
+QComboBox {
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 6px 12px;
+    padding-right: 30px;
+    min-height: 20px;
+    selection-background-color: #0284c7;
+}
+QComboBox:hover { border-color: #0284c7; }
+QComboBox:focus { border: 2px solid #0284c7; }
+QComboBox:on { background: #f1f5f9; border-color: #0284c7; }
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 28px;
+    border-left: 1px solid #cbd5e1;
+    border-top-right-radius: 8px;
+    border-bottom-right-radius: 8px;
+    background: #f8fafc;
+}
+QComboBox::down-arrow {
+    image: url(:/icons/light/combo-arrow);
+    width: 12px;
+    height: 12px;
+}
+QComboBox::down-arrow:on { image: url(:/icons/light/combo-arrow); }
+QComboBox QAbstractItemView {
+    background: #ffffff;
+    color: #1f2937;
+    border: 1px solid #cbd5e1;
+    border-radius: 0px; /* Windows: скруглённый popup всё равно рисует чёрную подложку */
+    padding: 4px;
+    outline: none;
+    selection-background-color: #0284c7;
+    selection-color: #ffffff;
+}
+QComboBox QAbstractItemView::item {
+    min-height: 28px;
+    padding: 4px 8px;
+    color: #1f2937;
+}
+QComboBox QAbstractItemView::item:hover { background: #f1f5f9; }
+QComboBox QAbstractItemView::item:selected { background: #0284c7; color: #ffffff; }
+
 /* 6. Кнопки: обычная, наведение, нажатие, недоступная, акцентная */
 QPushButton {
     background: #f8fafc;
@@ -51,6 +98,16 @@ QPushButton:pressed { background: #cbd5e1; }
 QPushButton:disabled { background: #f1f5f9; color: #94a3b8; }
 QPushButton[accent="true"] { background: #0284c7; color: #ffffff; border-color: #0284c7; }
 QPushButton[accent="true"]:hover { background: #0369a1; }
+/* Кнопка с меню (например, «Actions» на карточке животного) */
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    image: url(:/icons/light/combo-arrow);
+}
+QPushButton#actionsButton { padding-right: 32px; }
 
 /* 7. Иконки кнопок берутся из ресурсов по свойству iconName в .ui */
 QPushButton[iconName="arrow-left"] { qproperty-icon: url(:/icons/light/arrow-left); qproperty-iconSize: 16px 16px; }
@@ -72,6 +129,7 @@ QListWidget::item:hover { background: #f1f5f9; border-color: #0284c7; }
 /* 9. Стрелка в карточке списка */
 QLabel[role="icon"] { qproperty-scaledContents: true; }
 QLabel[iconName="angle-right"] { qproperty-pixmap: url(:/icons/light/angle-right); }
+QLabel[iconName="animal"] { qproperty-pixmap: url(:/icons/light/animal-paw); }
 
 /* 10. Полоса прокрутки и всплывающая подсказка */
 QScrollBar:vertical { background: transparent; width: 10px; }

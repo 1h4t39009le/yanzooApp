@@ -38,15 +38,12 @@ public slots:
                                     const QString& gender,
                                     const QDate& birthDate,
                                     EnclosureId enclosureId,
-                                    RationId rationId,
-                                    const QDate& admissionDate) = 0;
+                                    RationId rationId) = 0;
     virtual void registerMovement(RequestId reqId,
                                    EmployeeId employeeId,
                                    AnimalId animalId,
-                                   EnclosureId fromEnclosureId,
-                                   EnclosureId toEnclosureId,
-                                   const QDateTime& date) = 0;
-    virtual void registerExit(RequestId reqId, AnimalId animalId, const QDate& exitDate) = 0;
+                                   EnclosureId toEnclosureId) = 0;
+    virtual void registerExit(RequestId reqId, AnimalId animalId) = 0;
     virtual void registerEnclosure(RequestId reqId,
                                     const QString& name,
                                     const QString& type,

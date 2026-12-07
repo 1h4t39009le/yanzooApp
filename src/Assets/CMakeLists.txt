@@ -3,6 +3,8 @@ add_library(assetsLib STATIC)
 # ICONS
 set(ICON_FILES_LIGHT
     "icons/light/angle-right.svg"
+    "icons/light/animal-paw.svg"
+    "icons/light/combo-arrow.svg"
     "icons/light/arrow-left.svg"
     "icons/light/elephant.svg"
     "icons/light/home.svg"
@@ -13,6 +15,8 @@ set(ICON_FILES_LIGHT
 )
 set(ICON_FILES_DARK
     "icons/dark/angle-right.svg"
+    "icons/dark/animal-paw.svg"
+    "icons/dark/combo-arrow.svg"
     "icons/dark/arrow-left.svg"
     "icons/dark/elephant.svg"
     "icons/dark/home.svg"

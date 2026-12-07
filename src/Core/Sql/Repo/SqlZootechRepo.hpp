@@ -26,15 +26,12 @@ public:
                             const QString& gender,
                             const QDate& birthDate,
                             EnclosureId enclosureId,
-                            RationId rationId,
-                            const QDate& admissionDate) override;
+                            RationId rationId) override;
     void registerMovement(RequestId reqId,
                            EmployeeId employeeId,
                            AnimalId animalId,
-                           EnclosureId fromEnclosureId,
-                           EnclosureId toEnclosureId,
-                           const QDateTime& date) override;
-    void registerExit(RequestId reqId, AnimalId animalId, const QDate& exitDate) override;
+                           EnclosureId toEnclosureId) override;
+    void registerExit(RequestId reqId, AnimalId animalId) override;
     void registerEnclosure(RequestId reqId,
                             const QString& name,
                             const QString& type,

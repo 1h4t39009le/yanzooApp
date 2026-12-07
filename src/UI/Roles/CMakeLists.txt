@@ -48,8 +48,7 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Vet/Pages/HistoryPage.cpp
 	Vet/Pages/HistoryPage.ui
 ##Zootech
-	#MainWidget (check widget)
+	#Временный стаб: новый UI пишется заново
 	Zootech/MainWidget.hpp
 	Zootech/MainWidget.cpp
-	Zootech/ZootechMainWidget.ui
 )

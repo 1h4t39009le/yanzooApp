@@ -10,5 +10,6 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	ZootechSession.cpp
 	LayerLoader.hpp
 	Session.hpp
+	SessionHelpers.hpp
 	SessionFactory.hpp
 )

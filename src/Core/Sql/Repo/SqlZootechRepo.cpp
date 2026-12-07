@@ -115,8 +115,7 @@ void SqlZootechRepo::registerAdmission(RequestId reqId,
                                         const QString&,
                                         const QDate&,
                                         EnclosureId,
-                                        RationId,
-                                        const QDate&)
+                                        RationId)
 {
     emit admissionRegistered(reqId);
 }
@@ -124,14 +123,12 @@ void SqlZootechRepo::registerAdmission(RequestId reqId,
 void SqlZootechRepo::registerMovement(RequestId reqId,
                                        EmployeeId,
                                        AnimalId,
-                                       EnclosureId,
-                                       EnclosureId,
-                                       const QDateTime&)
+                                       EnclosureId)
 {
     emit movementRegistered(reqId);
 }
 
-void SqlZootechRepo::registerExit(RequestId reqId, AnimalId, const QDate&)
+void SqlZootechRepo::registerExit(RequestId reqId, AnimalId)
 {
     emit exitRegistered(reqId);
 }

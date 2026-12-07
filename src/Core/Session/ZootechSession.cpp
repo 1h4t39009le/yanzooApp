@@ -3,6 +3,7 @@
 #include <utility>
 
 #include "Core/Repo/ZootechRepo.hpp"
+#include "SessionHelpers.hpp"
 
 ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
@@ -35,7 +36,7 @@ ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* pa
         m_admissionReqs.resetAll();
     });
     m_globalLoader.onReset([this] {
-        m_globalReqs.resetAll();
+        m_globalReqs[GlobalReq::Global].reset();
         m_enclosureLoader.cancel();
     });
     m_enclosureLoader.onReset([this] {
@@ -49,6 +50,7 @@ ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* pa
         m_globalReqs[GlobalReq::FeedingHistory].reset();
         m_rationAssignmentLoader.cancel();
         m_medEventAssignmentLoader.cancel();
+		m_movementLoader.cancel();
     });
     m_rationAssignmentLoader.onReset([this] {
         m_rationAssignmentReqs.resetAll();
@@ -60,13 +62,11 @@ ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* pa
         m_movementReqs.resetAll();
     });
 
-    // Enclosure: голова → животные в вольере
     m_enclosureLoader.onPart<&EnclosureLayer::enclosure>([this](const Enclosure& enclosure) {
         m_repo->requestAnimalsInEnclosure(
             track(m_globalReqs[GlobalReq::EnclosureAnimals]), enclosure.id);
     });
 
-    // Animal: голова → рацион и история кормлений
     m_animalLoader.onPart<&AnimalLayer::animal>([this](const Animal& animal) {
         m_repo->requestRation(track(m_globalReqs[GlobalReq::Ration]), animal.rationId);
         m_repo->requestFeedingHistory(
@@ -113,24 +113,16 @@ ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* pa
 
 void ZootechSession::refreshRegAdmission()
 {
-    if (m_admissionReqs[AdmissionReq::AvailableEnclosures].inFlight) {
-        return;
-    }
-
+    if (m_admissionReqs[AdmissionReq::AvailableEnclosures].inFlight) {return;}
     m_admissionLoader.start([this] {
-        m_repo->requestAvailableEnclosures(
-            track(m_admissionReqs[AdmissionReq::AvailableEnclosures]));
-        m_repo->requestAvailableRations(
-            track(m_admissionReqs[AdmissionReq::AvailableRations]));
+        m_repo->requestAvailableEnclosures(track(m_admissionReqs[AdmissionReq::AvailableEnclosures]));
+        m_repo->requestAvailableRations(track(m_admissionReqs[AdmissionReq::AvailableRations]));
     });
 }
 
 void ZootechSession::refreshGlobal()
 {
-    if (m_globalReqs[GlobalReq::Global].inFlight) {
-        return;
-    }
-
+    if (m_globalReqs[GlobalReq::Global].inFlight) {return;}
     m_globalLoader.start([this] {
         m_repo->requestAssignedEnclosures(track(m_globalReqs[GlobalReq::Global]), employee().id());
     });
@@ -154,8 +146,7 @@ void ZootechSession::openRationAssignment(AnimalId animalId)
 {
     m_rationAssignmentLoader.start([this, animalId] {
         m_repo->requestAnimal(track(m_rationAssignmentReqs[RationAssignmentReq::Animal]), animalId);
-        m_repo->requestAvailableRations(
-            track(m_rationAssignmentReqs[RationAssignmentReq::AvailableRations]));
+        m_repo->requestAvailableRations(track(m_rationAssignmentReqs[RationAssignmentReq::AvailableRations]));
     });
 }
 
@@ -163,8 +154,7 @@ void ZootechSession::openMedEventAssignment(AnimalId animalId)
 {
     m_medEventAssignmentLoader.start([this, animalId] {
         m_repo->requestAnimal(track(m_medEventAssignmentReqs[MedEventAssignmentReq::Animal]), animalId);
-        m_repo->requestAvailableVets(
-            track(m_medEventAssignmentReqs[MedEventAssignmentReq::AvailableVets]));
+        m_repo->requestAvailableVets(track(m_medEventAssignmentReqs[MedEventAssignmentReq::AvailableVets]));
     });
 }
 
@@ -172,286 +162,187 @@ void ZootechSession::openMovementAssignment(AnimalId animalId)
 {
     m_movementLoader.start([this, animalId] {
         m_repo->requestAnimal(track(m_movementReqs[MovementReq::Animal]), animalId);
-        m_repo->requestAvailableEnclosures(
-            track(m_movementReqs[MovementReq::AvailableEnclosures]));
+        m_repo->requestAvailableEnclosures(track(m_movementReqs[MovementReq::AvailableEnclosures]));
     });
 }
 
 void ZootechSession::assignRation(AnimalId animalId, RationId rationId)
 {
-    if (m_rationAssignmentReqs[RationAssignmentReq::Assign].inFlight) {
-        return;
-    }
-
-    m_repo->updateAnimalRation(
-        track(m_rationAssignmentReqs[RationAssignmentReq::Assign]), animalId, rationId);
+    if (m_rationAssignmentReqs[RationAssignmentReq::Assign].inFlight) {return;}
+    m_repo->updateAnimalRation(track(m_rationAssignmentReqs[RationAssignmentReq::Assign]), animalId, rationId);
 }
 
-void ZootechSession::assignMedEvent(AnimalId animalId, EmployeeId vetId,
-                                     MedEventType type, const QDateTime& date)
+void ZootechSession::assignMedEvent(AnimalId animalId, EmployeeId vetId, MedEventType type, const QDateTime& date)
 {
-    if (m_medEventAssignmentReqs[MedEventAssignmentReq::Assign].inFlight) {
-        return;
-    }
-
-    m_repo->assignAnimalMedEvent(
-        track(m_medEventAssignmentReqs[MedEventAssignmentReq::Assign]),
-        vetId, animalId, type, date);
+    if (m_medEventAssignmentReqs[MedEventAssignmentReq::Assign].inFlight) {return;}
+    m_repo->assignAnimalMedEvent(track(m_medEventAssignmentReqs[MedEventAssignmentReq::Assign]),vetId, animalId, type, date);
 }
 
-void ZootechSession::registerAdmission(const QString& nickname,
+void ZootechSession::registerAdmission( const QString& nickname,
                                         const QString& species,
                                         const QString& gender,
                                         const QDate& birthDate,
                                         EnclosureId enclosureId,
-                                        RationId rationId,
-                                        const QDate& admissionDate)
+                                        RationId rationId)
 {
-    if (m_admissionReqs[AdmissionReq::Register].inFlight) {
-        return;
-    }
-
-    m_repo->registerAdmission(track(m_admissionReqs[AdmissionReq::Register]),
-                              employee().id(), nickname, species, gender, birthDate,
-                              enclosureId, rationId, admissionDate);
+    if (m_admissionReqs[AdmissionReq::Register].inFlight) {return;}
+    m_repo->registerAdmission(track(m_admissionReqs[AdmissionReq::Register]),employee().id(), nickname, species, gender, birthDate, enclosureId, rationId);
 }
 
-void ZootechSession::registerMovement(AnimalId animalId,
-                                       EnclosureId fromEnclosureId,
-                                       EnclosureId toEnclosureId,
-                                       const QDateTime& date)
+void ZootechSession::registerMovement(AnimalId animalId, EnclosureId toEnclosureId)
 {
-    if (m_movementReqs[MovementReq::Register].inFlight) {
-        return;
-    }
-
-    m_repo->registerMovement(track(m_movementReqs[MovementReq::Register]),
-                             employee().id(), animalId, fromEnclosureId, toEnclosureId, date);
+    if (m_movementReqs[MovementReq::Register].inFlight) {return;}
+    m_repo->registerMovement(track(m_movementReqs[MovementReq::Register]), employee().id(), animalId, toEnclosureId);
 }
 
-void ZootechSession::registerExit(AnimalId animalId, const QDate& exitDate)
+void ZootechSession::registerExit(AnimalId animalId)
 {
-    if (m_exitReq.inFlight) {
-        return;
-    }
-
-    m_repo->registerExit(track(m_exitReq), animalId, exitDate);
+    if (m_exitReq.inFlight) {return;}
+    m_repo->registerExit(track(m_exitReq), animalId);
 }
 
 void ZootechSession::registerEnclosure(const QString& name, const QString& type, int capacity)
 {
-    if (m_enclosureRegReq.inFlight) {
-        return;
-    }
-
+    if (m_enclosureRegReq.inFlight) {return;}
     m_repo->registerEnclosure(track(m_enclosureRegReq), name, type, capacity);
 }
 
-void ZootechSession::registerRation(const QString& name,
+void ZootechSession::registerRation( const QString& name,
                                      const QString& frequency,
                                      const QList<RationIngredient>& ingredients)
 {
-    if (m_rationRegReq.inFlight) {
-        return;
-    }
-
+    if (m_rationRegReq.inFlight) {return;}
     m_repo->registerRation(track(m_rationRegReq), name, frequency, ingredients);
 }
-
 void ZootechSession::onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures)
 {
-    if (!m_globalReqs[GlobalReq::Global].accept(reqId)) {
-        return;
-    }
-
-    m_globalLoader.set<&GlobalLayer::enclosures>(enclosures);
+    trySendToLoader<&GlobalLayer::enclosures>(
+        m_globalLoader, enclosures, m_globalReqs[GlobalReq::Global], reqId);
 }
 
 void ZootechSession::onAvailableEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& availableEnclosures)
 {
-    if (m_admissionReqs[AdmissionReq::AvailableEnclosures].accept(reqId)) {
-        m_admissionLoader.set<&RegAdmissionLayer::availableEnclosures>(availableEnclosures);
-    } else if (m_movementReqs[MovementReq::AvailableEnclosures].accept(reqId)) {
-        m_movementLoader.set<&AnimalMovementLayer::availableEnclosures>(availableEnclosures);
+    if (trySendToLoader<&RegAdmissionLayer::availableEnclosures>(
+            m_admissionLoader, availableEnclosures, m_admissionReqs[AdmissionReq::AvailableEnclosures], reqId)) {
+        return;
     }
+
+    trySendToLoader<&AnimalMovementLayer::availableEnclosures>(
+        m_movementLoader, availableEnclosures, m_movementReqs[MovementReq::AvailableEnclosures], reqId);
 }
 
 void ZootechSession::onAvailableRationsLoaded(RequestId reqId, const QList<Ration>& availableRations)
 {
-    if (m_admissionReqs[AdmissionReq::AvailableRations].accept(reqId)) {
-        m_admissionLoader.set<&RegAdmissionLayer::availableRations>(availableRations);
-    } else if (m_rationAssignmentReqs[RationAssignmentReq::AvailableRations].accept(reqId)) {
-        m_rationAssignmentLoader.set<&AnimalRationAssignmentLayer::availableRations>(availableRations);
+    if (trySendToLoader<&RegAdmissionLayer::availableRations>(
+            m_admissionLoader, availableRations, m_admissionReqs[AdmissionReq::AvailableRations], reqId)) {
+        return;
     }
+
+    trySendToLoader<&AnimalRationAssignmentLayer::availableRations>(
+        m_rationAssignmentLoader, availableRations, m_rationAssignmentReqs[RationAssignmentReq::AvailableRations], reqId);
 }
 
 void ZootechSession::onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure)
 {
-    if (!m_globalReqs[GlobalReq::EnclosureHead].accept(reqId)) {
-        return;
-    }
-
-    if (!enclosure.has_value()) {
-        m_enclosureLoader.cancel();
-        emit errorOccurred(tr("Enclosure was not found."));
-        return;
-    }
-
-    m_enclosureLoader.set<&EnclosureLayer::enclosure>(std::move(*enclosure));
+    trySendToLoader<&EnclosureLayer::enclosure>(
+        this, m_enclosureLoader, enclosure, m_globalReqs[GlobalReq::EnclosureHead], reqId, tr("Enclosure was not found."));
 }
 
 void ZootechSession::onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const QList<Animal>& animals)
 {
-    if (!m_globalReqs[GlobalReq::EnclosureAnimals].accept(reqId)) {
-        return;
-    }
-
-    m_enclosureLoader.set<&EnclosureLayer::animals>(animals);
+    trySendToLoader<&EnclosureLayer::animals>(
+        m_enclosureLoader, animals, m_globalReqs[GlobalReq::EnclosureAnimals], reqId);
 }
 
 void ZootechSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
 {
-    if (m_globalReqs[GlobalReq::Animal].accept(reqId)) {
-        if (!animal.has_value()) {
-            m_animalLoader.cancel();
-            emit errorOccurred(tr("Animal was not found."));
-            return;
-        }
-        m_animalLoader.set<&AnimalLayer::animal>(std::move(*animal));
-        return;
-    }
+    const auto err = tr("Animal was not found.");
 
-    if (m_rationAssignmentReqs[RationAssignmentReq::Animal].accept(reqId)) {
-        if (!animal.has_value()) {
-            m_rationAssignmentLoader.cancel();
-            emit errorOccurred(tr("Animal was not found."));
-            return;
-        }
-        m_rationAssignmentLoader.set<&AnimalRationAssignmentLayer::animal>(std::move(*animal));
-        return;
-    }
+    if (trySendToLoader<&AnimalLayer::animal>(
+            this, m_animalLoader, animal, m_globalReqs[GlobalReq::Animal], reqId, err)) return;
 
-    if (m_medEventAssignmentReqs[MedEventAssignmentReq::Animal].accept(reqId)) {
-        if (!animal.has_value()) {
-            m_medEventAssignmentLoader.cancel();
-            emit errorOccurred(tr("Animal was not found."));
-            return;
-        }
-        m_medEventAssignmentLoader.set<&AnimalMedEventAssignmentLayer::animal>(std::move(*animal));
-        return;
-    }
+    if (trySendToLoader<&AnimalRationAssignmentLayer::animal>(
+            this, m_rationAssignmentLoader, animal, m_rationAssignmentReqs[RationAssignmentReq::Animal], reqId, err)) return;
 
-    if (m_movementReqs[MovementReq::Animal].accept(reqId)) {
-        if (!animal.has_value()) {
-            m_movementLoader.cancel();
-            emit errorOccurred(tr("Animal was not found."));
-            return;
-        }
-        m_movementLoader.set<&AnimalMovementLayer::animal>(std::move(*animal));
-    }
+    if (trySendToLoader<&AnimalMedEventAssignmentLayer::animal>(
+            this, m_medEventAssignmentLoader, animal, m_medEventAssignmentReqs[MedEventAssignmentReq::Animal], reqId, err)) return;
+
+    trySendToLoader<&AnimalMovementLayer::animal>(
+        this, m_movementLoader, animal, m_movementReqs[MovementReq::Animal], reqId, err);
 }
 
 void ZootechSession::onRationLoaded(RequestId reqId, std::optional<Ration> ration)
 {
-    if (!m_globalReqs[GlobalReq::Ration].accept(reqId)) {
-        return;
-    }
-
-    if (!ration.has_value()) {
-        m_animalLoader.cancel();
-        emit errorOccurred(tr("Ration was not found."));
-        return;
-    }
-
-    m_animalLoader.set<&AnimalLayer::ration>(std::move(*ration));
+    trySendToLoader<&AnimalLayer::ration>(
+        this, m_animalLoader, ration, m_globalReqs[GlobalReq::Ration], reqId, tr("Ration was not found."));
 }
 
 void ZootechSession::onFeedingHistoryLoaded(RequestId reqId, const FeedingHistory& history)
 {
-    if (!m_globalReqs[GlobalReq::FeedingHistory].accept(reqId)) {
-        return;
-    }
-
-    m_animalLoader.set<&AnimalLayer::history>(history);
+    trySendToLoader<&AnimalLayer::history>(
+        m_animalLoader, history, m_globalReqs[GlobalReq::FeedingHistory], reqId);
 }
 
 void ZootechSession::onAvailableVetsLoaded(RequestId reqId, const QList<Employee>& availableVets)
 {
-    if (!m_medEventAssignmentReqs[MedEventAssignmentReq::AvailableVets].accept(reqId)) {
-        return;
-    }
-
-    m_medEventAssignmentLoader.set<&AnimalMedEventAssignmentLayer::availableVets>(availableVets);
+    trySendToLoader<&AnimalMedEventAssignmentLayer::availableVets>(
+        m_medEventAssignmentLoader, availableVets, m_medEventAssignmentReqs[MedEventAssignmentReq::AvailableVets], reqId);
 }
 
 void ZootechSession::onAdmissionRegistered(RequestId reqId)
 {
-    if (!m_admissionReqs[AdmissionReq::Register].accept(reqId)) {
-        return;
-    }
-
-    emit admissionRegistered();
-    reloadActiveLayers();
+    tryAccepted(m_admissionReqs[AdmissionReq::Register], reqId, [this] {
+        emit admissionRegistered();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onMovementRegistered(RequestId reqId)
 {
-    if (!m_movementReqs[MovementReq::Register].accept(reqId)) {
-        return;
-    }
-
-    emit movementRegistered();
-    reloadActiveLayers();
+    tryAccepted(m_movementReqs[MovementReq::Register], reqId, [this] {
+        emit movementRegistered();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onExitRegistered(RequestId reqId)
 {
-    if (!m_exitReq.accept(reqId)) {
-        return;
-    }
-
-    emit exitRegistered();
-    reloadActiveLayers();
+    tryAccepted(m_exitReq, reqId, [this] {
+        emit exitRegistered();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onEnclosureRegistered(RequestId reqId)
 {
-    if (!m_enclosureRegReq.accept(reqId)) {
-        return;
-    }
-
-    emit enclosureRegistered();
-    reloadActiveLayers();
+    tryAccepted(m_enclosureRegReq, reqId, [this] {
+        emit enclosureRegistered();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onRationRegistered(RequestId reqId)
 {
-    if (!m_rationRegReq.accept(reqId)) {
-        return;
-    }
-
-    emit rationRegistered();
-    reloadActiveLayers();
+    tryAccepted(m_rationRegReq, reqId, [this] {
+        emit rationRegistered();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onRationAssigned(RequestId reqId)
 {
-    if (!m_rationAssignmentReqs[RationAssignmentReq::Assign].accept(reqId)) {
-        return;
-    }
-
-    emit rationAssigned();
-    reloadActiveLayers();
+    tryAccepted(m_rationAssignmentReqs[RationAssignmentReq::Assign], reqId, [this] {
+        emit rationAssigned();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onMedEventAssigned(RequestId reqId)
 {
-    if (!m_medEventAssignmentReqs[MedEventAssignmentReq::Assign].accept(reqId)) {
-        return;
-    }
-
-    emit medEventAssigned();
-    reloadActiveLayers();
+    tryAccepted(m_medEventAssignmentReqs[MedEventAssignmentReq::Assign], reqId, [this] {
+        emit medEventAssigned();
+        reloadActiveLayers();
+    });
 }
 
 void ZootechSession::onRepoError(RequestId reqId, const QString& message)
@@ -504,13 +395,11 @@ void ZootechSession::onRepoError(RequestId reqId, const QString& message)
 
 void ZootechSession::reloadActiveLayers()
 {
-    // Одноразовые формы: после команды их данные устарели, их нужно закрыть.
     m_admissionLoader.cancel();
     m_rationAssignmentLoader.cancel();
     m_medEventAssignmentLoader.cancel();
     m_movementLoader.cancel();
 
-    // Представления обновляем на месте.
     if (!m_globalReqs[GlobalReq::Global].inFlight) {
         m_globalLoader.reload();
     }

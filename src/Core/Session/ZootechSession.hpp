@@ -97,17 +97,11 @@ public slots:
                            const QString& gender,
                            const QDate& birthDate,
                            EnclosureId enclosureId,
-                           RationId rationId,
-                           const QDate& admissionDate);
-	void registerMovement(AnimalId animalId,
-                          EnclosureId fromEnclosureId,
-                          EnclosureId toEnclosureId,
-                          const QDateTime& date);
-	void registerExit(AnimalId animalId, const QDate& exitDate);
+                           RationId rationId);
+	void registerMovement(AnimalId animalId, EnclosureId toEnclosureId);
+	void registerExit(AnimalId animalId);
 	void registerEnclosure(const QString& name, const QString& type, int capacity);
-	void registerRation(const QString& name,
-                        const QString& frequency,
-                        const QList<RationIngredient>& ingredients);
+	void registerRation(const QString& name, const QString& frequency, const QList<RationIngredient>& ingredients);
 
 signals:
 	// UI API: layers

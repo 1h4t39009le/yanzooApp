@@ -27,6 +27,9 @@ install_manifest.txt
 *.suo
 CMakeUserPresets.json
 
+# --- Архив старого UI зоотехника (новый UI пишется заново) ---
+/src/UI/Roles/ZootechArchive/
+
 # --- Qt автогенерация (на случай сборки вне build/) ---
 ui_*.h
 moc_*.cpp
