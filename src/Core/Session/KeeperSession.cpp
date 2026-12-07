@@ -1,6 +1,7 @@
 #include "KeeperSession.hpp"
 #include <utility>
 #include "Core/Repo/KeeperRepo.hpp"
+#include "SessionHelpers.hpp"
 
 KeeperSession::KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
@@ -93,76 +94,43 @@ void KeeperSession::registerFeeding(AnimalId animalId, const QString& notes)
 
 void KeeperSession::onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures)
 {
-    if (!m_reqs[Req::Global].accept(reqId)) {
-        return;
-    }
-
-    m_globalLoader.set<&GlobalLayer::enclosures>(enclosures);
+    trySendToLoader<&GlobalLayer::enclosures>(
+        m_globalLoader, enclosures, m_reqs[Req::Global], reqId);
 }
 
 void KeeperSession::onEnclosureLoaded(RequestId reqId, std::optional<Enclosure> enclosure)
 {
-    if (!m_reqs[Req::EnclosureHead].accept(reqId)) {
-        return;
-    }
-
-    if (!enclosure.has_value()) {
-        m_enclosureLoader.cancel();
-        emit errorOccurred(tr("Enclosure was not found."));
-        return;
-    }
-
-    m_enclosureLoader.set<&EnclosureLayer::enclosure>(std::move(*enclosure));
+    trySendToLoader<&EnclosureLayer::enclosure>(
+        this, m_enclosureLoader, enclosure, m_reqs[Req::EnclosureHead], reqId,
+        tr("Enclosure was not found."));
 }
 
 void KeeperSession::onEnclosureAnimalsLoaded(RequestId reqId, EnclosureId, const QList<Animal>& animals)
 {
-    if (!m_reqs[Req::EnclosureAnimals].accept(reqId)) {
-        return;
-    }
-
-    m_enclosureLoader.set<&EnclosureLayer::animals>(animals);
+    trySendToLoader<&EnclosureLayer::animals>(
+        m_enclosureLoader, animals, m_reqs[Req::EnclosureAnimals], reqId);
 }
 
 void KeeperSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
 {
-    if (!m_reqs[Req::Animal].accept(reqId)) {
-        return;
-    }
-
-    if (!animal.has_value()) {
-        m_animalLoader.cancel();
-        emit errorOccurred(tr("Animal was not found."));
-        return;
-    }
-
-    m_animalLoader.set<&AnimalLayer::animal>(std::move(*animal));
+    trySendToLoader<&AnimalLayer::animal>(
+        this, m_animalLoader, animal, m_reqs[Req::Animal], reqId,
+        tr("Animal was not found."));
 }
 
 void KeeperSession::onRationLoaded(RequestId reqId, std::optional<Ration> ration)
 {
-    if (!m_reqs[Req::Ration].accept(reqId)) {
-        return;
-    }
-
-    if (!ration.has_value()) {
-        m_animalLoader.cancel();
-        emit errorOccurred(tr("Ration was not found."));
-        return;
-    }
-
-    m_animalLoader.set<&AnimalLayer::ration>(std::move(*ration));
+    trySendToLoader<&AnimalLayer::ration>(
+        this, m_animalLoader, ration, m_reqs[Req::Ration], reqId,
+        tr("Ration was not found."));
 }
 
 void KeeperSession::onFeedingRegistered(RequestId reqId)
 {
-    if (!m_reqs[Req::Feeding].accept(reqId)) {
-        return;
-    }
-
-    emit feedingRegistered();
-
-    reloadLoadedLayers();
+    tryAccepted(m_reqs[Req::Feeding], reqId, [this] {
+        emit feedingRegistered();
+        reloadLoadedLayers();
+    });
 }
 
 void KeeperSession::onRepoError(RequestId reqId, const QString& message)

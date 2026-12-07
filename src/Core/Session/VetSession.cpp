@@ -1,6 +1,7 @@
 #include "VetSession.hpp"
 #include <utility>
 #include "Core/Repo/VetRepo.hpp"
+#include "SessionHelpers.hpp"
 
 VetSession::VetSession(Employee employee, VetRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
@@ -74,66 +75,37 @@ void VetSession::recordMedEvent(MedEventId medEventId, const QString &result) {
 }
 
 void VetSession::onAssignedMedEventsLoaded(RequestId reqId, const QList<MedEvent> &medEvents) {
-	if(!m_reqs[Req::Global].accept(reqId)){
-		return;
-	}
-	m_globalLoader.set<&GlobalLayer::events>(medEvents);
+	trySendToLoader<&GlobalLayer::events>(
+		m_globalLoader, medEvents, m_reqs[Req::Global], reqId);
 }
 
 void VetSession::onMedEventLoaded(RequestId reqId, std::optional<MedEvent> medEvent)
 {
-    if (!m_reqs[Req::MedEventHead].accept(reqId)) {
-        return;
-    }
-
-    if (!medEvent.has_value()) {
-        m_medEventLoader.cancel();
-        emit errorOccurred(tr("Med event was not found."));
-        return;
-    }
-
-    m_medEventLoader.set<&MedEventLayer::event>(std::move(*medEvent));
+	trySendToLoader<&MedEventLayer::event>(
+		this, m_medEventLoader, medEvent, m_reqs[Req::MedEventHead], reqId,
+		tr("Med event was not found."));
 }
 
 void VetSession::onAnimalLoaded(RequestId reqId, std::optional<Animal> animal)
 {
-    if (!m_reqs[Req::MedEventAnimal].accept(reqId)) {
-        return;
-    }
-
-    if (!animal.has_value()) {
-        m_medEventLoader.cancel();
-        emit errorOccurred(tr("Animal was not found."));
-        return;
-    }
-
-    m_medEventLoader.set<&MedEventLayer::animal>(std::move(*animal));
+	trySendToLoader<&MedEventLayer::animal>(
+		this, m_medEventLoader, animal, m_reqs[Req::MedEventAnimal], reqId,
+		tr("Animal was not found."));
 }
 
 void VetSession::onMedHistoryLoaded(RequestId reqId, std::optional<MedHistory> medHistory)
 {
-    if (!m_reqs[Req::MedHistory].accept(reqId)) {
-        return;
-    }
-
-    if (!medHistory.has_value()) {
-        m_medEventLoader.cancel();
-        emit errorOccurred(tr("Med history was not found."));
-        return;
-    }
-
-    m_medEventLoader.set<&MedEventLayer::history>(std::move(*medHistory));
+	trySendToLoader<&MedEventLayer::history>(
+		this, m_medEventLoader, medHistory, m_reqs[Req::MedHistory], reqId,
+		tr("Med history was not found."));
 }
 
 void VetSession::onMedEventRecorded(RequestId reqId)
 {
-    if (!m_reqs[Req::MedEventRecording].accept(reqId)) {
-        return;
-    }
-
-    emit medEventRecorded();
-
-    reloadActiveLayers();
+	tryAccepted(m_reqs[Req::MedEventRecording], reqId, [this] {
+		emit medEventRecorded();
+		reloadActiveLayers();
+	});
 }
 
 void VetSession::onRepoError(RequestId reqId, const QString& message)

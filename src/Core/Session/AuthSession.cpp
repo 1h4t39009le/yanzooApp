@@ -4,6 +4,7 @@
 #include "Core/Repo/AuthRepo.hpp"
 #include "Core/Session/EmployeeSession.hpp"
 #include "Core/Session/SessionFactory.hpp"
+#include "SessionHelpers.hpp"
 
 AuthSession::AuthSession(AuthRepo* repo,
                          SessionFactory* sessionFactory,
@@ -37,29 +38,26 @@ void AuthSession::signIn(const QString& login)
 
 void AuthSession::onSearchFinished(RequestId reqId, std::optional<AuthRepo::EmployeeInfo> info)
 {
-    if (!m_loginReq.accept(reqId)) {
-        return;
-    }
+    tryAccepted(m_loginReq, reqId, [this, info = std::move(info)] {
+        if (!info.has_value()) {
+            emit errorOccurred(tr("Employee not found."));
+            return;
+        }
 
-    if (!info.has_value()) {
-        emit errorOccurred(tr("Employee not found."));
-        return;
-    }
+        Employee employee(info->id, info->role);
+        EmployeeSession* session = m_sessionFactory->createSession(std::move(employee), this);
+        if (!session) {
+            emit errorOccurred(tr("This role is not supported yet."));
+            return;
+        }
 
-    Employee employee(info->id, info->role);
-    EmployeeSession* session = m_sessionFactory->createSession(std::move(employee), this);
-    if (!session) {
-        emit errorOccurred(tr("This role is not supported yet."));
-        return;
-    }
-
-    emit signedIn(session);
+        emit signedIn(session);
+    });
 }
 
 void AuthSession::onRepoError(RequestId reqId, const QString& message)
 {
-    if (!m_loginReq.accept(reqId)) {
-        return;
-    }
-	emit errorOccurred(message);
+    tryAccepted(m_loginReq, reqId, [this, message] {
+        emit errorOccurred(message);
+    });
 }
