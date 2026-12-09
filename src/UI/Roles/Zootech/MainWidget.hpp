@@ -28,12 +28,16 @@ private slots:
     void onAnimalLayer(const ZootechSession::AnimalLoader::State& state);
     void onRationAssignmentLayer(const ZootechSession::RationAssignmentLoader::State& state);
     void onMovementLayer(const ZootechSession::AnimalMovementLoader::State& state);
+    void onRegAdmissionLayer(const ZootechSession::RegAdmissionLoader::State& state);
     // Page children
     void onEnclosureSelected(int enclosureId);
     void onAnimalSelected(int animalId);
     void onRationChangeRequested();
     void onMovementRequested();
     void onExitRequested();
+    void onAdmissionRegistrationRequested();
+    void onEnclosureRegistrationRequested();
+    void onRationRegistrationRequested();
     // Dialog
     void onDialogAccepted();
     // Ui elements
@@ -43,12 +47,15 @@ protected:
     void retranslateUi() override;
 
 private:
-    enum class PendingAction { None, Ration, Move };
-    enum class ActiveForm { None, Ration, Move, Exit };
+    enum class PendingAction { None, Ration, Move, Admission };
+    enum class ActiveForm { None, Ration, Move, Exit, Admission, EnclosureReg, RationReg };
 
     void showRationDialog();
     void showMoveDialog();
     void showExitDialog();
+    void showAdmissionDialog();
+    void showEnclosureDialog();
+    void showRationRegistrationDialog();
     void goPage(QWidget* page);
 
     std::unique_ptr<Ui::ZootechMainWidget> ui;
@@ -59,4 +66,5 @@ private:
     QList<ZootechData::RationInfo> m_availableRations;
     QList<ZootechData::EnclosureInfo> m_availableEnclosures;
     int m_selectedAnimalId{0};
+    int m_selectedEnclosureId{0};
 };

@@ -77,10 +77,18 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::onRationAssignmentLayer);
     connect(m_session, &ZootechSession::animalMovementLayerChanged,
             this, &ZootechMainWidget::onMovementLayer);
+    connect(m_session, &ZootechSession::regAdmissionLayerChanged,
+            this, &ZootechMainWidget::onRegAdmissionLayer);
 
     // Page children
     connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureSelected,
             this, &ZootechMainWidget::onEnclosureSelected);
+    connect(ui->enclosurePage, &ZootechEnclosurePage::admissionRegistrationRequested,
+            this, &ZootechMainWidget::onAdmissionRegistrationRequested);
+    connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureRegistrationRequested,
+            this, &ZootechMainWidget::onEnclosureRegistrationRequested);
+    connect(ui->enclosurePage, &ZootechEnclosurePage::rationRegistrationRequested,
+            this, &ZootechMainWidget::onRationRegistrationRequested);
     connect(ui->animalsPage, &ZootechAnimalsPage::animalSelected,
             this, &ZootechMainWidget::onAnimalSelected);
     connect(ui->animalPage, &ZootechAnimalPage::rationChangeRequested,
@@ -143,6 +151,7 @@ void ZootechMainWidget::onAnimalLayer(const ZootechSession::AnimalLoader::State&
             history.append(parseFeedingEntry(entry));
         }
 
+        m_selectedEnclosureId = static_cast<int>(layer->animal.enclosureId.value);
         ui->animalPage->setAnimalDetails(
             parseAnimalDetails(layer->animal, layer->ration), ingredients);
         ui->animalPage->setHistory(history);
@@ -176,12 +185,39 @@ void ZootechMainWidget::onMovementLayer(
         m_availableEnclosures.clear();
         m_availableEnclosures.reserve(layer->availableEnclosures.size());
         for (const Enclosure& enclosure : layer->availableEnclosures) {
+            // Перемещение в тот же вольер запрещено CHECK(from_enclosure_id <> to_enclosure_id).
+            if (static_cast<int>(enclosure.id.value) == m_selectedEnclosureId) {
+                continue;
+            }
             m_availableEnclosures.append(parseEnclosure(enclosure));
         }
 
         if (m_pendingAction == PendingAction::Move) {
             m_pendingAction = PendingAction::None;
             showMoveDialog();
+        }
+    }
+}
+
+void ZootechMainWidget::onRegAdmissionLayer(
+    const ZootechSession::RegAdmissionLoader::State& state)
+{
+    if (const auto* layer = std::get_if<ZootechSession::RegAdmissionLayer>(&state)) {
+        m_availableEnclosures.clear();
+        m_availableEnclosures.reserve(layer->availableEnclosures.size());
+        for (const Enclosure& enclosure : layer->availableEnclosures) {
+            m_availableEnclosures.append(parseEnclosure(enclosure));
+        }
+
+        m_availableRations.clear();
+        m_availableRations.reserve(layer->availableRations.size());
+        for (const Ration& ration : layer->availableRations) {
+            m_availableRations.append(parseRation(ration));
+        }
+
+        if (m_pendingAction == PendingAction::Admission) {
+            m_pendingAction = PendingAction::None;
+            showAdmissionDialog();
         }
     }
 }
@@ -216,6 +252,22 @@ void ZootechMainWidget::onMovementRequested()
 void ZootechMainWidget::onExitRequested()
 {
     showExitDialog();
+}
+
+void ZootechMainWidget::onAdmissionRegistrationRequested()
+{
+    m_pendingAction = PendingAction::Admission;
+    m_session->refreshRegAdmission();
+}
+
+void ZootechMainWidget::onEnclosureRegistrationRequested()
+{
+    showEnclosureDialog();
+}
+
+void ZootechMainWidget::onRationRegistrationRequested()
+{
+    showRationRegistrationDialog();
 }
 
 void ZootechMainWidget::showRationDialog()
@@ -259,6 +311,47 @@ void ZootechMainWidget::showExitDialog()
     m_activeForm = ActiveForm::None;
 }
 
+void ZootechMainWidget::showAdmissionDialog()
+{
+    m_activeForm = ActiveForm::Admission;
+    auto* form = new ZootechAdmissionForm(m_actionDialog);
+    form->setEnclosures(m_availableEnclosures);
+    form->setRations(m_availableRations);
+
+    m_actionDialog->setTitle(tr("Register admission"));
+    m_actionDialog->setOkText(tr("Register"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
+void ZootechMainWidget::showEnclosureDialog()
+{
+    m_activeForm = ActiveForm::EnclosureReg;
+    auto* form = new ZootechEnclosureForm(m_actionDialog);
+
+    m_actionDialog->setTitle(tr("Register enclosure"));
+    m_actionDialog->setOkText(tr("Register"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
+void ZootechMainWidget::showRationRegistrationDialog()
+{
+    m_activeForm = ActiveForm::RationReg;
+    auto* form = new ZootechRationRegistrationForm(m_actionDialog);
+
+    m_actionDialog->setTitle(tr("Register ration"));
+    m_actionDialog->setOkText(tr("Register"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
 void ZootechMainWidget::onDialogAccepted()
 {
     switch (m_activeForm) {
@@ -286,6 +379,35 @@ void ZootechMainWidget::onDialogAccepted()
         m_session->registerExit(
             AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)});
         break;
+    case ActiveForm::Admission: {
+        auto* form = qobject_cast<ZootechAdmissionForm*>(m_actionDialog->widget());
+        if (form && form->enclosureId() != 0 && form->rationId() != 0) {
+            // Дата поступления определяется БД (GETDATE() в процедуре).
+            m_session->registerAdmission(
+                form->nickname(), form->species(), form->gender(), form->birthDate(),
+                EnclosureId{static_cast<std::uint64_t>(form->enclosureId())},
+                RationId{static_cast<std::uint64_t>(form->rationId())});
+        }
+        break;
+    }
+    case ActiveForm::EnclosureReg: {
+        auto* form = qobject_cast<ZootechEnclosureForm*>(m_actionDialog->widget());
+        if (form) {
+            m_session->registerEnclosure(form->name(), form->type(), form->capacity());
+        }
+        break;
+    }
+    case ActiveForm::RationReg: {
+        auto* form = qobject_cast<ZootechRationRegistrationForm*>(m_actionDialog->widget());
+        if (form) {
+            QList<RationIngredient> ingredients;
+            for (const ZootechData::RationIngredient& item : form->ingredients()) {
+                ingredients.append({item.name, item.amount, item.unit});
+            }
+            m_session->registerRation(form->name(), form->frequency(), ingredients);
+        }
+        break;
+    }
     case ActiveForm::None:
         break;
     }

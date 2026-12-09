@@ -5,6 +5,7 @@
 #include "Common/WidgetUpdateGuard.hpp"
 
 #include <QListWidgetItem>
+#include <QMenu>
 
 ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
     : TrWidget(parent)
@@ -13,6 +14,18 @@ ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
     ui->setupUi(this);
 
     ui->enclosureList->setItemDelegate(new ListCardDelegate(ui->enclosureList));
+
+    m_actionsMenu = new QMenu(this);
+    m_actionsMenu->addAction(tr("Register admission"), this, [this] {
+        emit admissionRegistrationRequested();
+    });
+    m_actionsMenu->addAction(tr("Register enclosure"), this, [this] {
+        emit enclosureRegistrationRequested();
+    });
+    m_actionsMenu->addAction(tr("Register ration"), this, [this] {
+        emit rationRegistrationRequested();
+    });
+    ui->actionsButton->setMenu(m_actionsMenu);
 
     connect(ui->enclosureList, &QListWidget::itemClicked,
             this, [this](QListWidgetItem *item) {

@@ -138,7 +138,7 @@ void SqlVetRepo::recordMedEvent(RequestId reqId, MedEventId medEventId, const QS
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC VetRecordMedEvent :id, :result, :errc OUTPUT");
+    q->prepare("{call VetRecordMedEvent (:id, :result, :errc)}");
     q->bindValue(":result", result);
     q->bindValue(":id", medEventId.value);
     q->bindValue(":errc", 0, QSql::Out);

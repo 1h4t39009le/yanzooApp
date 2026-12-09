@@ -84,7 +84,10 @@ void SqlZootechRepo::requestAvailableEnclosures(RequestId reqId)
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("SELECT * FROM ActiveEnclosure ORDER BY name");
+    // ActiveEnclosure не содержит счётчиков — добавляем их пустыми, чтобы
+    // parseEnclosure не ругался на отсутствующие поля.
+    q->prepare("SELECT enclosure_id, name, 0 AS animal_count, "
+               "0 AS max_hours_since_fed FROM ActiveEnclosure ORDER BY name");
     if (!execQuery(this, *q, reqId)) return;
 
     QList<Enclosure> enclosures;
@@ -248,8 +251,8 @@ void SqlZootechRepo::registerAdmission(RequestId reqId,
     if (!q) return;
 
     // Дата поступления задаётся процедурой через GETDATE().
-    q->prepare("EXEC dbo.ZootechRegisterAdmission :nickname, :species, :gender, "
-               ":birth_date, :enclosure_id, :ration_id");
+    q->prepare("{call dbo.ZootechRegisterAdmission (:nickname, :species, :gender, "
+               ":birth_date, :enclosure_id, :ration_id)}");
     q->bindValue(":nickname", nickname);
     q->bindValue(":species", species);
     q->bindValue(":gender", gender);
@@ -270,8 +273,8 @@ void SqlZootechRepo::registerMovement(RequestId reqId,
     if (!q) return;
 
     // Вольер «откуда» и дата определяет процедура.
-    q->prepare("EXEC dbo.ZootechRegisterMovement :employee_id, :animal_id, "
-               ":to_enclosure_id, :errc OUTPUT");
+    q->prepare("{call dbo.ZootechRegisterMovement (:employee_id, :animal_id, "
+               ":to_enclosure_id, :errc)}");
     q->bindValue(":employee_id", employeeId.value);
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":to_enclosure_id", toEnclosureId.value);
@@ -282,7 +285,7 @@ void SqlZootechRepo::registerMovement(RequestId reqId,
             SqlZootechRepo::tr("Employee was not found."),
             SqlZootechRepo::tr("Animal was not found."),
             SqlZootechRepo::tr("Enclosure was not found."),
-            SqlZootechRepo::tr("Database error during movement.")
+            SqlZootechRepo::tr("Movement failed: destination may be full or the same as source.")
         })) {
         return;
     }
@@ -295,7 +298,7 @@ void SqlZootechRepo::registerExit(RequestId reqId, AnimalId animalId)
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.ZootechRegisterExit :animal_id, :errc OUTPUT");
+    q->prepare("{call dbo.ZootechRegisterExit (:animal_id, :errc)}");
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":errc", 0, QSql::Out);
     if (!execQuery(this, *q, reqId)) return;
@@ -318,8 +321,8 @@ void SqlZootechRepo::registerEnclosure(RequestId reqId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.ZootechRegisterEnclosure :name, :type, :capacity, "
-               ":errc OUTPUT");
+    q->prepare("{call dbo.ZootechRegisterEnclosure (:name, :type, :capacity, "
+               ":errc)}");
     q->bindValue(":name", name);
     q->bindValue(":type", type);
     q->bindValue(":capacity", capacity);
@@ -343,20 +346,17 @@ void SqlZootechRepo::registerRation(RequestId reqId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.ZootechRegisterRation :name, :frequency");
+    q->prepare("{call dbo.ZootechRegisterRation (:name, :frequency, :ration_id)}");
     q->bindValue(":name", name);
     q->bindValue(":frequency", frequency);
+    q->bindValue(":ration_id", 0, QSql::Out);
     if (!execQuery(this, *q, reqId)) return;
 
-    // Процедура не возвращает id — берём последний добавленный рацион.
-    q->prepare("SELECT MAX(ration_id) FROM Ration");
-    if (!execQuery(this, *q, reqId)) return;
-    if (!q->next()) return;
-    const int rationId = q->value(0).toInt();
+    const int rationId = q->boundValue(":ration_id").toInt();
 
     for (const RationIngredient& item : ingredients) {
-        q->prepare("EXEC dbo.ZootechRegisterRationDetail :ration_id, :feed_name, "
-                   ":amount, :unit, :errc OUTPUT");
+        q->prepare("{call dbo.ZootechRegisterRationDetail (:ration_id, :feed_name, "
+                   ":amount, :unit, :errc)}");
         q->bindValue(":ration_id", rationId);
         q->bindValue(":feed_name", item.name);
         q->bindValue(":amount", item.amount);
@@ -381,8 +381,8 @@ void SqlZootechRepo::updateAnimalRation(RequestId reqId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.ZootechUpdateAnimalRation :animal_id, :ration_id, "
-               ":errc OUTPUT");
+    q->prepare("{call dbo.ZootechUpdateAnimalRation (:animal_id, :ration_id, "
+               ":errc)}");
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":ration_id", rationId.value);
     q->bindValue(":errc", 0, QSql::Out);
@@ -407,8 +407,8 @@ void SqlZootechRepo::assignAnimalMedEvent(RequestId reqId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.ZootechAssignMedEvent :employee_id, :animal_id, :type, "
-               ":date, :errc OUTPUT");
+    q->prepare("{call dbo.ZootechAssignMedEvent (:employee_id, :animal_id, :type, "
+               ":date, :errc)}");
     q->bindValue(":employee_id", vetId.value);
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":type", medEventTypeDbName(type));

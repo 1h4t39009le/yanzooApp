@@ -147,8 +147,9 @@ void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.KeeperRegisterFeeding :employee_id, :animal_id, :note, "
-               ":errc OUTPUT");
+    // ODBC: OUTPUT-параметры передаются через escape-синтаксис {call ...}.
+    q->prepare("{call dbo.KeeperRegisterFeeding (:employee_id, :animal_id, "
+               ":note, :errc)}");
     const QString note = notes.trimmed();
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":employee_id", employeeId.value);
