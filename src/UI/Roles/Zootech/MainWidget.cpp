@@ -18,7 +18,8 @@ ZootechData::EnclosureInfo parseEnclosure(const Enclosure& enclosure)
 {
     return {static_cast<int>(enclosure.id.value),
             enclosure.name,
-            enclosure.animalCount};
+            enclosure.animalCount,
+            enclosure.capacity};
 }
 
 ZootechData::AnimalInfo parseAnimal(const Animal& animal)
@@ -79,6 +80,8 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::onMovementLayer);
     connect(m_session, &ZootechSession::regAdmissionLayerChanged,
             this, &ZootechMainWidget::onRegAdmissionLayer);
+    connect(m_session, &ZootechSession::exitRegistered,
+            this, &ZootechMainWidget::goBack);
 
     // Page children
     connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureSelected,
@@ -103,7 +106,6 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::goBack);
 
     goPage(ui->enclosurePage);
-    m_session->refreshGlobal();
 }
 
 ZootechMainWidget::~ZootechMainWidget() = default;
@@ -429,9 +431,14 @@ void ZootechMainWidget::goPage(QWidget* page)
 
     ui->pageStack->setCurrentWidget(page);
 
-    const bool canGoBack = ui->pageStack->currentIndex() > 0;
+    const int current = ui->pageStack->currentIndex();
+    const bool canGoBack = current > 0;
     ui->backButton->setVisible(canGoBack);
     ui->topBar->setVisible(canGoBack);
+
+    if (current == 0) {
+        m_session->refreshGlobal();
+    }
 }
 
 void ZootechMainWidget::retranslateUi()

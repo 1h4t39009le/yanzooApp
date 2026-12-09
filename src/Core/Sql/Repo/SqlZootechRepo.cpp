@@ -28,7 +28,8 @@ Enclosure parseEnclosure(const QSqlQuery& q)
         EnclosureId{q.value("enclosure_id").toULongLong()},
         q.value("name").toString(),
         q.value("animal_count").toInt(),
-        q.value("max_hours_since_fed").toInt()
+        q.value("max_hours_since_fed").toInt(),
+        q.value("capacity").toInt()
     };
 }
 
@@ -86,7 +87,7 @@ void SqlZootechRepo::requestAvailableEnclosures(RequestId reqId)
 
     // ActiveEnclosure не содержит счётчиков — добавляем их пустыми, чтобы
     // parseEnclosure не ругался на отсутствующие поля.
-    q->prepare("SELECT enclosure_id, name, 0 AS animal_count, "
+    q->prepare("SELECT enclosure_id, name, capacity, 0 AS animal_count, "
                "0 AS max_hours_since_fed FROM ActiveEnclosure ORDER BY name");
     if (!execQuery(this, *q, reqId)) return;
 

@@ -119,6 +119,21 @@
     </widget>
    </item>
   </layout>
+  <action name="actionRegisterAdmission">
+   <property name="text">
+    <string>Register admission</string>
+   </property>
+  </action>
+  <action name="actionRegisterEnclosure">
+   <property name="text">
+    <string>Register enclosure</string>
+   </property>
+  </action>
+  <action name="actionRegisterRation">
+   <property name="text">
+    <string>Register ration</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>

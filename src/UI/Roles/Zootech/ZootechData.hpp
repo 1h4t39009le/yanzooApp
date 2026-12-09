@@ -13,6 +13,7 @@ struct EnclosureInfo {
     int id{0};
     QString name;
     int animalCount{0};
+    int capacity{0};
 };
 
 struct AnimalInfo {

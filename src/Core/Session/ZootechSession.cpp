@@ -309,6 +309,9 @@ void ZootechSession::onExitRegistered(RequestId reqId)
 {
     tryAccepted(m_exitReq, reqId, [this] {
         emit exitRegistered();
+        // Животное ушло из ActiveAnimal — повторный requestAnimal вернул бы
+        // «Animal was not found». Закрываем слой и не перезагружаем его.
+        m_animalLoader.cancel();
         reloadActiveLayers();
     });
 }

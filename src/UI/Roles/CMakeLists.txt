@@ -77,4 +77,8 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#Forms/ZootechActionForms
 	Zootech/Forms/ZootechActionForms.hpp
 	Zootech/Forms/ZootechActionForms.cpp
+	#Forms/ZootechIngredientRow
+	Zootech/Forms/ZootechIngredientRow.hpp
+	Zootech/Forms/ZootechIngredientRow.cpp
+	Zootech/Forms/ZootechIngredientRow.ui
 )

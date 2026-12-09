@@ -4,8 +4,6 @@
 #include <QEvent>
 #include <memory>
 
-class QPushButton;
-
 namespace Ui {
 class ZootechActionDialog;
 }
@@ -14,6 +12,8 @@ class ZootechActionDialog;
 // В центр вставляется любой виджет-форма; кнопки OK/Отмена общие.
 class ZootechActionDialog : public QDialog
 {
+    Q_OBJECT
+
 public:
     explicit ZootechActionDialog(QWidget* parent = nullptr);
     ~ZootechActionDialog() override;
@@ -29,5 +29,4 @@ protected:
 private:
     std::unique_ptr<Ui::ZootechActionDialog> ui;
     QWidget* m_content{nullptr};
-    QPushButton* m_okButton{nullptr};
 };

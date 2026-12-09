@@ -7,4 +7,5 @@ struct Enclosure {
     QString name;
     int animalCount{0};
     int maxHoursSinceFed{0};
+    int capacity{0};
 };

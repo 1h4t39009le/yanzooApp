@@ -66,7 +66,6 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
     connect(ui->backButton, &QPushButton::clicked, this, &KeeperMainWidget::goBack);
 
 	goPage(ui->enclosurePage);
-    m_session->refreshGlobal();
 }
 
 KeeperMainWidget::~KeeperMainWidget() = default;
@@ -141,14 +140,22 @@ void KeeperMainWidget::goPage(QWidget *page)
 
     ui->pageStack->setCurrentWidget(page);
 
-    const bool canGoBack = ui->pageStack->currentIndex() > 0;
+    const int current = ui->pageStack->currentIndex();
+    const bool canGoBack = current > 0;
     ui->backButton->setVisible(canGoBack);
     ui->topBar->setVisible(canGoBack);
+
+    if (current == 0) {
+        m_session->refreshGlobal();
+    }
 }
 
 void KeeperMainWidget::goBack()
 {
-    goPage(ui->pageStack->widget(ui->pageStack->currentIndex() - 1));
+    const int index = ui->pageStack->currentIndex();
+    if (index > 0) {
+        goPage(ui->pageStack->widget(index - 1));
+    }
 }
 
 void KeeperMainWidget::retranslateUi()

@@ -1,6 +1,7 @@
 #include "ZootechAnimalPage.hpp"
 #include "ui_ZootechAnimalPage.h"
 
+#include <QAction>
 #include <QLayoutItem>
 #include <QListWidgetItem>
 #include <QMenu>
@@ -18,15 +19,16 @@ ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
     ui->historyList->setItemDelegate(new ListCardDelegate(ui->historyList));
 
     m_actionsMenu = new QMenu(this);
-    m_actionsMenu->addAction(tr("Change ration"), this, [this] {
-        emit rationChangeRequested();
-    });
-    m_actionsMenu->addAction(tr("Move"), this, [this] {
-        emit movementRequested();
-    });
-    m_actionsMenu->addAction(tr("Send to rest"), this, [this] {
-        emit exitRequested();
-    });
+    connect(ui->actionChangeRation, &QAction::triggered,
+            this, &ZootechAnimalPage::rationChangeRequested);
+    connect(ui->actionMove, &QAction::triggered,
+            this, &ZootechAnimalPage::movementRequested);
+    connect(ui->actionSendToRest, &QAction::triggered,
+            this, &ZootechAnimalPage::exitRequested);
+
+    m_actionsMenu->addAction(ui->actionChangeRation);
+    m_actionsMenu->addAction(ui->actionMove);
+    m_actionsMenu->addAction(ui->actionSendToRest);
     ui->actionsButton->setMenu(m_actionsMenu);
 
     setUnavailable();

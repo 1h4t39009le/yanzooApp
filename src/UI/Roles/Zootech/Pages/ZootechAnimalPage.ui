@@ -375,6 +375,21 @@
     </layout>
    </item>
   </layout>
+  <action name="actionChangeRation">
+   <property name="text">
+    <string>Change ration</string>
+   </property>
+  </action>
+  <action name="actionMove">
+   <property name="text">
+    <string>Move</string>
+   </property>
+  </action>
+  <action name="actionSendToRest">
+   <property name="text">
+    <string>Send to rest</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>

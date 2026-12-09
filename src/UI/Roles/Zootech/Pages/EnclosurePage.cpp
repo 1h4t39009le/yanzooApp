@@ -4,6 +4,7 @@
 #include "Widgets/ListCardDelegate.hpp"
 #include "Common/WidgetUpdateGuard.hpp"
 
+#include <QAction>
 #include <QListWidgetItem>
 #include <QMenu>
 
@@ -16,15 +17,16 @@ ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
     ui->enclosureList->setItemDelegate(new ListCardDelegate(ui->enclosureList));
 
     m_actionsMenu = new QMenu(this);
-    m_actionsMenu->addAction(tr("Register admission"), this, [this] {
-        emit admissionRegistrationRequested();
-    });
-    m_actionsMenu->addAction(tr("Register enclosure"), this, [this] {
-        emit enclosureRegistrationRequested();
-    });
-    m_actionsMenu->addAction(tr("Register ration"), this, [this] {
-        emit rationRegistrationRequested();
-    });
+    connect(ui->actionRegisterAdmission, &QAction::triggered,
+            this, &ZootechEnclosurePage::admissionRegistrationRequested);
+    connect(ui->actionRegisterEnclosure, &QAction::triggered,
+            this, &ZootechEnclosurePage::enclosureRegistrationRequested);
+    connect(ui->actionRegisterRation, &QAction::triggered,
+            this, &ZootechEnclosurePage::rationRegistrationRequested);
+
+    m_actionsMenu->addAction(ui->actionRegisterAdmission);
+    m_actionsMenu->addAction(ui->actionRegisterEnclosure);
+    m_actionsMenu->addAction(ui->actionRegisterRation);
     ui->actionsButton->setMenu(m_actionsMenu);
 
     connect(ui->enclosureList, &QListWidget::itemClicked,
@@ -79,7 +81,9 @@ void ZootechEnclosurePage::rebuild()
         item->setData(Qt::UserRole, enclosure.id);
         item->setData(Qt::DisplayRole, enclosure.name);
         item->setData(ListCardDelegate::SubtitleRole,
-                      tr("Animals: %1").arg(enclosure.animalCount));
+                      enclosure.capacity > 0
+                          ? tr("Animals: %1 of %2").arg(enclosure.animalCount).arg(enclosure.capacity)
+                          : tr("Animals: %1").arg(enclosure.animalCount));
         ui->enclosureList->addItem(item);
     }
 

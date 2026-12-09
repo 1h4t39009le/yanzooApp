@@ -1,9 +1,7 @@
 #include "ZootechActionDialog.hpp"
 #include "ui_ZootechActionDialog.h"
 
-#include <QDialogButtonBox>
 #include <QPushButton>
-#include <QVBoxLayout>
 
 ZootechActionDialog::ZootechActionDialog(QWidget* parent)
     : QDialog(parent)
@@ -11,13 +9,8 @@ ZootechActionDialog::ZootechActionDialog(QWidget* parent)
 {
     ui->setupUi(this);
 
-    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
-                                         this);
-    m_okButton = buttons->button(QDialogButtonBox::Ok);
-    ui->rootLayout->addWidget(buttons);
-
-    connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
-    connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+    connect(ui->okButton, &QPushButton::clicked, this, &QDialog::accept);
+    connect(ui->cancelButton, &QPushButton::clicked, this, &QDialog::reject);
 }
 
 ZootechActionDialog::~ZootechActionDialog() = default;
@@ -29,9 +22,7 @@ void ZootechActionDialog::setTitle(const QString& title)
 
 void ZootechActionDialog::setOkText(const QString& text)
 {
-    if (m_okButton) {
-        m_okButton->setText(text);
-    }
+    ui->okButton->setText(text);
 }
 
 void ZootechActionDialog::setWidget(QWidget* widget)

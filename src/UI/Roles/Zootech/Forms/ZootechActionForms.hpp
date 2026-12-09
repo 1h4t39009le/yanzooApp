@@ -11,6 +11,7 @@ class QDateEdit;
 class QLineEdit;
 class QSpinBox;
 class QVBoxLayout;
+class ZootechIngredientRow;
 
 // Формы центральной области ZootechActionDialog. После OK MainWidget
 // забирает из них выбранные значения и вызывает команду сессии.
@@ -109,8 +110,11 @@ private slots:
     void addIngredient();
 
 private:
+    void removeIngredient(ZootechIngredientRow* row);
+
+private:
     QLineEdit* m_name{nullptr};
     QLineEdit* m_frequency{nullptr};
     QVBoxLayout* m_ingredientLayout{nullptr};
-    QList<QWidget*> m_ingredientRows;
+    QList<ZootechIngredientRow*> m_ingredientRows;
 };

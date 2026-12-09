@@ -3,25 +3,13 @@
 #include <QComboBox>
 #include <QDateEdit>
 #include <QFormLayout>
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QSpinBox>
 #include <QVBoxLayout>
 
-namespace {
-
-QComboBox* unitCombo(QWidget* parent)
-{
-    auto* combo = new QComboBox(parent);
-    combo->setObjectName(QStringLiteral("unit"));
-    combo->addItems({QStringLiteral("кг"), QStringLiteral("г"), QStringLiteral("л"),
-                     QStringLiteral("мл"), QStringLiteral("шт")});
-    return combo;
-}
-
-} // namespace
+#include "ZootechIngredientRow.hpp"
 
 ZootechRationForm::ZootechRationForm(QWidget* parent)
     : QWidget(parent)
@@ -158,24 +146,19 @@ ZootechRationRegistrationForm::ZootechRationRegistrationForm(QWidget* parent)
 
 void ZootechRationRegistrationForm::addIngredient()
 {
-    auto* row = new QWidget(this);
-    auto* layout = new QHBoxLayout(row);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    auto* feedName = new QLineEdit(row);
-    feedName->setObjectName(QStringLiteral("feedName"));
-    feedName->setPlaceholderText(tr("Ingredient"));
-
-    auto* amount = new QSpinBox(row);
-    amount->setObjectName(QStringLiteral("amount"));
-    amount->setRange(1, 100000);
-
-    layout->addWidget(feedName);
-    layout->addWidget(amount);
-    layout->addWidget(unitCombo(row));
+    auto* row = new ZootechIngredientRow(this);
+    connect(row, &ZootechIngredientRow::removeRequested,
+            this, [this, row] { removeIngredient(row); });
 
     m_ingredientLayout->addWidget(row);
     m_ingredientRows.append(row);
+}
+
+void ZootechRationRegistrationForm::removeIngredient(ZootechIngredientRow* row)
+{
+    m_ingredientRows.removeAll(row);
+    m_ingredientLayout->removeWidget(row);
+    delete row;
 }
 
 QString ZootechRationRegistrationForm::name() const { return m_name->text(); }
@@ -184,18 +167,13 @@ QString ZootechRationRegistrationForm::frequency() const { return m_frequency->t
 QList<ZootechData::RationIngredient> ZootechRationRegistrationForm::ingredients() const
 {
     QList<ZootechData::RationIngredient> result;
-    for (QWidget* row : m_ingredientRows) {
-        const auto feedName = row->findChild<QLineEdit*>(QStringLiteral("feedName"));
-        const auto amount = row->findChild<QSpinBox*>(QStringLiteral("amount"));
-        const auto unit = row->findChild<QComboBox*>(QStringLiteral("unit"));
-        if (feedName && amount && unit) {
-            const int value = amount->value();
-            const QString selectedUnit = unit->currentText();
-            result.append({feedName->text(),
-                           QStringLiteral("%1 %2").arg(value).arg(selectedUnit),
-                           value,
-                           selectedUnit});
-        }
+    for (const ZootechIngredientRow* row : m_ingredientRows) {
+        const int value = row->amount();
+        const QString selectedUnit = row->unit();
+        result.append({row->name(),
+                       QStringLiteral("%1 %2").arg(value).arg(selectedUnit),
+                       value,
+                       selectedUnit});
     }
     return result;
 }

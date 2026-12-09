@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ZootechIngredientRow</class>
+ <widget class="QWidget" name="ZootechIngredientRow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>360</width>
+    <height>32</height>
+   </rect>
+  </property>
+  <layout class="QHBoxLayout" name="rowLayout">
+   <property name="spacing">
+    <number>8</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QLineEdit" name="feedName">
+     <property name="placeholderText">
+      <string>Ingredient</string>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QSpinBox" name="amount">
+     <property name="minimum">
+      <number>1</number>
+     </property>
+     <property name="maximum">
+      <number>100000</number>
+     </property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QComboBox" name="unit">
+     <item>
+      <property name="text">
+       <string notr="true">кг</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">г</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">л</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">мл</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string notr="true">шт</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+   <item>
+    <widget class="QPushButton" name="removeButton">
+     <property name="toolTip">
+      <string>Remove ingredient</string>
+     </property>
+     <property name="text">
+      <string notr="true">×</string>
+     </property>
+     <property name="maximumSize">
+      <size>
+       <width>30</width>
+       <height>16777215</height>
+      </size>
+     </property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>
