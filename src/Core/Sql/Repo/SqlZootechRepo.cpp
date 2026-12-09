@@ -1,32 +1,75 @@
 #include "SqlZootechRepo.hpp"
 
-#include <QDate>
-#include <QDateTime>
+#include <QSql>
+#include <QVariant>
+#include <utility>
+
+#include "Core/Sql/Repo/SqlHelpers.hpp"
 
 namespace {
 
-QList<Enclosure> fakeEnclosures()
+Animal parseAnimal(const QSqlQuery& q)
 {
-    return {{EnclosureId{1}, QStringLiteral("Вольер 1"), 2, 5},
-            {EnclosureId{2}, QStringLiteral("Аквариум 2"), 1, 12}};
+    return Animal{
+        AnimalId{q.value("animal_id").toULongLong()},
+        EnclosureId{q.value("enclosure_id").toULongLong()},
+        RationId{q.value("ration_id").toULongLong()},
+        q.value("species").toString(),
+        q.value("nickname").toString(),
+        q.value("gender").toString(),
+        q.value("age").toInt(),
+        q.value("hours_since_fed").isNull() ? 0 : q.value("hours_since_fed").toInt()
+    };
 }
 
-QList<Animal> fakeAnimals()
+Enclosure parseEnclosure(const QSqlQuery& q)
 {
-    return {{AnimalId{1}, EnclosureId{1}, RationId{1},
-             QStringLiteral("Лев"), QStringLiteral("Симба"),
-             QStringLiteral("Самец"), 4, 3},
-            {AnimalId{2}, EnclosureId{2}, RationId{2},
-             QStringLiteral("Пингвин"), QStringLiteral("Пингвин"),
-             QStringLiteral("Самка"), 2, 7}};
+    return Enclosure{
+        EnclosureId{q.value("enclosure_id").toULongLong()},
+        q.value("name").toString(),
+        q.value("animal_count").toInt(),
+        q.value("max_hours_since_fed").toInt()
+    };
 }
 
-QList<Ration> fakeRations()
+Ration parseRation(QSqlQuery& q)
 {
-    return {{RationId{1}, QStringLiteral("Мясной"), QStringLiteral("2 раза в день"),
-             {{QStringLiteral("Мясо"), 2, QStringLiteral("кг")}}},
-            {RationId{2}, QStringLiteral("Рыбный"), QStringLiteral("3 раза в день"),
-             {{QStringLiteral("Рыба"), 1, QStringLiteral("кг")}}}};
+    Ration ration{
+        RationId{q.value("ration_id").toULongLong()},
+        q.value("name").toString(),
+        q.value("frequency").toString(),
+        {}
+    };
+    do {
+        ration.ingredients.append({
+            q.value("feed_name").toString(),
+            q.value("amount").toInt(),
+            q.value("unit").toString()
+        });
+    } while (q.next());
+    return ration;
+}
+
+FeedingEntry parseFeedingEntry(const QSqlQuery& q)
+{
+    return FeedingEntry{
+        AnimalId{q.value("animal_id").toULongLong()},
+        q.value("date").toDateTime(),
+        q.value("note").toString()
+    };
+}
+
+QString medEventTypeDbName(MedEventType type)
+{
+    switch (type) {
+    case MedEventType::CheckUp:
+        return QStringLiteral("Осмотр");
+    case MedEventType::Vaccination:
+        return QStringLiteral("Вакцинация");
+    case MedEventType::Treatment:
+        return QStringLiteral("Лечение");
+    }
+    return {};
 }
 
 } // namespace
@@ -38,127 +81,347 @@ SqlZootechRepo::SqlZootechRepo(DbConnection* db, QObject* parent)
 
 void SqlZootechRepo::requestAvailableEnclosures(RequestId reqId)
 {
-    emit availableEnclosuresLoaded(reqId, fakeEnclosures());
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM ActiveEnclosure ORDER BY name");
+    if (!execQuery(this, *q, reqId)) return;
+
+    QList<Enclosure> enclosures;
+    while (q->next()) {
+        enclosures.append(parseEnclosure(*q));
+    }
+    emit availableEnclosuresLoaded(reqId, enclosures);
 }
 
 void SqlZootechRepo::requestAvailableRations(RequestId reqId)
 {
-    emit availableRationsLoaded(reqId, fakeRations());
-}
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
 
-void SqlZootechRepo::requestAssignedEnclosures(RequestId reqId, EmployeeId)
-{
-    emit assignedEnclosuresLoaded(reqId, fakeEnclosures());
-}
+    // Каталог для форм: ингредиенты здесь не нужны.
+    q->prepare("SELECT DISTINCT ration_id, name, frequency FROM UserRationView "
+               "ORDER BY name");
+    if (!execQuery(this, *q, reqId)) return;
 
-void SqlZootechRepo::requestEnclosure(RequestId reqId, EnclosureId enclosureId)
-{
-    for (const Enclosure& enclosure : fakeEnclosures()) {
-        if (enclosure.id == enclosureId) {
-            emit enclosureLoaded(reqId, enclosure);
-            return;
-        }
+    QList<Ration> rations;
+    while (q->next()) {
+        rations.append(Ration{
+            RationId{q->value("ration_id").toULongLong()},
+            q->value("name").toString(),
+            q->value("frequency").toString(),
+            {}
+        });
     }
-    emit enclosureLoaded(reqId, std::nullopt);
-}
-
-void SqlZootechRepo::requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId)
-{
-    QList<Animal> result;
-    for (const Animal& animal : fakeAnimals()) {
-        if (animal.enclosureId == enclosureId) {
-            result.append(animal);
-        }
-    }
-    emit enclosureAnimalsLoaded(reqId, enclosureId, result);
-}
-
-void SqlZootechRepo::requestAnimal(RequestId reqId, AnimalId animalId)
-{
-    for (const Animal& animal : fakeAnimals()) {
-        if (animal.id == animalId) {
-            emit animalLoaded(reqId, animal);
-            return;
-        }
-    }
-    emit animalLoaded(reqId, std::nullopt);
-}
-
-void SqlZootechRepo::requestRation(RequestId reqId, RationId rationId)
-{
-    for (const Ration& ration : fakeRations()) {
-        if (ration.id == rationId) {
-            emit rationLoaded(reqId, ration);
-            return;
-        }
-    }
-    emit rationLoaded(reqId, std::nullopt);
-}
-
-void SqlZootechRepo::requestFeedingHistory(RequestId reqId, AnimalId animalId)
-{
-    FeedingHistory history;
-    history.entries.append({animalId, QDateTime::currentDateTime(),
-                            QStringLiteral("Тестовая запись кормления")});
-    emit feedingHistoryLoaded(reqId, history);
+    emit availableRationsLoaded(reqId, rations);
 }
 
 void SqlZootechRepo::requestAvailableVets(RequestId reqId)
 {
-    emit availableVetsLoaded(reqId, {});
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    // Кириллица в исходнике в UTF-8 (/utf-8), N'...' — SQL-литерал NVARCHAR.
+    q->prepare("SELECT employee_id FROM ActiveEmployee "
+               "WHERE position = N'Ветеринарный врач' ORDER BY full_name");
+    if (!execQuery(this, *q, reqId)) return;
+
+    QList<Employee> vets;
+    while (q->next()) {
+        vets.append(Employee::vet(EmployeeId{q->value("employee_id").toULongLong()}));
+    }
+    emit availableVetsLoaded(reqId, vets);
+}
+
+void SqlZootechRepo::requestAssignedEnclosures(RequestId reqId, EmployeeId employeeId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT e.* FROM UserEnclosureView e "
+               "JOIN ZootechToEnclView z ON e.enclosure_id = z.enclosure_id "
+               "WHERE z.employee_id = :id ORDER BY e.enclosure_id");
+    q->bindValue(":id", employeeId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    QList<Enclosure> enclosures;
+    while (q->next()) {
+        enclosures.append(parseEnclosure(*q));
+    }
+    emit assignedEnclosuresLoaded(reqId, enclosures);
+}
+
+void SqlZootechRepo::requestEnclosure(RequestId reqId, EnclosureId enclosureId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM UserEnclosureView WHERE enclosure_id = :id");
+    q->bindValue(":id", enclosureId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (!q->next()) {
+        emit enclosureLoaded(reqId, std::nullopt);
+        return;
+    }
+
+    emit enclosureLoaded(reqId, parseEnclosure(*q));
+}
+
+void SqlZootechRepo::requestAnimalsInEnclosure(RequestId reqId, EnclosureId enclosureId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM UserAnimView WHERE enclosure_id = :id ORDER BY nickname");
+    q->bindValue(":id", enclosureId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    QList<Animal> animals;
+    while (q->next()) {
+        animals.append(parseAnimal(*q));
+    }
+    emit enclosureAnimalsLoaded(reqId, enclosureId, animals);
+}
+
+void SqlZootechRepo::requestAnimal(RequestId reqId, AnimalId animalId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM UserAnimView WHERE animal_id = :id");
+    q->bindValue(":id", animalId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (!q->next()) {
+        emit animalLoaded(reqId, std::nullopt);
+        return;
+    }
+
+    emit animalLoaded(reqId, parseAnimal(*q));
+}
+
+void SqlZootechRepo::requestRation(RequestId reqId, RationId rationId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM UserRationView WHERE ration_id = :id "
+               "ORDER BY ration_detail_id");
+    q->bindValue(":id", rationId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (!q->next()) {
+        emit rationLoaded(reqId, std::nullopt);
+        return;
+    }
+
+    emit rationLoaded(reqId, parseRation(*q));
+}
+
+void SqlZootechRepo::requestFeedingHistory(RequestId reqId, AnimalId animalId)
+{
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("SELECT * FROM Feeding WHERE animal_id = :id ORDER BY date DESC");
+    q->bindValue(":id", animalId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
+    FeedingHistory history;
+    while (q->next()) {
+        history.entries.append(parseFeedingEntry(*q));
+    }
+    emit feedingHistoryLoaded(reqId, history);
 }
 
 void SqlZootechRepo::registerAdmission(RequestId reqId,
                                         EmployeeId,
-                                        const QString&,
-                                        const QString&,
-                                        const QString&,
-                                        const QDate&,
-                                        EnclosureId,
-                                        RationId)
+                                        const QString& nickname,
+                                        const QString& species,
+                                        const QString& gender,
+                                        const QDate& birthDate,
+                                        EnclosureId enclosureId,
+                                        RationId rationId)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    // Дата поступления задаётся процедурой через GETDATE().
+    q->prepare("EXEC dbo.ZootechRegisterAdmission :nickname, :species, :gender, "
+               ":birth_date, :enclosure_id, :ration_id");
+    q->bindValue(":nickname", nickname);
+    q->bindValue(":species", species);
+    q->bindValue(":gender", gender);
+    q->bindValue(":birth_date", birthDate);
+    q->bindValue(":enclosure_id", enclosureId.value);
+    q->bindValue(":ration_id", rationId.value);
+    if (!execQuery(this, *q, reqId)) return;
+
     emit admissionRegistered(reqId);
 }
 
 void SqlZootechRepo::registerMovement(RequestId reqId,
-                                       EmployeeId,
-                                       AnimalId,
-                                       EnclosureId)
+                                       EmployeeId employeeId,
+                                       AnimalId animalId,
+                                       EnclosureId toEnclosureId)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    // Вольер «откуда» и дата определяет процедура.
+    q->prepare("EXEC dbo.ZootechRegisterMovement :employee_id, :animal_id, "
+               ":to_enclosure_id, :errc OUTPUT");
+    q->bindValue(":employee_id", employeeId.value);
+    q->bindValue(":animal_id", animalId.value);
+    q->bindValue(":to_enclosure_id", toEnclosureId.value);
+    q->bindValue(":errc", 0, QSql::Out);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlZootechRepo::tr("Employee was not found."),
+            SqlZootechRepo::tr("Animal was not found."),
+            SqlZootechRepo::tr("Enclosure was not found."),
+            SqlZootechRepo::tr("Database error during movement.")
+        })) {
+        return;
+    }
+
     emit movementRegistered(reqId);
 }
 
-void SqlZootechRepo::registerExit(RequestId reqId, AnimalId)
+void SqlZootechRepo::registerExit(RequestId reqId, AnimalId animalId)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("EXEC dbo.ZootechRegisterExit :animal_id, :errc OUTPUT");
+    q->bindValue(":animal_id", animalId.value);
+    q->bindValue(":errc", 0, QSql::Out);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlZootechRepo::tr("Animal was not found."),
+            SqlZootechRepo::tr("Animal has already left.")
+        })) {
+        return;
+    }
+
     emit exitRegistered(reqId);
 }
 
 void SqlZootechRepo::registerEnclosure(RequestId reqId,
-                                        const QString&,
-                                        const QString&,
-                                        int)
+                                        const QString& name,
+                                        const QString& type,
+                                        int capacity)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("EXEC dbo.ZootechRegisterEnclosure :name, :type, :capacity, "
+               ":errc OUTPUT");
+    q->bindValue(":name", name);
+    q->bindValue(":type", type);
+    q->bindValue(":capacity", capacity);
+    q->bindValue(":errc", 0, QSql::Out);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlZootechRepo::tr("Enclosure with this name already exists.")
+        })) {
+        return;
+    }
+
     emit enclosureRegistered(reqId);
 }
 
 void SqlZootechRepo::registerRation(RequestId reqId,
-                                     const QString&,
-                                     const QString&,
-                                     const QList<RationIngredient>&)
+                                     const QString& name,
+                                     const QString& frequency,
+                                     const QList<RationIngredient>& ingredients)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("EXEC dbo.ZootechRegisterRation :name, :frequency");
+    q->bindValue(":name", name);
+    q->bindValue(":frequency", frequency);
+    if (!execQuery(this, *q, reqId)) return;
+
+    // Процедура не возвращает id — берём последний добавленный рацион.
+    q->prepare("SELECT MAX(ration_id) FROM Ration");
+    if (!execQuery(this, *q, reqId)) return;
+    if (!q->next()) return;
+    const int rationId = q->value(0).toInt();
+
+    for (const RationIngredient& item : ingredients) {
+        q->prepare("EXEC dbo.ZootechRegisterRationDetail :ration_id, :feed_name, "
+                   ":amount, :unit, :errc OUTPUT");
+        q->bindValue(":ration_id", rationId);
+        q->bindValue(":feed_name", item.name);
+        q->bindValue(":amount", item.amount);
+        q->bindValue(":unit", item.unit);
+        q->bindValue(":errc", 0, QSql::Out);
+        if (!execQuery(this, *q, reqId)) return;
+
+        if (emitCommandError(this, reqId, *q, {
+                SqlZootechRepo::tr("Ration was not found.")
+            })) {
+            return;
+        }
+    }
+
     emit rationRegistered(reqId);
 }
 
-void SqlZootechRepo::updateAnimalRation(RequestId reqId, AnimalId, RationId)
+void SqlZootechRepo::updateAnimalRation(RequestId reqId,
+                                         AnimalId animalId,
+                                         RationId rationId)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("EXEC dbo.ZootechUpdateAnimalRation :animal_id, :ration_id, "
+               ":errc OUTPUT");
+    q->bindValue(":animal_id", animalId.value);
+    q->bindValue(":ration_id", rationId.value);
+    q->bindValue(":errc", 0, QSql::Out);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlZootechRepo::tr("Animal was not found."),
+            SqlZootechRepo::tr("Ration was not found.")
+        })) {
+        return;
+    }
+
     emit animalRationUpdated(reqId);
 }
 
 void SqlZootechRepo::assignAnimalMedEvent(RequestId reqId,
-                                           EmployeeId,
-                                           AnimalId,
-                                           MedEventType,
-                                           const QDateTime&)
+                                           EmployeeId vetId,
+                                           AnimalId animalId,
+                                           MedEventType type,
+                                           const QDateTime& date)
 {
+    auto q = openQuery(this, m_db, reqId);
+    if (!q) return;
+
+    q->prepare("EXEC dbo.ZootechAssignMedEvent :employee_id, :animal_id, :type, "
+               ":date, :errc OUTPUT");
+    q->bindValue(":employee_id", vetId.value);
+    q->bindValue(":animal_id", animalId.value);
+    q->bindValue(":type", medEventTypeDbName(type));
+    q->bindValue(":date", date);
+    q->bindValue(":errc", 0, QSql::Out);
+    if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlZootechRepo::tr("Animal was not found."),
+            SqlZootechRepo::tr("Employee was not found.")
+        })) {
+        return;
+    }
+
     emit animalMedEventAssigned(reqId);
 }

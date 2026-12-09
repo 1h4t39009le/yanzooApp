@@ -186,7 +186,7 @@ void ZootechSession::registerAdmission( const QString& nickname,
                                         RationId rationId)
 {
     if (m_admissionReqs[AdmissionReq::Register].inFlight) {return;}
-    m_repo->registerAdmission(track(m_admissionReqs[AdmissionReq::Register]),employee().id(), nickname, species, gender, birthDate, enclosureId, rationId);
+    m_repo->registerAdmissionWithChecks(track(m_admissionReqs[AdmissionReq::Register]),employee().id(), nickname, species, gender, birthDate, enclosureId, rationId);
 }
 
 void ZootechSession::registerMovement(AnimalId animalId, EnclosureId toEnclosureId)
@@ -204,7 +204,7 @@ void ZootechSession::registerExit(AnimalId animalId)
 void ZootechSession::registerEnclosure(const QString& name, const QString& type, int capacity)
 {
     if (m_enclosureRegReq.inFlight) {return;}
-    m_repo->registerEnclosure(track(m_enclosureRegReq), name, type, capacity);
+    m_repo->registerEnclosureWithChecks(track(m_enclosureRegReq), name, type, capacity);
 }
 
 void ZootechSession::registerRation( const QString& name,
@@ -212,7 +212,7 @@ void ZootechSession::registerRation( const QString& name,
                                      const QList<RationIngredient>& ingredients)
 {
     if (m_rationRegReq.inFlight) {return;}
-    m_repo->registerRation(track(m_rationRegReq), name, frequency, ingredients);
+    m_repo->registerRationWithChecks(track(m_rationRegReq), name, frequency, ingredients);
 }
 void ZootechSession::onAssignedEnclosuresLoaded(RequestId reqId, const QList<Enclosure>& enclosures)
 {

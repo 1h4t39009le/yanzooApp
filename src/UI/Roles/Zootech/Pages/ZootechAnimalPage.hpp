@@ -1,0 +1,47 @@
+#pragma once
+
+#include <QList>
+#include <memory>
+
+#include "Widgets/TrWidget.hpp"
+#include "ZootechData.hpp"
+
+class QMenu;
+
+namespace Ui {
+class ZootechAnimalPage;
+}
+
+// Страница животного по образцу Keeper::FeedingPage:
+// слева — Animal Details и Ration, справа — история кормлений вместо поля ввода.
+class ZootechAnimalPage : public TrWidget
+{
+    Q_OBJECT
+
+public:
+    explicit ZootechAnimalPage(QWidget* parent = nullptr);
+    ~ZootechAnimalPage() override;
+
+    void setAnimalDetails(const ZootechData::AnimalDetails& animal,
+                          const QList<ZootechData::RationIngredient>& ration);
+    void setHistory(const QList<ZootechData::FeedingEntryInfo>& history);
+    void setUnavailable();
+
+signals:
+    void rationChangeRequested();
+    void movementRequested();
+    void exitRequested();
+
+protected:
+    void retranslateUi() override;
+
+private:
+    void rebuild();
+    void clearRationRows();
+
+    std::unique_ptr<Ui::ZootechAnimalPage> ui;
+    QMenu* m_actionsMenu{nullptr};
+    ZootechData::AnimalDetails m_animal;
+    QList<ZootechData::RationIngredient> m_ration;
+    QList<ZootechData::FeedingEntryInfo> m_history;
+};

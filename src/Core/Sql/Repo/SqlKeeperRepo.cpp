@@ -1,4 +1,5 @@
 #include "SqlKeeperRepo.hpp"
+#include <QSql>
 #include <QVariant>
 #include <utility>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
@@ -146,12 +147,21 @@ void SqlKeeperRepo::registerFeeding(RequestId reqId, EmployeeId employeeId,
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC dbo.KeeperRegisterFeeding :employee_id, :animal_id, :note");
+    q->prepare("EXEC dbo.KeeperRegisterFeeding :employee_id, :animal_id, :note, "
+               ":errc OUTPUT");
     const QString note = notes.trimmed();
     q->bindValue(":animal_id", animalId.value);
     q->bindValue(":employee_id", employeeId.value);
     q->bindValue(":note", note);
+    q->bindValue(":errc", 0, QSql::Out);
     if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlKeeperRepo::tr("Employee was not found."),
+            SqlKeeperRepo::tr("Animal was not found.")
+        })) {
+        return;
+    }
 
     emit feedingRegistered(reqId);
 }

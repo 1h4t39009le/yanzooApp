@@ -1,21 +1,318 @@
 #include "MainWidget.hpp"
+#include "ui_ZootechMainWidget.h"
 
-#include <QLabel>
-#include <QVBoxLayout>
+#include <QDialog>
+#include <cstdint>
+#include <variant>
+
+#include "Forms/ZootechActionDialog.hpp"
+#include "Forms/ZootechActionForms.hpp"
+#include "Pages/AnimalsPage.hpp"
+#include "Pages/EnclosurePage.hpp"
+#include "Pages/ZootechAnimalPage.hpp"
+#include "ZootechData.hpp"
+
+namespace {
+
+ZootechData::EnclosureInfo parseEnclosure(const Enclosure& enclosure)
+{
+    return {static_cast<int>(enclosure.id.value),
+            enclosure.name,
+            enclosure.animalCount};
+}
+
+ZootechData::AnimalInfo parseAnimal(const Animal& animal)
+{
+    return {static_cast<int>(animal.id.value),
+            static_cast<int>(animal.enclosureId.value),
+            animal.species,
+            animal.nickname,
+            animal.gender,
+            animal.age,
+            static_cast<int>(animal.rationId.value)};
+}
+
+ZootechData::RationInfo parseRation(const Ration& ration)
+{
+    return {static_cast<int>(ration.id.value), ration.name, ration.frequency};
+}
+
+ZootechData::RationIngredient parseRationIngredient(const RationIngredient& item)
+{
+    return {item.name,
+            QStringLiteral("%1 %2").arg(item.amount).arg(item.unit)};
+}
+
+ZootechData::FeedingEntryInfo parseFeedingEntry(const FeedingEntry& entry)
+{
+    return {entry.date, entry.notes};
+}
+
+ZootechData::AnimalDetails parseAnimalDetails(const Animal& animal, const Ration& ration)
+{
+    return {parseAnimal(animal), ration.frequency, ration.name};
+}
+
+} // namespace
 
 ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
     : TrWidget(parent)
+    , ui(std::make_unique<Ui::ZootechMainWidget>())
     , m_session(session)
 {
-    auto* layout = new QVBoxLayout(this);
-    layout->addWidget(new QLabel(tr("Zootech UI is being rewritten"), this));
+    ui->setupUi(this);
 
+    m_actionDialog = new ZootechActionDialog(this);
+    connect(m_actionDialog, &QDialog::accepted,
+            this, &ZootechMainWidget::onDialogAccepted);
+
+    // Session
+    connect(m_session, &ZootechSession::globalLayerChanged,
+            this, &ZootechMainWidget::onGlobalLayer);
+    connect(m_session, &ZootechSession::enclosureLayerChanged,
+            this, &ZootechMainWidget::onEnclosureLayer);
+    connect(m_session, &ZootechSession::animalLayerChanged,
+            this, &ZootechMainWidget::onAnimalLayer);
+    connect(m_session, &ZootechSession::animalRationAssignmentLayerChanged,
+            this, &ZootechMainWidget::onRationAssignmentLayer);
+    connect(m_session, &ZootechSession::animalMovementLayerChanged,
+            this, &ZootechMainWidget::onMovementLayer);
+
+    // Page children
+    connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureSelected,
+            this, &ZootechMainWidget::onEnclosureSelected);
+    connect(ui->animalsPage, &ZootechAnimalsPage::animalSelected,
+            this, &ZootechMainWidget::onAnimalSelected);
+    connect(ui->animalPage, &ZootechAnimalPage::rationChangeRequested,
+            this, &ZootechMainWidget::onRationChangeRequested);
+    connect(ui->animalPage, &ZootechAnimalPage::movementRequested,
+            this, &ZootechMainWidget::onMovementRequested);
+    connect(ui->animalPage, &ZootechAnimalPage::exitRequested,
+            this, &ZootechMainWidget::onExitRequested);
+
+    // Ui elements
+    connect(ui->backButton, &QPushButton::clicked,
+            this, &ZootechMainWidget::goBack);
+
+    goPage(ui->enclosurePage);
     m_session->refreshGlobal();
 }
 
 ZootechMainWidget::~ZootechMainWidget() = default;
 
+void ZootechMainWidget::onGlobalLayer(const ZootechSession::GlobalLoader::State& state)
+{
+    if (const auto* layer = std::get_if<ZootechSession::GlobalLayer>(&state)) {
+        QList<ZootechData::EnclosureInfo> items;
+        items.reserve(layer->enclosures.size());
+        for (const Enclosure& enclosure : layer->enclosures) {
+            items.append(parseEnclosure(enclosure));
+        }
+        ui->enclosurePage->setEnclosures(items);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        ui->enclosurePage->setUnavailable();
+    }
+}
+
+void ZootechMainWidget::onEnclosureLayer(const ZootechSession::EnclosureLoader::State& state)
+{
+    if (const auto* layer = std::get_if<ZootechSession::EnclosureLayer>(&state)) {
+        QList<ZootechData::AnimalInfo> items;
+        items.reserve(layer->animals.size());
+        for (const Animal& animal : layer->animals) {
+            items.append(parseAnimal(animal));
+        }
+        ui->animalsPage->setAnimals(items);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        ui->animalsPage->setUnavailable();
+    }
+}
+
+void ZootechMainWidget::onAnimalLayer(const ZootechSession::AnimalLoader::State& state)
+{
+    if (const auto* layer = std::get_if<ZootechSession::AnimalLayer>(&state)) {
+        QList<ZootechData::RationIngredient> ingredients;
+        ingredients.reserve(layer->ration.ingredients.size());
+        for (const RationIngredient& item : layer->ration.ingredients) {
+            ingredients.append(parseRationIngredient(item));
+        }
+
+        QList<ZootechData::FeedingEntryInfo> history;
+        history.reserve(layer->history.entries.size());
+        for (const FeedingEntry& entry : layer->history.entries) {
+            history.append(parseFeedingEntry(entry));
+        }
+
+        ui->animalPage->setAnimalDetails(
+            parseAnimalDetails(layer->animal, layer->ration), ingredients);
+        ui->animalPage->setHistory(history);
+    } else if (std::holds_alternative<LayerUnavailable>(state)) {
+        ui->animalPage->setUnavailable();
+    }
+}
+
+void ZootechMainWidget::onRationAssignmentLayer(
+    const ZootechSession::RationAssignmentLoader::State& state)
+{
+    if (const auto* layer =
+            std::get_if<ZootechSession::AnimalRationAssignmentLayer>(&state)) {
+        m_availableRations.clear();
+        m_availableRations.reserve(layer->availableRations.size());
+        for (const Ration& ration : layer->availableRations) {
+            m_availableRations.append(parseRation(ration));
+        }
+
+        if (m_pendingAction == PendingAction::Ration) {
+            m_pendingAction = PendingAction::None;
+            showRationDialog();
+        }
+    }
+}
+
+void ZootechMainWidget::onMovementLayer(
+    const ZootechSession::AnimalMovementLoader::State& state)
+{
+    if (const auto* layer = std::get_if<ZootechSession::AnimalMovementLayer>(&state)) {
+        m_availableEnclosures.clear();
+        m_availableEnclosures.reserve(layer->availableEnclosures.size());
+        for (const Enclosure& enclosure : layer->availableEnclosures) {
+            m_availableEnclosures.append(parseEnclosure(enclosure));
+        }
+
+        if (m_pendingAction == PendingAction::Move) {
+            m_pendingAction = PendingAction::None;
+            showMoveDialog();
+        }
+    }
+}
+
+void ZootechMainWidget::onEnclosureSelected(int enclosureId)
+{
+    m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
+    goPage(ui->animalsPage);
+}
+
+void ZootechMainWidget::onAnimalSelected(int animalId)
+{
+    m_selectedAnimalId = animalId;
+    m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
+    goPage(ui->animalPage);
+}
+
+void ZootechMainWidget::onRationChangeRequested()
+{
+    m_pendingAction = PendingAction::Ration;
+    m_session->openRationAssignment(
+        AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)});
+}
+
+void ZootechMainWidget::onMovementRequested()
+{
+    m_pendingAction = PendingAction::Move;
+    m_session->openMovementAssignment(
+        AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)});
+}
+
+void ZootechMainWidget::onExitRequested()
+{
+    showExitDialog();
+}
+
+void ZootechMainWidget::showRationDialog()
+{
+    m_activeForm = ActiveForm::Ration;
+    auto* form = new ZootechRationForm(m_actionDialog);
+    form->setRations(m_availableRations);
+
+    m_actionDialog->setTitle(tr("Change ration"));
+    m_actionDialog->setOkText(tr("Assign"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
+void ZootechMainWidget::showMoveDialog()
+{
+    m_activeForm = ActiveForm::Move;
+    auto* form = new ZootechMoveForm(m_actionDialog);
+    form->setEnclosures(m_availableEnclosures);
+
+    m_actionDialog->setTitle(tr("Move animal"));
+    m_actionDialog->setOkText(tr("Move"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
+void ZootechMainWidget::showExitDialog()
+{
+    m_activeForm = ActiveForm::Exit;
+    auto* form = new ZootechExitForm(m_actionDialog);
+
+    m_actionDialog->setTitle(tr("Send to rest"));
+    m_actionDialog->setOkText(tr("Send"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
+void ZootechMainWidget::onDialogAccepted()
+{
+    switch (m_activeForm) {
+    case ActiveForm::Ration: {
+        auto* form = qobject_cast<ZootechRationForm*>(m_actionDialog->widget());
+        if (form && form->selectedRationId() != 0) {
+            m_session->assignRation(
+                AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)},
+                RationId{static_cast<std::uint64_t>(form->selectedRationId())});
+        }
+        break;
+    }
+    case ActiveForm::Move: {
+        auto* form = qobject_cast<ZootechMoveForm*>(m_actionDialog->widget());
+        if (form && form->selectedEnclosureId() != 0) {
+            // Вольер «откуда» и время определяет БД, UI передаёт только «куда».
+            m_session->registerMovement(
+                AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)},
+                EnclosureId{static_cast<std::uint64_t>(form->selectedEnclosureId())});
+        }
+        break;
+    }
+    case ActiveForm::Exit:
+        // Дата выбытия определяется БД, UI больше её не запрашивает.
+        m_session->registerExit(
+            AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)});
+        break;
+    case ActiveForm::None:
+        break;
+    }
+}
+
+void ZootechMainWidget::goBack()
+{
+    const int index = ui->pageStack->currentIndex();
+    if (index > 0) {
+        goPage(ui->pageStack->widget(index - 1));
+    }
+}
+
+void ZootechMainWidget::goPage(QWidget* page)
+{
+    if (!page) {
+        return;
+    }
+
+    ui->pageStack->setCurrentWidget(page);
+
+    const bool canGoBack = ui->pageStack->currentIndex() > 0;
+    ui->backButton->setVisible(canGoBack);
+    ui->topBar->setVisible(canGoBack);
+}
+
 void ZootechMainWidget::retranslateUi()
 {
-    // Стаб: реальная локализация появится вместе с новым UI.
+    ui->retranslateUi(this);
 }

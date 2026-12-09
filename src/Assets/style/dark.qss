@@ -55,50 +55,60 @@ QLineEdit:focus, QTextEdit:focus, QPlainTextEdit:focus { border: 2px solid #38bd
 
 /* 5a. Выпадающие списки */
 QComboBox {
+    combobox-popup: 0; /* без системных полей сверху/снизу в Fusion */
     background: #242429;
     color: #ffffff;
     border: 1px solid #3f3f46;
     border-radius: 8px;
-    padding: 6px 12px;
-    padding-right: 30px;
+    padding: 5px;
+    padding-right: 26px;
     min-height: 20px;
     selection-background-color: #0284c7;
 }
-QComboBox:hover { border-color: #38bdf8; }
-QComboBox:focus { border: 2px solid #38bdf8; }
-QComboBox:on { background: #27272c; border-color: #38bdf8; }
+QComboBox:hover { border-color: #71717a; }
+QComboBox:on { background: #27272c; border-color: #71717a; }
 QComboBox::drop-down {
-    subcontrol-origin: padding;
+    subcontrol-origin: border;
     subcontrol-position: top right;
-    width: 28px;
-    border-left: 1px solid #3f3f46;
+    width: 24px;
+    border: none;
     border-top-right-radius: 8px;
     border-bottom-right-radius: 8px;
-    background: #27272c;
+    background: transparent;
 }
 QComboBox::down-arrow {
     image: url(:/icons/dark/combo-arrow);
     width: 12px;
     height: 12px;
+    margin-right: 6px;
 }
 QComboBox::down-arrow:on { image: url(:/icons/dark/combo-arrow); }
 QComboBox QAbstractItemView {
     background: #242429;
     color: #ffffff;
     border: 1px solid #3f3f46;
-    border-radius: 0px; /* Windows: скруглённый popup всё равно рисует чёрную подложку */
+    border-radius: 8px;
     padding: 4px;
     outline: none;
-    selection-background-color: #0284c7;
-    selection-color: #ffffff;
+    selection-background-color: #1e3a5f;
+    selection-color: #e0f2fe;
 }
-QComboBox QAbstractItemView::item {
-    min-height: 28px;
-    padding: 4px 8px;
+QComboBox::item {
+    height: 28px;
+    padding: 4px 24px 4px 12px;
+    border-radius: 6px;
     color: #ffffff;
 }
-QComboBox QAbstractItemView::item:hover { background: #3f3f46; }
-QComboBox QAbstractItemView::item:selected { background: #0284c7; color: #ffffff; }
+QComboBox::item:selected {
+    background: #1e3a5f;
+    color: #e0f2fe;
+}
+QComboBox::indicator {
+    background-color: transparent;
+    selection-background-color: transparent;
+    color: transparent;
+    selection-color: transparent;
+}
 
 /* 6. Кнопки: обычная, наведение, нажатие, недоступная, акцентная */
 QPushButton {
@@ -123,6 +133,22 @@ QPushButton::menu-indicator {
     image: url(:/icons/dark/combo-arrow);
 }
 QPushButton#actionsButton { padding-right: 32px; }
+
+/* 6a. Выпадающее меню кнопки «Actions» (это QMenu, не QComboBox) */
+QMenu {
+    background: #242429;
+    color: #ffffff;
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    padding: 4px;
+}
+QMenu::item {
+    padding: 8px 24px 8px 12px;
+    border-radius: 6px;
+}
+QMenu::item:selected { background: #1e3a5f; color: #e0f2fe; }
+QMenu::item:disabled { color: #71717a; }
+QMenu::separator { height: 1px; background: #3f3f46; margin: 4px 8px; }
 
 /* 7. Иконки кнопок берутся из ресурсов по свойству iconName в .ui */
 QPushButton[iconName="arrow-left"] { qproperty-icon: url(:/icons/dark/arrow-left); qproperty-iconSize: 16px 16px; }

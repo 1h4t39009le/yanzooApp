@@ -1,4 +1,5 @@
 #include "SqlVetRepo.hpp"
+#include <QSql>
 #include <QVariant>
 #include <utility>
 #include "Core/Sql/Repo/SqlHelpers.hpp"
@@ -137,10 +138,17 @@ void SqlVetRepo::recordMedEvent(RequestId reqId, MedEventId medEventId, const QS
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    q->prepare("EXEC VetRecordMedEvent :id, :result");
+    q->prepare("EXEC VetRecordMedEvent :id, :result, :errc OUTPUT");
     q->bindValue(":result", result);
     q->bindValue(":id", medEventId.value);
+    q->bindValue(":errc", 0, QSql::Out);
     if (!execQuery(this, *q, reqId)) return;
+
+    if (emitCommandError(this, reqId, *q, {
+            SqlVetRepo::tr("Med event was not found.")
+        })) {
+        return;
+    }
 
     emit medEventRecorded(reqId);
 }

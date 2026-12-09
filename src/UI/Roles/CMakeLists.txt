@@ -48,7 +48,33 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Vet/Pages/HistoryPage.cpp
 	Vet/Pages/HistoryPage.ui
 ##Zootech
-	#Временный стаб: новый UI пишется заново
+	#MainWidget
 	Zootech/MainWidget.hpp
 	Zootech/MainWidget.cpp
+	Zootech/ZootechMainWidget.ui
+	#ZootechData
+	Zootech/ZootechData.hpp
+	#Pages/EnclosurePage
+	Zootech/Pages/EnclosurePage.hpp
+	Zootech/Pages/EnclosurePage.cpp
+	Zootech/Pages/ZootechEnclosurePage.ui
+	#Pages/AnimalsPage
+	Zootech/Pages/AnimalsPage.hpp
+	Zootech/Pages/AnimalsPage.cpp
+	Zootech/Pages/ZootechAnimalsPage.ui
+	#Pages/ZootechAnimalPage
+	Zootech/Pages/ZootechAnimalPage.hpp
+	Zootech/Pages/ZootechAnimalPage.cpp
+	Zootech/Pages/ZootechAnimalPage.ui
+	#Pages/ZootechRationRow
+	Zootech/Pages/ZootechRationRow.hpp
+	Zootech/Pages/ZootechRationRow.cpp
+	Zootech/Pages/ZootechRationRow.ui
+	#Forms/ZootechActionDialog
+	Zootech/Forms/ZootechActionDialog.hpp
+	Zootech/Forms/ZootechActionDialog.cpp
+	Zootech/Forms/ZootechActionDialog.ui
+	#Forms/ZootechActionForms
+	Zootech/Forms/ZootechActionForms.hpp
+	Zootech/Forms/ZootechActionForms.cpp
 )
