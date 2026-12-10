@@ -3,6 +3,7 @@
 #include <QWidget>
 #include <memory>
 
+#include "Core/Entities/Employee.hpp"
 #include "Core/Session/ZootechSession.hpp"
 #include "Widgets/TrWidget.hpp"
 #include "ZootechData.hpp"
@@ -28,6 +29,7 @@ private slots:
     void onAnimalLayer(const ZootechSession::AnimalLoader::State& state);
     void onRationAssignmentLayer(const ZootechSession::RationAssignmentLoader::State& state);
     void onMovementLayer(const ZootechSession::AnimalMovementLoader::State& state);
+    void onMedEventAssignmentLayer(const ZootechSession::MedEventAssignmentLoader::State& state);
     void onRegAdmissionLayer(const ZootechSession::RegAdmissionLoader::State& state);
     // Page children
     void onEnclosureSelected(int enclosureId);
@@ -38,6 +40,7 @@ private slots:
     void onAdmissionRegistrationRequested();
     void onEnclosureRegistrationRequested();
     void onRationRegistrationRequested();
+    void onMedEventAssignmentRequested();
     // Dialog
     void onDialogAccepted();
     // Ui elements
@@ -47,8 +50,8 @@ protected:
     void retranslateUi() override;
 
 private:
-    enum class PendingAction { None, Ration, Move, Admission };
-    enum class ActiveForm { None, Ration, Move, Exit, Admission, EnclosureReg, RationReg };
+    enum class PendingAction { None, Ration, Move, Admission, MedEvent };
+    enum class ActiveForm { None, Ration, Move, Exit, Admission, EnclosureReg, RationReg, MedEvent };
 
     void showRationDialog();
     void showMoveDialog();
@@ -56,6 +59,7 @@ private:
     void showAdmissionDialog();
     void showEnclosureDialog();
     void showRationRegistrationDialog();
+    void showMedEventDialog();
     void goPage(QWidget* page);
 
     std::unique_ptr<Ui::ZootechMainWidget> ui;
@@ -65,6 +69,7 @@ private:
     ActiveForm m_activeForm{ActiveForm::None};
     QList<ZootechData::RationInfo> m_availableRations;
     QList<ZootechData::EnclosureInfo> m_availableEnclosures;
+    QList<Employee> m_availableVets;
     int m_selectedAnimalId{0};
     int m_selectedEnclosureId{0};
 };

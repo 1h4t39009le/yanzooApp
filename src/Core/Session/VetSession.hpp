@@ -29,7 +29,7 @@ public:
     using MedEventLoader = LayerLoader<MedEventLayer, &MedEventLayer::event,
                                        &MedEventLayer::animal, &MedEventLayer::history>;
 
-    explicit VetSession(Employee employee, VetRepo* repo, QObject* parent = nullptr);
+    explicit VetSession(LocalEmployee employee, VetRepo* repo, QObject* parent = nullptr);
 
 public slots:
 	// UI API

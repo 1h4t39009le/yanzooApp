@@ -1,6 +1,6 @@
 #pragma once
 #include <utility>
-#include "Core/Entities/Employee.hpp"
+#include "Core/Entities/LocalEmployee.hpp"
 #include "Session.hpp"
 
 class EmployeeSession : public Session {
@@ -8,7 +8,7 @@ class EmployeeSession : public Session {
 public:
     ~EmployeeSession() override = default;
 
-    const Employee& employee() const { return m_employee; }
+    const LocalEmployee& employee() const { return m_employee; }
 
 public slots:
     void signOut() {
@@ -22,12 +22,12 @@ signals:
     void signedOut();
 
 protected:
-    explicit EmployeeSession(Employee employee, QObject* parent = nullptr)
+    explicit EmployeeSession(LocalEmployee employee, QObject* parent = nullptr)
         : Session(parent)
         , m_employee{std::move(employee)}
     {}
 
 private:
-    Employee m_employee;
+    LocalEmployee m_employee;
     bool m_signingOut{false};
 };

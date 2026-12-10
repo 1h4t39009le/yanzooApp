@@ -3,7 +3,7 @@
 #include "Core/Repo/KeeperRepo.hpp"
 #include "SessionHelpers.hpp"
 
-KeeperSession::KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent)
+KeeperSession::KeeperSession(LocalEmployee employee, KeeperRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
     , m_repo(repo)
     , m_globalLoader([this](GlobalLoader::State state) {
@@ -157,7 +157,13 @@ void KeeperSession::onRepoError(RequestId reqId, const QString& message)
         break;
     }
 
+    // Ошибка команды — данные могли измениться параллельно, обновляем слои.
+    const bool commandError = isCommandError(slot, Req::Feeding);
+
     emit errorOccurred(message);
+    if (commandError) {
+        reloadLoadedLayers();
+    }
 }
 
 void KeeperSession::reloadLoadedLayers()

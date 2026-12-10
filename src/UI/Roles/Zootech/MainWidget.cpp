@@ -1,6 +1,7 @@
 #include "MainWidget.hpp"
 #include "ui_ZootechMainWidget.h"
 
+#include <QDateTime>
 #include <QDialog>
 #include <cstdint>
 #include <variant>
@@ -78,6 +79,8 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::onRationAssignmentLayer);
     connect(m_session, &ZootechSession::animalMovementLayerChanged,
             this, &ZootechMainWidget::onMovementLayer);
+    connect(m_session, &ZootechSession::animalMedEventAssignmentLayerChanged,
+            this, &ZootechMainWidget::onMedEventAssignmentLayer);
     connect(m_session, &ZootechSession::regAdmissionLayerChanged,
             this, &ZootechMainWidget::onRegAdmissionLayer);
     connect(m_session, &ZootechSession::exitRegistered,
@@ -100,6 +103,8 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::onMovementRequested);
     connect(ui->animalPage, &ZootechAnimalPage::exitRequested,
             this, &ZootechMainWidget::onExitRequested);
+    connect(ui->animalPage, &ZootechAnimalPage::medEventAssignmentRequested,
+            this, &ZootechMainWidget::onMedEventAssignmentRequested);
 
     // Ui elements
     connect(ui->backButton, &QPushButton::clicked,
@@ -201,6 +206,20 @@ void ZootechMainWidget::onMovementLayer(
     }
 }
 
+void ZootechMainWidget::onMedEventAssignmentLayer(
+    const ZootechSession::MedEventAssignmentLoader::State& state)
+{
+    if (const auto* layer =
+            std::get_if<ZootechSession::AnimalMedEventAssignmentLayer>(&state)) {
+        m_availableVets = layer->availableVets;
+
+        if (m_pendingAction == PendingAction::MedEvent) {
+            m_pendingAction = PendingAction::None;
+            showMedEventDialog();
+        }
+    }
+}
+
 void ZootechMainWidget::onRegAdmissionLayer(
     const ZootechSession::RegAdmissionLoader::State& state)
 {
@@ -270,6 +289,13 @@ void ZootechMainWidget::onEnclosureRegistrationRequested()
 void ZootechMainWidget::onRationRegistrationRequested()
 {
     showRationRegistrationDialog();
+}
+
+void ZootechMainWidget::onMedEventAssignmentRequested()
+{
+    m_pendingAction = PendingAction::MedEvent;
+    m_session->openMedEventAssignment(
+        AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)});
 }
 
 void ZootechMainWidget::showRationDialog()
@@ -354,6 +380,20 @@ void ZootechMainWidget::showRationRegistrationDialog()
     m_activeForm = ActiveForm::None;
 }
 
+void ZootechMainWidget::showMedEventDialog()
+{
+    m_activeForm = ActiveForm::MedEvent;
+    auto* form = new ZootechMedEventForm(m_actionDialog);
+    form->setVets(m_availableVets);
+
+    m_actionDialog->setTitle(tr("Assign med event"));
+    m_actionDialog->setOkText(tr("Assign"));
+    m_actionDialog->setWidget(form);
+    m_actionDialog->exec();
+
+    m_activeForm = ActiveForm::None;
+}
+
 void ZootechMainWidget::onDialogAccepted()
 {
     switch (m_activeForm) {
@@ -407,6 +447,16 @@ void ZootechMainWidget::onDialogAccepted()
                 ingredients.append({item.name, item.amount, item.unit});
             }
             m_session->registerRation(form->name(), form->frequency(), ingredients);
+        }
+        break;
+    }
+    case ActiveForm::MedEvent: {
+        auto* form = qobject_cast<ZootechMedEventForm*>(m_actionDialog->widget());
+        if (form && form->vetId().value != 0) {
+            // Дата определяется БД, в UI её нет.
+            m_session->assignMedEvent(
+                AnimalId{static_cast<std::uint64_t>(m_selectedAnimalId)},
+                form->vetId(), form->type(), QDateTime::currentDateTime());
         }
         break;
     }

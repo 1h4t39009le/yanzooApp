@@ -1,22 +1,19 @@
 #pragma once
-#include "Ids.hpp"
+
+#include <QString>
+
 #include "EmployeeRole.hpp"
+#include "Ids.hpp"
 
-class Employee {
-public:
-    EmployeeId id() const { return m_id; }
-    EmployeeRole role() const { return m_role; }
+// Данные сотрудника как записи БД (не идентичность текущей сессии).
+struct Employee {
+    EmployeeId id{};
+    QString firstName;
+    QString lastName;
+    EmployeeRole role{EmployeeRole::Keeper};
 
-    // Фабрика для репозиториев: список доступных ветеринаров.
-    static Employee vet(EmployeeId id) { return Employee(id, EmployeeRole::Vet); }
-
-private:
-    explicit Employee(EmployeeId id, EmployeeRole role)
-        : m_id(id)
-        , m_role(role)
-    {}
-
-    EmployeeId m_id;
-    EmployeeRole m_role;
-    friend class AuthSession;
+    QString fullName() const
+    {
+        return QStringLiteral("%1 %2").arg(firstName, lastName).trimmed();
+    }
 };

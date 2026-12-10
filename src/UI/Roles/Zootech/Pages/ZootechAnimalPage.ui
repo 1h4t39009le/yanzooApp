@@ -390,6 +390,11 @@
     <string>Send to rest</string>
    </property>
   </action>
+  <action name="actionAssignMedEvent">
+   <property name="text">
+    <string>Assign med event</string>
+   </property>
+  </action>
  </widget>
  <resources/>
  <connections/>

@@ -7,7 +7,7 @@ class SqlSessionFactory : public SessionFactory {
 public:
     explicit SqlSessionFactory(DbConnection* db);
 
-	EmployeeSession* createSession(Employee employee, QObject* parent = nullptr) override;
+	EmployeeSession* createSession(LocalEmployee employee, QObject* parent = nullptr) override;
 
 private:
     DbConnection* m_db;

@@ -5,7 +5,7 @@
 #include "Core/Repo/ZootechRepo.hpp"
 #include "SessionHelpers.hpp"
 
-ZootechSession::ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent)
+ZootechSession::ZootechSession(LocalEmployee employee, ZootechRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
     , m_repo(repo)
     , m_admissionLoader([this](RegAdmissionLoader::State state) {
@@ -350,19 +350,18 @@ void ZootechSession::onMedEventAssigned(RequestId reqId)
 
 void ZootechSession::onRepoError(RequestId reqId, const QString& message)
 {
-    if (m_admissionReqs.acceptAny(reqId)) {
+    bool commandError = false;
+
+    if (const auto slot = m_admissionReqs.acceptAny(reqId)) {
+        commandError |= isCommandError(slot, AdmissionReq::Register);
         m_admissionLoader.cancel();
-        emit errorOccurred(message);
-        return;
     }
-    if (m_movementReqs.acceptAny(reqId)) {
+    if (const auto slot = m_movementReqs.acceptAny(reqId)) {
+        commandError |= isCommandError(slot, MovementReq::Register);
         m_movementLoader.cancel();
-        emit errorOccurred(message);
-        return;
     }
-    const auto globalSlot = m_globalReqs.acceptAny(reqId);
-    if (globalSlot) {
-        switch (*globalSlot) {
+    if (const auto slot = m_globalReqs.acceptAny(reqId)) {
+        switch (*slot) {
         case GlobalReq::Global:
             m_globalLoader.cancel();
             break;
@@ -378,21 +377,22 @@ void ZootechSession::onRepoError(RequestId reqId, const QString& message)
         case GlobalReq::Count:
             break;
         }
-        emit errorOccurred(message);
-        return;
     }
-    if (m_rationAssignmentReqs.acceptAny(reqId)) {
+    if (const auto slot = m_rationAssignmentReqs.acceptAny(reqId)) {
+        commandError |= isCommandError(slot, RationAssignmentReq::Assign);
         m_rationAssignmentLoader.cancel();
-        emit errorOccurred(message);
-        return;
     }
-    if (m_medEventAssignmentReqs.acceptAny(reqId)) {
+    if (const auto slot = m_medEventAssignmentReqs.acceptAny(reqId)) {
+        commandError |= isCommandError(slot, MedEventAssignmentReq::Assign);
         m_medEventAssignmentLoader.cancel();
-        emit errorOccurred(message);
-        return;
     }
     if (m_exitReq.accept(reqId) || m_enclosureRegReq.accept(reqId) || m_rationRegReq.accept(reqId)) {
-        emit errorOccurred(message);
+        commandError = true;
+    }
+
+    emit errorOccurred(message);
+    if (commandError) {
+        reloadActiveLayers();
     }
 }
 

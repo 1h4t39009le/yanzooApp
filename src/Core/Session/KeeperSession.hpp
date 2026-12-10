@@ -33,7 +33,7 @@ public:
     using EnclosureLoader = LayerLoader<EnclosureLayer, &EnclosureLayer::enclosure, &EnclosureLayer::animals>;
     using AnimalLoader    = LayerLoader<AnimalLayer, &AnimalLayer::animal, &AnimalLayer::ration>;
 
-    explicit KeeperSession(Employee employee, KeeperRepo* repo, QObject* parent = nullptr);
+    explicit KeeperSession(LocalEmployee employee, KeeperRepo* repo, QObject* parent = nullptr);
 
 public slots:
 	// UI API

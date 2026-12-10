@@ -76,7 +76,7 @@ public:
 		&AnimalMovementLayer::animal,
 		&AnimalMovementLayer::availableEnclosures>;
 
-    explicit ZootechSession(Employee employee, ZootechRepo* repo, QObject* parent = nullptr);
+    explicit ZootechSession(LocalEmployee employee, ZootechRepo* repo, QObject* parent = nullptr);
 
 public slots:
 	// UI API

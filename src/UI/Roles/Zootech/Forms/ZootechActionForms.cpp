@@ -2,6 +2,7 @@
 
 #include <QComboBox>
 #include <QDateEdit>
+#include <cstdint>
 #include <QFormLayout>
 #include <QLabel>
 #include <QLineEdit>
@@ -58,6 +59,38 @@ ZootechExitForm::ZootechExitForm(QWidget* parent)
 {
     auto* form = new QFormLayout(this);
     form->addRow(new QLabel(tr("Animal will be sent to rest"), this));
+}
+
+ZootechMedEventForm::ZootechMedEventForm(QWidget* parent)
+    : QWidget(parent)
+    , m_vets(new QComboBox(this))
+    , m_types(new QComboBox(this))
+{
+    m_types->addItem(QStringLiteral("Осмотр"), static_cast<int>(MedEventType::CheckUp));
+    m_types->addItem(QStringLiteral("Вакцинация"), static_cast<int>(MedEventType::Vaccination));
+    m_types->addItem(QStringLiteral("Лечение"), static_cast<int>(MedEventType::Treatment));
+
+    auto* form = new QFormLayout(this);
+    form->addRow(tr("Vet"), m_vets);
+    form->addRow(tr("Event type"), m_types);
+}
+
+void ZootechMedEventForm::setVets(const QList<Employee>& vets)
+{
+    m_vets->clear();
+    for (const Employee& vet : vets) {
+        m_vets->addItem(vet.fullName(), vet.id.value);
+    }
+}
+
+EmployeeId ZootechMedEventForm::vetId() const
+{
+    return EmployeeId{static_cast<std::uint64_t>(m_vets->currentData().toULongLong())};
+}
+
+MedEventType ZootechMedEventForm::type() const
+{
+    return static_cast<MedEventType>(m_types->currentData().toInt());
 }
 
 ZootechAdmissionForm::ZootechAdmissionForm(QWidget* parent)

@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include <utility>
 
 #include "Session.hpp"
@@ -45,4 +46,14 @@ bool tryAccepted(ReqSlot& req, RequestId reqId, Fn&& onAccepted)
 	}
 	std::forward<Fn>(onAccepted)();
 	return true;
+}
+
+template <typename SlotEnum, typename... Targets>
+	requires (sizeof...(Targets) > 0) && (std::same_as<SlotEnum, Targets> && ...)
+bool isCommandError(const std::optional<SlotEnum>& accepted, Targets... targets)
+{
+	if (!accepted.has_value()) {
+		return false;
+	}
+	return ((*accepted == targets) || ...);
 }

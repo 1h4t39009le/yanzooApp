@@ -25,10 +25,13 @@ ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
             this, &ZootechAnimalPage::movementRequested);
     connect(ui->actionSendToRest, &QAction::triggered,
             this, &ZootechAnimalPage::exitRequested);
+    connect(ui->actionAssignMedEvent, &QAction::triggered,
+            this, &ZootechAnimalPage::medEventAssignmentRequested);
 
     m_actionsMenu->addAction(ui->actionChangeRation);
     m_actionsMenu->addAction(ui->actionMove);
     m_actionsMenu->addAction(ui->actionSendToRest);
+    m_actionsMenu->addAction(ui->actionAssignMedEvent);
     ui->actionsButton->setMenu(m_actionsMenu);
 
     setUnavailable();

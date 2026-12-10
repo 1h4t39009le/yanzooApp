@@ -4,6 +4,9 @@
 #include <QList>
 #include <QWidget>
 
+#include "Core/Entities/Employee.hpp"
+#include "Core/Entities/Ids.hpp"
+#include "Core/Entities/MedEventType.hpp"
 #include "ZootechData.hpp"
 
 class QComboBox;
@@ -50,6 +53,23 @@ class ZootechExitForm : public QWidget
 
 public:
     explicit ZootechExitForm(QWidget* parent = nullptr);
+};
+
+class ZootechMedEventForm : public QWidget
+{
+    Q_OBJECT
+
+public:
+    explicit ZootechMedEventForm(QWidget* parent = nullptr);
+
+    void setVets(const QList<Employee>& vets);
+
+    EmployeeId vetId() const;
+    MedEventType type() const;
+
+private:
+    QComboBox* m_vets{nullptr};
+    QComboBox* m_types{nullptr};
 };
 
 class ZootechAdmissionForm : public QWidget

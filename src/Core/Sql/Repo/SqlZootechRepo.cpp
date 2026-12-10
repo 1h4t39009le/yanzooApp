@@ -1,5 +1,7 @@
 #include "SqlZootechRepo.hpp"
 
+#include "Core/Entities/Employee.hpp"
+
 #include <QSql>
 #include <QVariant>
 #include <utility>
@@ -73,6 +75,19 @@ QString medEventTypeDbName(MedEventType type)
     return {};
 }
 
+Employee parseEmployee(const QSqlQuery& q)
+{
+    const QString fullName = q.value("full_name").toString().trimmed();
+    const int space = fullName.indexOf(' ');
+
+    return Employee{
+        EmployeeId{q.value("employee_id").toULongLong()},
+        space < 0 ? fullName : fullName.left(space),
+        space < 0 ? QString() : fullName.mid(space + 1).trimmed(),
+        EmployeeRole::Vet
+    };
+}
+
 } // namespace
 
 SqlZootechRepo::SqlZootechRepo(DbConnection* db, QObject* parent)
@@ -126,13 +141,13 @@ void SqlZootechRepo::requestAvailableVets(RequestId reqId)
     if (!q) return;
 
     // Кириллица в исходнике в UTF-8 (/utf-8), N'...' — SQL-литерал NVARCHAR.
-    q->prepare("SELECT employee_id FROM ActiveEmployee "
+    q->prepare("SELECT employee_id, full_name FROM ActiveEmployee "
                "WHERE position = N'Ветеринарный врач' ORDER BY full_name");
     if (!execQuery(this, *q, reqId)) return;
 
     QList<Employee> vets;
     while (q->next()) {
-        vets.append(Employee::vet(EmployeeId{q->value("employee_id").toULongLong()}));
+        vets.append(parseEmployee(*q));
     }
     emit availableVetsLoaded(reqId, vets);
 }

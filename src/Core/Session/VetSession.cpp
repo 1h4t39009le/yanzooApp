@@ -3,7 +3,7 @@
 #include "Core/Repo/VetRepo.hpp"
 #include "SessionHelpers.hpp"
 
-VetSession::VetSession(Employee employee, VetRepo* repo, QObject* parent)
+VetSession::VetSession(LocalEmployee employee, VetRepo* repo, QObject* parent)
     : EmployeeSession(std::move(employee), parent)
     , m_repo(repo)
     , m_globalLoader([this](GlobalLoader::State state) {
@@ -129,7 +129,12 @@ void VetSession::onRepoError(RequestId reqId, const QString& message)
         break;
     }
 
+    const bool commandError = isCommandError(slot, Req::MedEventRecording);
+
     emit errorOccurred(message);
+    if (commandError) {
+        reloadActiveLayers();
+    }
 }
 
 void VetSession::reloadActiveLayers()

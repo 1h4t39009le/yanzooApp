@@ -1,6 +1,6 @@
 #include "AuthSession.hpp"
 #include <utility>
-#include "Core/Entities/Employee.hpp"
+#include "Core/Entities/LocalEmployee.hpp"
 #include "Core/Repo/AuthRepo.hpp"
 #include "Core/Session/EmployeeSession.hpp"
 #include "Core/Session/SessionFactory.hpp"
@@ -44,7 +44,7 @@ void AuthSession::onSearchFinished(RequestId reqId, std::optional<AuthRepo::Empl
             return;
         }
 
-        Employee employee(info->id, info->role);
+        LocalEmployee employee(info->id, info->role);
         EmployeeSession* session = m_sessionFactory->createSession(std::move(employee), this);
         if (!session) {
             emit errorOccurred(tr("This role is not supported yet."));

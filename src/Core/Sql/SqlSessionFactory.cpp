@@ -11,7 +11,7 @@ SqlSessionFactory::SqlSessionFactory(DbConnection* db)
 	: m_db{std::move(db)}
 {}
 
-EmployeeSession* SqlSessionFactory::createSession(Employee employee, QObject* parent){
+EmployeeSession* SqlSessionFactory::createSession(LocalEmployee employee, QObject* parent){
 	switch(employee.role()){
 		case EmployeeRole::Keeper: {
 			auto *repo = new SqlKeeperRepo(m_db);

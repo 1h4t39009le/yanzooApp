@@ -31,6 +31,7 @@ signals:
     void rationChangeRequested();
     void movementRequested();
     void exitRequested();
+    void medEventAssignmentRequested();
 
 protected:
     void retranslateUi() override;
