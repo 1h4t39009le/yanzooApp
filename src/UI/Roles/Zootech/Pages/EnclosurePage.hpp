@@ -7,7 +7,7 @@
 #include "Widgets/TrWidget.hpp"
 #include "ZootechData.hpp"
 
-class QMenu;
+class QAction;
 
 namespace Ui {
 class ZootechEnclosurePage;
@@ -27,6 +27,8 @@ public:
     void setEnclosures(const QList<ZootechData::EnclosureInfo> &enclosures);
     void setUnavailable();
 
+    QList<QAction*> actions() const;
+
 signals:
     void enclosureSelected(int enclosureId);
     void admissionRegistrationRequested();
@@ -41,7 +43,6 @@ private:
     void rebuild();
 
     std::unique_ptr<Ui::ZootechEnclosurePage> ui;
-    QMenu* m_actionsMenu{nullptr};
     QList<ZootechData::EnclosureInfo> m_enclosures;
 };
 

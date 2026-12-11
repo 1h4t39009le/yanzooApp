@@ -7,6 +7,10 @@
 #include "Core/Session/VetSession.hpp"
 #include "Widgets/TrWidget.hpp"
 
+class EventsPage;
+class RegistrationPage;
+class HistoryPage;
+
 namespace Ui {
 class VetMainWidget;
 }
@@ -27,15 +31,19 @@ private slots:
 	void onEventSelected(int eventId);
     void onResultSubmitted(int eventId, const QString &result);
     void onHistoryRequested(int animalId);
-//Ui elements
-	void goBack();
+//Navigation
+    void onPageChanged(QWidget *page);
+
 protected:
     void retranslateUi() override;
-private:
-    void goPage(QWidget *page);
 
+private:
     std::unique_ptr<Ui::VetMainWidget> ui;
-    VetSession *m_session = nullptr;
+    VetSession *m_session{nullptr};
+
+    EventsPage *m_eventsPage{nullptr};
+    RegistrationPage *m_registrationPage{nullptr};
+    HistoryPage *m_historyPage{nullptr};
 };
 
 #endif // VETMAINWIDGET_HPP

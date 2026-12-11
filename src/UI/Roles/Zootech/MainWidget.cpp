@@ -12,6 +12,7 @@
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/ZootechAnimalPage.hpp"
 #include "Widgets/ActionDialog.hpp"
+#include "Widgets/NavigationWidget.hpp"
 #include "ZootechData.hpp"
 
 namespace {
@@ -64,6 +65,13 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
 {
     ui->setupUi(this);
 
+    m_enclosurePage = new ZootechEnclosurePage(ui->navigationWidget);
+    m_animalsPage = new ZootechAnimalsPage(ui->navigationWidget);
+    m_animalPage = new ZootechAnimalPage(ui->navigationWidget);
+    ui->navigationWidget->addPage(m_enclosurePage);
+    ui->navigationWidget->addPage(m_animalsPage);
+    ui->navigationWidget->addPage(m_animalPage);
+
     m_actionDialog = new ActionDialog(this);
     connect(m_actionDialog, &QDialog::accepted,
             this, &ZootechMainWidget::onDialogAccepted);
@@ -86,33 +94,33 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
     connect(m_session, &ZootechSession::regAdmissionLayerChanged,
             this, &ZootechMainWidget::onRegAdmissionLayer);
     connect(m_session, &ZootechSession::exitRegistered,
-            this, &ZootechMainWidget::goBack);
+            ui->navigationWidget, &NavigationWidget::goBack);
 
     // Page children
-    connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureSelected,
+    connect(m_enclosurePage, &ZootechEnclosurePage::enclosureSelected,
             this, &ZootechMainWidget::onEnclosureSelected);
-    connect(ui->enclosurePage, &ZootechEnclosurePage::admissionRegistrationRequested,
+    connect(m_enclosurePage, &ZootechEnclosurePage::admissionRegistrationRequested,
             this, &ZootechMainWidget::onAdmissionRegistrationRequested);
-    connect(ui->enclosurePage, &ZootechEnclosurePage::enclosureRegistrationRequested,
+    connect(m_enclosurePage, &ZootechEnclosurePage::enclosureRegistrationRequested,
             this, &ZootechMainWidget::onEnclosureRegistrationRequested);
-    connect(ui->enclosurePage, &ZootechEnclosurePage::rationRegistrationRequested,
+    connect(m_enclosurePage, &ZootechEnclosurePage::rationRegistrationRequested,
             this, &ZootechMainWidget::onRationRegistrationRequested);
-    connect(ui->animalsPage, &ZootechAnimalsPage::animalSelected,
+    connect(m_animalsPage, &ZootechAnimalsPage::animalSelected,
             this, &ZootechMainWidget::onAnimalSelected);
-    connect(ui->animalPage, &ZootechAnimalPage::rationChangeRequested,
+    connect(m_animalPage, &ZootechAnimalPage::rationChangeRequested,
             this, &ZootechMainWidget::onRationChangeRequested);
-    connect(ui->animalPage, &ZootechAnimalPage::movementRequested,
+    connect(m_animalPage, &ZootechAnimalPage::movementRequested,
             this, &ZootechMainWidget::onMovementRequested);
-    connect(ui->animalPage, &ZootechAnimalPage::exitRequested,
+    connect(m_animalPage, &ZootechAnimalPage::exitRequested,
             this, &ZootechMainWidget::onExitRequested);
-    connect(ui->animalPage, &ZootechAnimalPage::medEventAssignmentRequested,
+    connect(m_animalPage, &ZootechAnimalPage::medEventAssignmentRequested,
             this, &ZootechMainWidget::onMedEventAssignmentRequested);
 
-    // Ui elements
-    connect(ui->backButton, &QPushButton::clicked,
-            this, &ZootechMainWidget::goBack);
+    // Navigation
+    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
+            this, &ZootechMainWidget::onPageChanged);
 
-    goPage(ui->enclosurePage);
+    ui->navigationWidget->goPage(m_enclosurePage);
 }
 
 ZootechMainWidget::~ZootechMainWidget() = default;
@@ -122,9 +130,9 @@ void ZootechMainWidget::onGlobalLayer(const ZootechSession::GlobalLoader::State&
     if (const auto* layer = std::get_if<ZootechSession::GlobalLayer>(&state)) {
         QList<ZootechData::EnclosureInfo> items;
         UiHelpers::fillParsed(items, layer->enclosures, parseEnclosure);
-        ui->enclosurePage->setEnclosures(items);
+        m_enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->enclosurePage->setUnavailable();
+        m_enclosurePage->setUnavailable();
     }
 }
 
@@ -133,9 +141,9 @@ void ZootechMainWidget::onEnclosureLayer(const ZootechSession::EnclosureLoader::
     if (const auto* layer = std::get_if<ZootechSession::EnclosureLayer>(&state)) {
         QList<ZootechData::AnimalInfo> items;
         UiHelpers::fillParsed(items, layer->animals, parseAnimal);
-        ui->animalsPage->setAnimals(items);
+        m_animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->animalsPage->setUnavailable();
+        m_animalsPage->setUnavailable();
     }
 }
 
@@ -149,11 +157,11 @@ void ZootechMainWidget::onAnimalLayer(const ZootechSession::AnimalLoader::State&
         UiHelpers::fillParsed(history, layer->history.entries, parseFeedingEntry);
 
         m_selectedEnclosureId = static_cast<int>(layer->animal.enclosureId.value);
-        ui->animalPage->setAnimalDetails(
+        m_animalPage->setAnimalDetails(
             parseAnimalDetails(layer->animal, layer->ration), ingredients);
-        ui->animalPage->setHistory(history);
+        m_animalPage->setHistory(history);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->animalPage->setUnavailable();
+        m_animalPage->setUnavailable();
     }
 }
 
@@ -228,14 +236,14 @@ void ZootechMainWidget::onRegAdmissionLayer(
 void ZootechMainWidget::onEnclosureSelected(int enclosureId)
 {
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    goPage(ui->animalsPage);
+    ui->navigationWidget->goPage(m_animalsPage);
 }
 
 void ZootechMainWidget::onAnimalSelected(int animalId)
 {
     m_selectedAnimalId = animalId;
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    goPage(ui->animalPage);
+    ui->navigationWidget->goPage(m_animalPage);
 }
 
 void ZootechMainWidget::onRationChangeRequested()
@@ -392,29 +400,15 @@ void ZootechMainWidget::onDialogAccepted()
     m_activeForm = ActiveForm::None;
 }
 
-void ZootechMainWidget::goBack()
+void ZootechMainWidget::onPageChanged(QWidget* page)
 {
-    const int index = ui->pageStack->currentIndex();
-    if (index > 0) {
-        goPage(ui->pageStack->widget(index - 1));
-    }
-}
-
-void ZootechMainWidget::goPage(QWidget* page)
-{
-    if (!page) {
-        return;
-    }
-
-    ui->pageStack->setCurrentWidget(page);
-
-    const int current = ui->pageStack->currentIndex();
-    const bool canGoBack = current > 0;
-    ui->backButton->setVisible(canGoBack);
-    ui->topBar->setVisible(canGoBack);
-
-    if (current == 0) {
+    if (page == m_enclosurePage) {
+        ui->navigationWidget->setActions(m_enclosurePage->actions());
         m_session->refreshGlobal();
+    } else if (page == m_animalPage) {
+        ui->navigationWidget->setActions(m_animalPage->actions());
+    } else {
+        ui->navigationWidget->setActions({});
     }
 }
 

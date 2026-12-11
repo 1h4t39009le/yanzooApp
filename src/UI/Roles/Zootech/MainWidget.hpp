@@ -9,6 +9,9 @@
 #include "ZootechData.hpp"
 
 class ActionDialog;
+class ZootechEnclosurePage;
+class ZootechAnimalsPage;
+class ZootechAnimalPage;
 
 namespace Ui {
 class ZootechMainWidget;
@@ -43,8 +46,8 @@ private slots:
     void onMedEventAssignmentRequested();
     // Dialog
     void onDialogAccepted();
-    // Ui elements
-    void goBack();
+    // Navigation
+    void onPageChanged(QWidget* page);
 
 protected:
     void retranslateUi() override;
@@ -55,7 +58,6 @@ private:
     void showEnclosureDialog();
     void showRationRegistrationDialog();
     void showExitDialog();
-    void goPage(QWidget* page);
 
     std::unique_ptr<Ui::ZootechMainWidget> ui;
     ZootechSession* m_session{nullptr};
@@ -66,4 +68,8 @@ private:
     QList<Employee> m_availableVets;
     int m_selectedAnimalId{0};
     int m_selectedEnclosureId{0};
+
+    ZootechEnclosurePage* m_enclosurePage{nullptr};
+    ZootechAnimalsPage* m_animalsPage{nullptr};
+    ZootechAnimalPage* m_animalPage{nullptr};
 };

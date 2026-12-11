@@ -6,6 +6,10 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	ActionDialog.hpp
 	ActionDialog.cpp
 	ActionDialog.ui
+	#Navigation
+	NavigationWidget.hpp
+	NavigationWidget.cpp
+	NavigationWidget.ui
 #ListCard
 	ListCardWidget.hpp
 	ListCardWidget.cpp

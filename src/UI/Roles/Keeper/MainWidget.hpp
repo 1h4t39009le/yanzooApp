@@ -7,6 +7,10 @@
 #include "Core/Session/KeeperSession.hpp"
 #include "Widgets/TrWidget.hpp"
 
+class EnclosurePage;
+class AnimalsPage;
+class FeedingPage;
+
 namespace Ui {
 class KeeperMainWidget;
 }
@@ -28,15 +32,19 @@ private slots:
     void onEnclosureSelected(int enclosureId);
     void onAnimalSelected(int animalId);
     void onFeedingRequested(int animalId, const QString &notes);
-//Ui elements
-	void goBack();
+//Navigation
+    void onPageChanged(QWidget *page);
+
 protected:
     void retranslateUi() override;
-private:
-    void goPage(QWidget *page);
 
+private:
     std::unique_ptr<Ui::KeeperMainWidget> ui;
-    KeeperSession *m_session = nullptr;
+    KeeperSession *m_session{nullptr};
+
+    EnclosurePage *m_enclosurePage{nullptr};
+    AnimalsPage *m_animalsPage{nullptr};
+    FeedingPage *m_feedingPage{nullptr};
 };
 
 #endif // KEEPERMAINWIDGET_HPP

@@ -6,7 +6,7 @@
 #include "Widgets/TrWidget.hpp"
 #include "ZootechData.hpp"
 
-class QMenu;
+class QAction;
 
 namespace Ui {
 class ZootechAnimalPage;
@@ -27,6 +27,8 @@ public:
     void setHistory(const QList<ZootechData::FeedingEntryInfo>& history);
     void setUnavailable();
 
+    QList<QAction*> actions() const;
+
 signals:
     void rationChangeRequested();
     void movementRequested();
@@ -41,7 +43,6 @@ private:
     void clearRationRows();
 
     std::unique_ptr<Ui::ZootechAnimalPage> ui;
-    QMenu* m_actionsMenu{nullptr};
     ZootechData::AnimalDetails m_animal;
     QList<ZootechData::RationIngredient> m_ration;
     QList<ZootechData::FeedingEntryInfo> m_history;

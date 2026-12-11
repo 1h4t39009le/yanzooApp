@@ -4,7 +4,6 @@
 #include <QAction>
 #include <QLayoutItem>
 #include <QListWidgetItem>
-#include <QMenu>
 
 #include "Common/WidgetUpdateGuard.hpp"
 #include "Widgets/ListCardDelegate.hpp"
@@ -18,7 +17,6 @@ ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
 
     ui->historyList->setItemDelegate(new ListCardDelegate(ui->historyList));
 
-    m_actionsMenu = new QMenu(this);
     connect(ui->actionChangeRation, &QAction::triggered,
             this, &ZootechAnimalPage::rationChangeRequested);
     connect(ui->actionMove, &QAction::triggered,
@@ -28,16 +26,18 @@ ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
     connect(ui->actionAssignMedEvent, &QAction::triggered,
             this, &ZootechAnimalPage::medEventAssignmentRequested);
 
-    m_actionsMenu->addAction(ui->actionChangeRation);
-    m_actionsMenu->addAction(ui->actionMove);
-    m_actionsMenu->addAction(ui->actionSendToRest);
-    m_actionsMenu->addAction(ui->actionAssignMedEvent);
-    ui->actionsButton->setMenu(m_actionsMenu);
-
     setUnavailable();
 }
 
 ZootechAnimalPage::~ZootechAnimalPage() = default;
+
+QList<QAction*> ZootechAnimalPage::actions() const
+{
+    return {ui->actionChangeRation,
+            ui->actionMove,
+            ui->actionSendToRest,
+            ui->actionAssignMedEvent};
+}
 
 void ZootechAnimalPage::setAnimalDetails(
     const ZootechData::AnimalDetails& animal,

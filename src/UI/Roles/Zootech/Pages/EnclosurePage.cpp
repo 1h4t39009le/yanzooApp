@@ -6,7 +6,6 @@
 
 #include <QAction>
 #include <QListWidgetItem>
-#include <QMenu>
 
 ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
     : TrWidget(parent)
@@ -16,18 +15,12 @@ ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
 
     ui->enclosureList->setItemDelegate(new ListCardDelegate(ui->enclosureList));
 
-    m_actionsMenu = new QMenu(this);
     connect(ui->actionRegisterAdmission, &QAction::triggered,
             this, &ZootechEnclosurePage::admissionRegistrationRequested);
     connect(ui->actionRegisterEnclosure, &QAction::triggered,
             this, &ZootechEnclosurePage::enclosureRegistrationRequested);
     connect(ui->actionRegisterRation, &QAction::triggered,
             this, &ZootechEnclosurePage::rationRegistrationRequested);
-
-    m_actionsMenu->addAction(ui->actionRegisterAdmission);
-    m_actionsMenu->addAction(ui->actionRegisterEnclosure);
-    m_actionsMenu->addAction(ui->actionRegisterRation);
-    ui->actionsButton->setMenu(m_actionsMenu);
 
     connect(ui->enclosureList, &QListWidget::itemClicked,
             this, [this](QListWidgetItem *item) {
@@ -40,6 +33,13 @@ ZootechEnclosurePage::ZootechEnclosurePage(QWidget *parent)
 }
 
 ZootechEnclosurePage::~ZootechEnclosurePage() = default;
+
+QList<QAction*> ZootechEnclosurePage::actions() const
+{
+    return {ui->actionRegisterAdmission,
+            ui->actionRegisterEnclosure,
+            ui->actionRegisterRation};
+}
 
 void ZootechEnclosurePage::setEnclosures(const QList<ZootechData::EnclosureInfo> &enclosures)
 {

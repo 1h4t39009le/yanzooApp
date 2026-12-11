@@ -8,6 +8,7 @@
 #include "Pages/AnimalsPage.hpp"
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
+#include "Widgets/NavigationWidget.hpp"
 
 namespace {
 
@@ -48,6 +49,13 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
+    m_enclosurePage = new EnclosurePage(ui->navigationWidget);
+    m_animalsPage = new AnimalsPage(ui->navigationWidget);
+    m_feedingPage = new FeedingPage(ui->navigationWidget);
+    ui->navigationWidget->addPage(m_enclosurePage);
+    ui->navigationWidget->addPage(m_animalsPage);
+    ui->navigationWidget->addPage(m_feedingPage);
+
 //Session
 
 	connect(m_session, &KeeperSession::globalLayerChanged,
@@ -57,16 +65,18 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
     connect(m_session, &KeeperSession::animalLayerChanged,
             this, &KeeperMainWidget::onAnimalLayer);
 //Page children
-    connect(ui->enclosurePage, &EnclosurePage::enclosureSelected,
+    connect(m_enclosurePage, &EnclosurePage::enclosureSelected,
             this, &KeeperMainWidget::onEnclosureSelected);
-    connect(ui->animalsPage, &AnimalsPage::animalSelected,
+    connect(m_animalsPage, &AnimalsPage::animalSelected,
             this, &KeeperMainWidget::onAnimalSelected);
-    connect(ui->feedingPage, &FeedingPage::feedingRequested,
+    connect(m_feedingPage, &FeedingPage::feedingRequested,
             this, &KeeperMainWidget::onFeedingRequested);
-//Ui elements
-    connect(ui->backButton, &QPushButton::clicked, this, &KeeperMainWidget::goBack);
 
-	goPage(ui->enclosurePage);
+//Navigation
+    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
+            this, &KeeperMainWidget::onPageChanged);
+
+	ui->navigationWidget->goPage(m_enclosurePage);
 }
 
 KeeperMainWidget::~KeeperMainWidget() = default;
@@ -76,9 +86,9 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLoader::State &s
     if (const auto *layer = std::get_if<KeeperSession::GlobalLayer>(&state)) {
         QList<KeeperData::EnclosureInfo> items;
         UiHelpers::fillParsed(items, layer->enclosures, parseEnclosure);
-        ui->enclosurePage->setEnclosures(items);
+        m_enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->enclosurePage->setUnavailable();
+        m_enclosurePage->setUnavailable();
     }
 }
 
@@ -87,9 +97,9 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLoader::St
     if (const auto *layer = std::get_if<KeeperSession::EnclosureLayer>(&state)) {
         QList<KeeperData::AnimalInfo> items;
         UiHelpers::fillParsed(items, layer->animals, parseAnimal);
-        ui->animalsPage->setAnimals(items);
+        m_animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->animalsPage->setUnavailable();
+        m_animalsPage->setUnavailable();
     }
 }
 
@@ -99,54 +109,35 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLoader::State &s
         QList<KeeperData::RationIngredient> ingredients;
         UiHelpers::fillParsed(ingredients, layer->ration.ingredients, parseRationIngredient);
 
-        ui->feedingPage->setAnimalDetails(
+        m_feedingPage->setAnimalDetails(
             parseAnimalDetails(layer->animal, layer->ration), ingredients);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->feedingPage->setUnavailable();
+        m_feedingPage->setUnavailable();
     }
 }
 
 void KeeperMainWidget::onEnclosureSelected(int enclosureId)
 {
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    goPage(ui->animalsPage);
+    ui->navigationWidget->goPage(m_animalsPage);
 }
 
 void KeeperMainWidget::onAnimalSelected(int animalId)
 {
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    goPage(ui->feedingPage);
+    ui->navigationWidget->goPage(m_feedingPage);
 }
 
 void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
 {
     m_session->registerFeeding(AnimalId{static_cast<std::uint64_t>(animalId)}, notes);
-    goBack();
+    ui->navigationWidget->goBack();
 }
 
-void KeeperMainWidget::goPage(QWidget *page)
+void KeeperMainWidget::onPageChanged(QWidget *page)
 {
-    if (!page) {
-        return;
-    }
-
-    ui->pageStack->setCurrentWidget(page);
-
-    const int current = ui->pageStack->currentIndex();
-    const bool canGoBack = current > 0;
-    ui->backButton->setVisible(canGoBack);
-    ui->topBar->setVisible(canGoBack);
-
-    if (current == 0) {
+    if (page == m_enclosurePage) {
         m_session->refreshGlobal();
-    }
-}
-
-void KeeperMainWidget::goBack()
-{
-    const int index = ui->pageStack->currentIndex();
-    if (index > 0) {
-        goPage(ui->pageStack->widget(index - 1));
     }
 }
 

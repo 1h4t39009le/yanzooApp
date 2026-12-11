@@ -4,10 +4,11 @@
 #include <variant>
 
 #include "Common/UIHelpers.hpp"
-#include "VetData.hpp"
 #include "Pages/EventsPage.hpp"
 #include "Pages/HistoryPage.hpp"
 #include "Pages/RegistrationPage.hpp"
+#include "VetData.hpp"
+#include "Widgets/NavigationWidget.hpp"
 
 namespace {
 
@@ -50,6 +51,13 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
+    m_eventsPage = new EventsPage(ui->navigationWidget);
+    m_registrationPage = new RegistrationPage(ui->navigationWidget);
+    m_historyPage = new HistoryPage(ui->navigationWidget);
+    ui->navigationWidget->addPage(m_eventsPage);
+    ui->navigationWidget->addPage(m_registrationPage);
+    ui->navigationWidget->addPage(m_historyPage);
+
 //Session
 
 	connect(m_session, &VetSession::globalLayerChanged,
@@ -57,18 +65,20 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
     connect(m_session, &VetSession::medEventLayerChanged,
             this, &VetMainWidget::onMedEventLayer);
     connect(m_session, &VetSession::medEventRecorded,
-            this, &VetMainWidget::goBack);
+            ui->navigationWidget, &NavigationWidget::goBack);
 //Page children
-    connect(ui->eventsPage, &EventsPage::eventSelected,
+    connect(m_eventsPage, &EventsPage::eventSelected,
             this, &VetMainWidget::onEventSelected);
-    connect(ui->registrationPage, &RegistrationPage::resultSubmitted,
+    connect(m_registrationPage, &RegistrationPage::resultSubmitted,
             this, &VetMainWidget::onResultSubmitted);
-    connect(ui->registrationPage, &RegistrationPage::historyRequested,
+    connect(m_registrationPage, &RegistrationPage::historyRequested,
             this, &VetMainWidget::onHistoryRequested);
-//Ui elements
-    connect(ui->backButton, &QPushButton::clicked, this, &VetMainWidget::goBack);
 
-	goPage(ui->eventsPage);
+//Navigation
+    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
+            this, &VetMainWidget::onPageChanged);
+
+	ui->navigationWidget->goPage(m_eventsPage);
 }
 
 VetMainWidget::~VetMainWidget() = default;
@@ -78,9 +88,9 @@ void VetMainWidget::onGlobalLayer(const VetSession::GlobalLoader::State &state)
     if (const auto *layer = std::get_if<VetSession::GlobalLayer>(&state)) {
         QList<VetData::MedicalEventInfo> events;
         UiHelpers::fillParsed(events, layer->events, parseMedEvent);
-        ui->eventsPage->setEvents(events);
+        m_eventsPage->setEvents(events);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->eventsPage->setUnavailable();
+        m_eventsPage->setUnavailable();
     }
 }
 
@@ -88,23 +98,23 @@ void VetMainWidget::onMedEventLayer(const VetSession::MedEventLoader::State &sta
 {
     if (const auto *layer = std::get_if<VetSession::MedEventLayer>(&state)) {
 		//MedEvent
-        ui->registrationPage->setEvent(parseMedEvent(layer->event));
+        m_registrationPage->setEvent(parseMedEvent(layer->event));
 		//Animal
-        ui->registrationPage->setAnimal(parseAnimal(layer->animal));
+        m_registrationPage->setAnimal(parseAnimal(layer->animal));
 		//History
         QList<VetData::MedicalHistoryEntry> history;
         UiHelpers::fillParsed(history, layer->history.entries, parseMedHistoryEntry);
-        ui->historyPage->setHistory(history);
+        m_historyPage->setHistory(history);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
-        ui->registrationPage->setUnavailable();
-        ui->historyPage->setUnavailable();
+        m_registrationPage->setUnavailable();
+        m_historyPage->setUnavailable();
     }
 }
 
 void VetMainWidget::onEventSelected(int eventId)
 {
     m_session->selectMedEvent(MedEventId{static_cast<std::uint64_t>(eventId)});
-    goPage(ui->registrationPage);
+    ui->navigationWidget->goPage(m_registrationPage);
 }
 
 void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
@@ -114,32 +124,13 @@ void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
 
 void VetMainWidget::onHistoryRequested(int)
 {
-    goPage(ui->historyPage);
+    ui->navigationWidget->goPage(m_historyPage);
 }
 
-void VetMainWidget::goPage(QWidget *page)
+void VetMainWidget::onPageChanged(QWidget *page)
 {
-    if (!page) {
-        return;
-    }
-
-    ui->pageStack->setCurrentWidget(page);
-
-    const int current = ui->pageStack->currentIndex();
-    const bool canGoBack = current > 0;
-    ui->backButton->setVisible(canGoBack);
-    ui->topBar->setVisible(canGoBack);
-
-    if (current == 0) {
+    if (page == m_eventsPage) {
         m_session->refreshGlobal();
-    }
-}
-
-void VetMainWidget::goBack()
-{
-    const int index = ui->pageStack->currentIndex();
-    if (index > 0) {
-        goPage(ui->pageStack->widget(index - 1));
     }
 }
 
