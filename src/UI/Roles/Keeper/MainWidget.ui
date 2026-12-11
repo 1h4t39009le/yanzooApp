@@ -16,26 +16,8 @@
    <property name="topMargin"><number>0</number></property>
    <property name="rightMargin"><number>0</number></property>
    <property name="bottomMargin"><number>0</number></property>
-   <item>
-    <widget class="NavigationWidget" name="navigationWidget"/>
-   </item>
-   <item>
-    <widget class="KeeperNavigableWidget" name="navigable"/>
-   </item>
   </layout>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>NavigationWidget</class>
-   <extends>QWidget</extends>
-   <header>Widgets/NavigationWidget.hpp</header>
-  </customwidget>
-  <customwidget>
-   <class>KeeperNavigableWidget</class>
-   <extends>QWidget</extends>
-   <header>Roles/Keeper/KeeperNavigableWidget.hpp</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections/>
 </ui>

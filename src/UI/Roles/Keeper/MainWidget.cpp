@@ -8,6 +8,7 @@
 #include "Pages/AnimalsPage.hpp"
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
+#include "KeeperNavigableWidget.hpp"
 #include "Widgets/NavigableWidget.hpp"
 #include "Widgets/NavigationWidget.hpp"
 
@@ -50,11 +51,13 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->navigationWidget->setNavigable(ui->navigable);
+    m_navigable = new KeeperNavigableWidget(this);
+    m_navigation = new NavigationWidget(m_navigable, this);
+    ui->rootLayout->addWidget(m_navigation);
 
-    m_enclosurePage = ui->navigable->enclosurePage();
-    m_animalsPage = ui->navigable->animalsPage();
-    m_feedingPage = ui->navigable->feedingPage();
+    m_enclosurePage = m_navigable->enclosurePage();
+    m_animalsPage = m_navigable->animalsPage();
+    m_feedingPage = m_navigable->feedingPage();
 
 //Session
 
@@ -73,10 +76,10 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
             this, &KeeperMainWidget::onFeedingRequested);
 
 //Navigation
-    connect(ui->navigable, &NavigableWidget::pageLoaded,
+    connect(m_navigable, &NavigableWidget::pageLoaded,
             this, &KeeperMainWidget::onPageLoaded);
 
-	ui->navigable->requestPage(0);
+	m_navigable->requestPage(0);
 }
 
 KeeperMainWidget::~KeeperMainWidget() = default;
@@ -119,19 +122,19 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLoader::State &s
 void KeeperMainWidget::onEnclosureSelected(int enclosureId)
 {
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    ui->navigable->requestPage(1);
+    m_navigable->requestPage(1);
 }
 
 void KeeperMainWidget::onAnimalSelected(int animalId)
 {
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    ui->navigable->requestPage(2);
+    m_navigable->requestPage(2);
 }
 
 void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
 {
     m_session->registerFeeding(AnimalId{static_cast<std::uint64_t>(animalId)}, notes);
-    ui->navigationWidget->goBack();
+    m_navigation->goBack();
 }
 
 void KeeperMainWidget::onPageLoaded(int index)

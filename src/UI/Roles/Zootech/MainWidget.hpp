@@ -9,6 +9,8 @@
 #include "ZootechData.hpp"
 
 class ActionDialog;
+class NavigationWidget;
+class ZootechNavigableWidget;
 class ZootechEnclosurePage;
 class ZootechAnimalsPage;
 class ZootechAnimalPage;
@@ -62,6 +64,8 @@ private:
     std::unique_ptr<Ui::ZootechMainWidget> ui;
     ZootechSession* m_session{nullptr};
     ActionDialog* m_actionDialog{nullptr};
+    NavigationWidget* m_navigation{nullptr};
+    ZootechNavigableWidget* m_navigable{nullptr};
     ActiveForm m_activeForm{ActiveForm::None};
     QList<ZootechData::RationInfo> m_availableRations;
     QList<ZootechData::EnclosureInfo> m_availableEnclosures;

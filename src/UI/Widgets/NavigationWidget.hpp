@@ -15,17 +15,14 @@ class NavigationWidget;
 }
 
 // Верхняя панель ролей: назад / заголовок / действия.
-// Под панелью лежит contentHost, куда вставляется NavigableWidget.
+// Владеет переданным в конструктор NavigableWidget и вставляет его в contentHost.
 class NavigationWidget : public TrWidget
 {
     Q_OBJECT
 
 public:
-    explicit NavigationWidget(QWidget* parent = nullptr);
-    NavigationWidget(NavigableWidget* navigable, QWidget* parent = nullptr);
+    explicit NavigationWidget(NavigableWidget* navigable, QWidget* parent = nullptr);
     ~NavigationWidget() override;
-
-    void setNavigable(NavigableWidget* navigable);
 
 public slots:
     void goPage(int index);

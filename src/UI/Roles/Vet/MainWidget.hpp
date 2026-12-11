@@ -10,6 +10,8 @@
 class EventsPage;
 class RegistrationPage;
 class HistoryPage;
+class NavigationWidget;
+class VetNavigableWidget;
 
 namespace Ui {
 class VetMainWidget;
@@ -40,6 +42,8 @@ protected:
 private:
     std::unique_ptr<Ui::VetMainWidget> ui;
     VetSession *m_session{nullptr};
+    NavigationWidget *m_navigation{nullptr};
+    VetNavigableWidget *m_navigable{nullptr};
 
     EventsPage *m_eventsPage{nullptr};
     RegistrationPage *m_registrationPage{nullptr};

@@ -7,7 +7,7 @@
 
 #include "NavigableWidget.hpp"
 
-NavigationWidget::NavigationWidget(QWidget* parent)
+NavigationWidget::NavigationWidget(NavigableWidget* navigable, QWidget* parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::NavigationWidget>())
 {
@@ -15,41 +15,9 @@ NavigationWidget::NavigationWidget(QWidget* parent)
 
     connect(ui->backButton, &QPushButton::clicked,
             this, &NavigationWidget::goBack);
-}
 
-NavigationWidget::NavigationWidget(NavigableWidget* navigable, QWidget* parent)
-    : NavigationWidget(parent)
-{
-    setNavigable(navigable);
-}
-
-NavigationWidget::~NavigationWidget() = default;
-
-void NavigationWidget::setNavigable(NavigableWidget* navigable)
-{
-    if (m_navigable == navigable) {
-        return;
-    }
-
-    if (m_requestConnection) {
-        disconnect(m_requestConnection);
-        m_requestConnection = {};
-    }
-    if (m_loadedConnection) {
-        disconnect(m_loadedConnection);
-        m_loadedConnection = {};
-    }
-
-    if (m_navigable) {
-        ui->contentLayout->removeWidget(m_navigable);
-        delete m_navigable;
-    }
-
+    Q_ASSERT(navigable);
     m_navigable = navigable;
-    if (!m_navigable) {
-        return;
-    }
-
     m_navigable->setParent(ui->contentHost);
     ui->contentLayout->addWidget(m_navigable);
 
@@ -59,11 +27,11 @@ void NavigationWidget::setNavigable(NavigableWidget* navigable)
                                  this, &NavigationWidget::applyPageLoaded);
 }
 
+NavigationWidget::~NavigationWidget() = default;
+
 void NavigationWidget::goPage(int index)
 {
-    if (m_navigable) {
-        m_navigable->loadPage(index);
-    }
+    m_navigable->loadPage(index);
 }
 
 void NavigationWidget::goBack()

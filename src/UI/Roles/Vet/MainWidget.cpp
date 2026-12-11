@@ -8,6 +8,7 @@
 #include "Pages/HistoryPage.hpp"
 #include "Pages/RegistrationPage.hpp"
 #include "VetData.hpp"
+#include "VetNavigableWidget.hpp"
 #include "Widgets/NavigableWidget.hpp"
 #include "Widgets/NavigationWidget.hpp"
 
@@ -52,11 +53,13 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
-    ui->navigationWidget->setNavigable(ui->navigable);
+    m_navigable = new VetNavigableWidget(this);
+    m_navigation = new NavigationWidget(m_navigable, this);
+    ui->rootLayout->addWidget(m_navigation);
 
-    m_eventsPage = ui->navigable->eventsPage();
-    m_registrationPage = ui->navigable->registrationPage();
-    m_historyPage = ui->navigable->historyPage();
+    m_eventsPage = m_navigable->eventsPage();
+    m_registrationPage = m_navigable->registrationPage();
+    m_historyPage = m_navigable->historyPage();
 
 //Session
 
@@ -65,7 +68,7 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
     connect(m_session, &VetSession::medEventLayerChanged,
             this, &VetMainWidget::onMedEventLayer);
     connect(m_session, &VetSession::medEventRecorded,
-            ui->navigationWidget, &NavigationWidget::goBack);
+            m_navigation, &NavigationWidget::goBack);
 //Page children
     connect(m_eventsPage, &EventsPage::eventSelected,
             this, &VetMainWidget::onEventSelected);
@@ -75,10 +78,10 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
             this, &VetMainWidget::onHistoryRequested);
 
 //Navigation
-    connect(ui->navigable, &NavigableWidget::pageLoaded,
+    connect(m_navigable, &NavigableWidget::pageLoaded,
             this, &VetMainWidget::onPageLoaded);
 
-	ui->navigable->requestPage(0);
+	m_navigable->requestPage(0);
 }
 
 VetMainWidget::~VetMainWidget() = default;
@@ -114,7 +117,7 @@ void VetMainWidget::onMedEventLayer(const VetSession::MedEventLoader::State &sta
 void VetMainWidget::onEventSelected(int eventId)
 {
     m_session->selectMedEvent(MedEventId{static_cast<std::uint64_t>(eventId)});
-    ui->navigable->requestPage(1);
+    m_navigable->requestPage(1);
 }
 
 void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
@@ -124,7 +127,7 @@ void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
 
 void VetMainWidget::onHistoryRequested(int)
 {
-    ui->navigable->requestPage(2);
+    m_navigable->requestPage(2);
 }
 
 void VetMainWidget::onPageLoaded(int index)

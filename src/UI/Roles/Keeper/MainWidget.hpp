@@ -10,6 +10,8 @@
 class EnclosurePage;
 class AnimalsPage;
 class FeedingPage;
+class NavigationWidget;
+class KeeperNavigableWidget;
 
 namespace Ui {
 class KeeperMainWidget;
@@ -41,6 +43,8 @@ protected:
 private:
     std::unique_ptr<Ui::KeeperMainWidget> ui;
     KeeperSession *m_session{nullptr};
+    NavigationWidget *m_navigation{nullptr};
+    KeeperNavigableWidget *m_navigable{nullptr};
 
     EnclosurePage *m_enclosurePage{nullptr};
     AnimalsPage *m_animalsPage{nullptr};
