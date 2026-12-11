@@ -8,7 +8,8 @@ ZootechRationRow::ZootechRationRow(const ZootechData::RationIngredient& ingredie
 {
     ui->setupUi(this);
     ui->nameLabel->setText(QStringLiteral("• %1").arg(ingredient.name));
-    ui->amountLabel->setText(ingredient.amountWithUnit);
+    ui->amountLabel->setText(
+        QStringLiteral("%1 %2").arg(ingredient.amount).arg(ingredient.unit));
 }
 
 ZootechRationRow::~ZootechRationRow() = default;

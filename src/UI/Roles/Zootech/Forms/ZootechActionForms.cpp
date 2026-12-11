@@ -1,181 +1,210 @@
 #include "ZootechActionForms.hpp"
 
-#include <QComboBox>
-#include <QDateEdit>
-#include <cstdint>
-#include <QFormLayout>
-#include <QLabel>
-#include <QLineEdit>
 #include <QPushButton>
-#include <QSpinBox>
-#include <QVBoxLayout>
+#include <cstdint>
+
+#include "Common/UIHelpers.hpp"
+
+#include "ui_ZootechAdmissionForm.h"
+#include "ui_ZootechEnclosureForm.h"
+#include "ui_ZootechExitForm.h"
+#include "ui_ZootechMedEventForm.h"
+#include "ui_ZootechMoveForm.h"
+#include "ui_ZootechRationForm.h"
+#include "ui_ZootechRationRegistrationForm.h"
 
 #include "ZootechIngredientRow.hpp"
 
+// ZootechRationForm
+
 ZootechRationForm::ZootechRationForm(QWidget* parent)
-    : QWidget(parent)
-    , m_combo(new QComboBox(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechRationForm>())
 {
-    auto* form = new QFormLayout(this);
-    form->addRow(tr("Ration"), m_combo);
+    ui->setupUi(this);
 }
+
+ZootechRationForm::~ZootechRationForm() = default;
+
+QString ZootechRationForm::actionDetailed() const { return tr("Change ration"); }
+QString ZootechRationForm::actionShort() const { return tr("Assign"); }
+
+void ZootechRationForm::retranslateUi() { ui->retranslateUi(this); }
 
 void ZootechRationForm::setRations(const QList<ZootechData::RationInfo>& rations)
 {
-    m_combo->clear();
+    ui->rationCombo->clear();
     for (const ZootechData::RationInfo& ration : rations) {
-        m_combo->addItem(ration.name, ration.id);
+        ui->rationCombo->addItem(ration.name, ration.id);
     }
 }
 
 int ZootechRationForm::selectedRationId() const
 {
-    return m_combo->currentData().toInt();
+    return ui->rationCombo->currentData().toInt();
 }
 
+// ZootechMoveForm
+
 ZootechMoveForm::ZootechMoveForm(QWidget* parent)
-    : QWidget(parent)
-    , m_combo(new QComboBox(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechMoveForm>())
 {
-    auto* form = new QFormLayout(this);
-    form->addRow(tr("To enclosure"), m_combo);
+    ui->setupUi(this);
 }
+
+ZootechMoveForm::~ZootechMoveForm() = default;
+
+QString ZootechMoveForm::actionDetailed() const { return tr("Move animal"); }
+QString ZootechMoveForm::actionShort() const { return tr("Move"); }
+
+void ZootechMoveForm::retranslateUi() { ui->retranslateUi(this); }
 
 void ZootechMoveForm::setEnclosures(const QList<ZootechData::EnclosureInfo>& enclosures)
 {
-    m_combo->clear();
+    ui->enclosureCombo->clear();
     for (const ZootechData::EnclosureInfo& enclosure : enclosures) {
-        m_combo->addItem(enclosure.name, enclosure.id);
+        ui->enclosureCombo->addItem(enclosure.name, enclosure.id);
     }
 }
 
 int ZootechMoveForm::selectedEnclosureId() const
 {
-    return m_combo->currentData().toInt();
+    return ui->enclosureCombo->currentData().toInt();
 }
+
+// ZootechExitForm
 
 ZootechExitForm::ZootechExitForm(QWidget* parent)
-    : QWidget(parent)
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechExitForm>())
 {
-    auto* form = new QFormLayout(this);
-    form->addRow(new QLabel(tr("Animal will be sent to rest"), this));
+    ui->setupUi(this);
 }
+
+ZootechExitForm::~ZootechExitForm() = default;
+
+QString ZootechExitForm::actionDetailed() const { return tr("Send to rest"); }
+QString ZootechExitForm::actionShort() const { return tr("Send"); }
+
+void ZootechExitForm::retranslateUi() { ui->retranslateUi(this); }
+
+// ZootechMedEventForm
 
 ZootechMedEventForm::ZootechMedEventForm(QWidget* parent)
-    : QWidget(parent)
-    , m_vets(new QComboBox(this))
-    , m_types(new QComboBox(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechMedEventForm>())
 {
-    m_types->addItem(QStringLiteral("Осмотр"), static_cast<int>(MedEventType::CheckUp));
-    m_types->addItem(QStringLiteral("Вакцинация"), static_cast<int>(MedEventType::Vaccination));
-    m_types->addItem(QStringLiteral("Лечение"), static_cast<int>(MedEventType::Treatment));
-
-    auto* form = new QFormLayout(this);
-    form->addRow(tr("Vet"), m_vets);
-    form->addRow(tr("Event type"), m_types);
+    ui->setupUi(this);
+    // Данные комбо привязаны к enum, а не к тексту из .ui.
+    ui->typeCombo->setItemData(0, static_cast<int>(MedEventType::CheckUp));
+    ui->typeCombo->setItemData(1, static_cast<int>(MedEventType::Vaccination));
+    ui->typeCombo->setItemData(2, static_cast<int>(MedEventType::Treatment));
 }
+
+ZootechMedEventForm::~ZootechMedEventForm() = default;
+
+QString ZootechMedEventForm::actionDetailed() const { return tr("Assign med event"); }
+QString ZootechMedEventForm::actionShort() const { return tr("Assign"); }
+
+void ZootechMedEventForm::retranslateUi() { ui->retranslateUi(this); }
 
 void ZootechMedEventForm::setVets(const QList<Employee>& vets)
 {
-    m_vets->clear();
+    ui->vetCombo->clear();
     for (const Employee& vet : vets) {
-        m_vets->addItem(vet.fullName, vet.id.value);
+        ui->vetCombo->addItem(vet.fullName, vet.id.value);
     }
 }
 
 EmployeeId ZootechMedEventForm::vetId() const
 {
-    return EmployeeId{static_cast<std::uint64_t>(m_vets->currentData().toULongLong())};
+    return EmployeeId{static_cast<std::uint64_t>(ui->vetCombo->currentData().toULongLong())};
 }
 
 MedEventType ZootechMedEventForm::type() const
 {
-    return static_cast<MedEventType>(m_types->currentData().toInt());
+    return static_cast<MedEventType>(ui->typeCombo->currentData().toInt());
 }
+
+// ZootechAdmissionForm
 
 ZootechAdmissionForm::ZootechAdmissionForm(QWidget* parent)
-    : QWidget(parent)
-    , m_nickname(new QLineEdit(this))
-    , m_species(new QLineEdit(this))
-    , m_gender(new QComboBox(this))
-    , m_birthDate(new QDateEdit(QDate::currentDate(), this))
-    , m_enclosure(new QComboBox(this))
-    , m_ration(new QComboBox(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechAdmissionForm>())
 {
-    m_gender->addItems({QStringLiteral("Самец"), QStringLiteral("Самка")});
-    m_birthDate->setDisplayFormat(QStringLiteral("dd.MM.yyyy"));
-
-    auto* form = new QFormLayout(this);
-    form->addRow(tr("Nickname"), m_nickname);
-    form->addRow(tr("Species"), m_species);
-    form->addRow(tr("Gender"), m_gender);
-    form->addRow(tr("Birth date"), m_birthDate);
-    form->addRow(tr("Enclosure"), m_enclosure);
-    form->addRow(tr("Ration"), m_ration);
+    ui->setupUi(this);
+    ui->birthDateEdit->setDate(QDate::currentDate());
 }
+
+ZootechAdmissionForm::~ZootechAdmissionForm() = default;
+
+QString ZootechAdmissionForm::actionDetailed() const { return tr("Register admission"); }
+QString ZootechAdmissionForm::actionShort() const { return tr("Register"); }
+
+void ZootechAdmissionForm::retranslateUi() { ui->retranslateUi(this); }
 
 void ZootechAdmissionForm::setEnclosures(const QList<ZootechData::EnclosureInfo>& enclosures)
 {
-    m_enclosure->clear();
+    ui->enclosureCombo->clear();
     for (const ZootechData::EnclosureInfo& enclosure : enclosures) {
-        m_enclosure->addItem(enclosure.name, enclosure.id);
+        ui->enclosureCombo->addItem(enclosure.name, enclosure.id);
     }
 }
 
 void ZootechAdmissionForm::setRations(const QList<ZootechData::RationInfo>& rations)
 {
-    m_ration->clear();
+    ui->rationCombo->clear();
     for (const ZootechData::RationInfo& ration : rations) {
-        m_ration->addItem(ration.name, ration.id);
+        ui->rationCombo->addItem(ration.name, ration.id);
     }
 }
 
-QString ZootechAdmissionForm::nickname() const { return m_nickname->text(); }
-QString ZootechAdmissionForm::species() const { return m_species->text(); }
-QString ZootechAdmissionForm::gender() const { return m_gender->currentText(); }
-QDate ZootechAdmissionForm::birthDate() const { return m_birthDate->date(); }
-int ZootechAdmissionForm::enclosureId() const { return m_enclosure->currentData().toInt(); }
-int ZootechAdmissionForm::rationId() const { return m_ration->currentData().toInt(); }
+QString ZootechAdmissionForm::nickname() const { return ui->nicknameEdit->text(); }
+QString ZootechAdmissionForm::species() const { return ui->speciesEdit->text(); }
+QString ZootechAdmissionForm::gender() const { return ui->genderCombo->currentText(); }
+QDate ZootechAdmissionForm::birthDate() const { return ui->birthDateEdit->date(); }
+int ZootechAdmissionForm::enclosureId() const { return ui->enclosureCombo->currentData().toInt(); }
+int ZootechAdmissionForm::rationId() const { return ui->rationCombo->currentData().toInt(); }
+
+// ZootechEnclosureForm
 
 ZootechEnclosureForm::ZootechEnclosureForm(QWidget* parent)
-    : QWidget(parent)
-    , m_name(new QLineEdit(this))
-    , m_type(new QComboBox(this))
-    , m_capacity(new QSpinBox(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechEnclosureForm>())
 {
-    m_type->addItems({QStringLiteral("Вольер"), QStringLiteral("Аквариум")});
-    m_capacity->setRange(1, 100000);
-
-    auto* form = new QFormLayout(this);
-    form->addRow(tr("Name"), m_name);
-    form->addRow(tr("Type"), m_type);
-    form->addRow(tr("Capacity"), m_capacity);
+    ui->setupUi(this);
 }
 
-QString ZootechEnclosureForm::name() const { return m_name->text(); }
-QString ZootechEnclosureForm::type() const { return m_type->currentText(); }
-int ZootechEnclosureForm::capacity() const { return m_capacity->value(); }
+ZootechEnclosureForm::~ZootechEnclosureForm() = default;
+
+QString ZootechEnclosureForm::actionDetailed() const { return tr("Register enclosure"); }
+QString ZootechEnclosureForm::actionShort() const { return tr("Register"); }
+
+void ZootechEnclosureForm::retranslateUi() { ui->retranslateUi(this); }
+
+QString ZootechEnclosureForm::name() const { return ui->nameEdit->text(); }
+QString ZootechEnclosureForm::type() const { return ui->typeCombo->currentText(); }
+int ZootechEnclosureForm::capacity() const { return ui->capacitySpin->value(); }
+
+// ZootechRationRegistrationForm
 
 ZootechRationRegistrationForm::ZootechRationRegistrationForm(QWidget* parent)
-    : QWidget(parent)
-    , m_name(new QLineEdit(this))
-    , m_frequency(new QLineEdit(this))
+    : ActionForm(parent)
+    , ui(std::make_unique<Ui::ZootechRationRegistrationForm>())
 {
-    auto* root = new QVBoxLayout(this);
-    auto* form = new QFormLayout();
-    form->addRow(tr("Name"), m_name);
-    form->addRow(tr("Frequency"), m_frequency);
-    root->addLayout(form);
-
-    m_ingredientLayout = new QVBoxLayout();
-    root->addLayout(m_ingredientLayout);
-
-    auto* addButton = new QPushButton(tr("Add ingredient"), this);
-    connect(addButton, &QPushButton::clicked, this, &ZootechRationRegistrationForm::addIngredient);
-    root->addWidget(addButton);
-
+    ui->setupUi(this);
+    connect(ui->addButton, &QPushButton::clicked,
+            this, &ZootechRationRegistrationForm::addIngredient);
     addIngredient();
 }
+
+ZootechRationRegistrationForm::~ZootechRationRegistrationForm() = default;
+
+QString ZootechRationRegistrationForm::actionDetailed() const { return tr("Register ration"); }
+QString ZootechRationRegistrationForm::actionShort() const { return tr("Register"); }
+
+void ZootechRationRegistrationForm::retranslateUi() { ui->retranslateUi(this); }
 
 void ZootechRationRegistrationForm::addIngredient()
 {
@@ -183,30 +212,27 @@ void ZootechRationRegistrationForm::addIngredient()
     connect(row, &ZootechIngredientRow::removeRequested,
             this, [this, row] { removeIngredient(row); });
 
-    m_ingredientLayout->addWidget(row);
+    ui->ingredientLayout->addWidget(row);
     m_ingredientRows.append(row);
 }
 
 void ZootechRationRegistrationForm::removeIngredient(ZootechIngredientRow* row)
 {
     m_ingredientRows.removeAll(row);
-    m_ingredientLayout->removeWidget(row);
+    ui->ingredientLayout->removeWidget(row);
     delete row;
 }
 
-QString ZootechRationRegistrationForm::name() const { return m_name->text(); }
-QString ZootechRationRegistrationForm::frequency() const { return m_frequency->text(); }
+QString ZootechRationRegistrationForm::name() const { return ui->nameEdit->text(); }
+QString ZootechRationRegistrationForm::frequency() const { return ui->frequencyEdit->text(); }
 
 QList<ZootechData::RationIngredient> ZootechRationRegistrationForm::ingredients() const
 {
     QList<ZootechData::RationIngredient> result;
-    for (const ZootechIngredientRow* row : m_ingredientRows) {
-        const int value = row->amount();
-        const QString selectedUnit = row->unit();
-        result.append({row->name(),
-                       QStringLiteral("%1 %2").arg(value).arg(selectedUnit),
-                       value,
-                       selectedUnit});
-    }
+    UiHelpers::fillParsed(result, m_ingredientRows,
+                          [](const ZootechIngredientRow* row) {
+                              return ZootechData::RationIngredient{
+                                  row->name(), row->amount(), row->unit()};
+                          });
     return result;
 }

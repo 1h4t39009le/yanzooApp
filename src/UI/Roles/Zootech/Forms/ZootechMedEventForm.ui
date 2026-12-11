@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ZootechMedEventForm</class>
+ <widget class="QWidget" name="ZootechMedEventForm">
+  <layout class="QFormLayout" name="formLayout">
+   <item row="0" column="0">
+    <widget class="QLabel" name="vetLabel">
+     <property name="text">
+      <string>Vet</string>
+     </property>
+    </widget>
+   </item>
+   <item row="0" column="1">
+    <widget class="QComboBox" name="vetCombo"/>
+   </item>
+   <item row="1" column="0">
+    <widget class="QLabel" name="typeLabel">
+     <property name="text">
+      <string>Event type</string>
+     </property>
+    </widget>
+   </item>
+   <item row="1" column="1">
+    <widget class="QComboBox" name="typeCombo">
+     <item>
+      <property name="text">
+       <string>Осмотр</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Вакцинация</string>
+      </property>
+     </item>
+     <item>
+      <property name="text">
+       <string>Лечение</string>
+      </property>
+     </item>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <resources/>
+ <connections/>
+</ui>

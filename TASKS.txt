@@ -23,3 +23,10 @@ qt_add_translation вместо custom_command
 ВЕЗДЕ В hpp СДЕЛАТЬ pragma once!!
 [ ] TODO
 + EXEC VetRecordMedEvent
+
+#TASK3 (на 12.12.2026)
+
+[ ] TODO
++ Проверить ВСЮ логику Zootech (сессия, репозиторий, формы, UI) — скорее всего очень многое под перепись
++ Сессию и Repo пока НЕ трогать ради объединения: в сессии логика уже нормальная (trySendToLoader / tryAccepted / isCommandError), в Repo однотипный код терпимый
++ Основное внимание — UI: подумать, как объединить повторяющиеся goPage / backButton и однотипные страницы EnclosurePage/AnimalsPage (общий базовый виджет, шаблон списка или фабрика страниц)

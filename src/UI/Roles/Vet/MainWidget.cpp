@@ -3,6 +3,7 @@
 
 #include <variant>
 
+#include "Common/UIHelpers.hpp"
 #include "VetData.hpp"
 #include "Pages/EventsPage.hpp"
 #include "Pages/HistoryPage.hpp"
@@ -76,10 +77,7 @@ void VetMainWidget::onGlobalLayer(const VetSession::GlobalLoader::State &state)
 {
     if (const auto *layer = std::get_if<VetSession::GlobalLayer>(&state)) {
         QList<VetData::MedicalEventInfo> events;
-        events.reserve(layer->events.size());
-        for (const MedEvent &event : layer->events) {
-            events.append(parseMedEvent(event));
-        }
+        UiHelpers::fillParsed(events, layer->events, parseMedEvent);
         ui->eventsPage->setEvents(events);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
         ui->eventsPage->setUnavailable();
@@ -95,10 +93,7 @@ void VetMainWidget::onMedEventLayer(const VetSession::MedEventLoader::State &sta
         ui->registrationPage->setAnimal(parseAnimal(layer->animal));
 		//History
         QList<VetData::MedicalHistoryEntry> history;
-        history.reserve(layer->history.entries.size());
-        for (const MedHistoryEntry &entry : layer->history.entries) {
-            history.append(parseMedHistoryEntry(entry));
-        }
+        UiHelpers::fillParsed(history, layer->history.entries, parseMedHistoryEntry);
         ui->historyPage->setHistory(history);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
         ui->registrationPage->setUnavailable();

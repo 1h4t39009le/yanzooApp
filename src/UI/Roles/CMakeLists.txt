@@ -70,13 +70,16 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Zootech/Pages/ZootechRationRow.hpp
 	Zootech/Pages/ZootechRationRow.cpp
 	Zootech/Pages/ZootechRationRow.ui
-	#Forms/ZootechActionDialog
-	Zootech/Forms/ZootechActionDialog.hpp
-	Zootech/Forms/ZootechActionDialog.cpp
-	Zootech/Forms/ZootechActionDialog.ui
 	#Forms/ZootechActionForms
 	Zootech/Forms/ZootechActionForms.hpp
 	Zootech/Forms/ZootechActionForms.cpp
+	Zootech/Forms/ZootechRationForm.ui
+	Zootech/Forms/ZootechMoveForm.ui
+	Zootech/Forms/ZootechExitForm.ui
+	Zootech/Forms/ZootechMedEventForm.ui
+	Zootech/Forms/ZootechAdmissionForm.ui
+	Zootech/Forms/ZootechEnclosureForm.ui
+	Zootech/Forms/ZootechRationRegistrationForm.ui
 	#Forms/ZootechIngredientRow
 	Zootech/Forms/ZootechIngredientRow.hpp
 	Zootech/Forms/ZootechIngredientRow.cpp

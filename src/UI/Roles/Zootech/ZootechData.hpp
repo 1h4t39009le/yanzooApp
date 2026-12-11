@@ -40,7 +40,6 @@ struct RationInfo {
 
 struct RationIngredient {
     QString name;
-    QString amountWithUnit; // для отображения в карточке животного
     int amount{0};
     QString unit;
 };

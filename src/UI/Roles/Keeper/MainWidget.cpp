@@ -3,6 +3,7 @@
 
 #include <variant>
 
+#include "Common/UIHelpers.hpp"
 #include "KeeperData.hpp"
 #include "Pages/AnimalsPage.hpp"
 #include "Pages/EnclosurePage.hpp"
@@ -74,10 +75,7 @@ void KeeperMainWidget::onGlobalLayer(const KeeperSession::GlobalLoader::State &s
 {
     if (const auto *layer = std::get_if<KeeperSession::GlobalLayer>(&state)) {
         QList<KeeperData::EnclosureInfo> items;
-        items.reserve(layer->enclosures.size());
-        for (const Enclosure &enclosure : layer->enclosures) {
-            items.append(parseEnclosure(enclosure));
-        }
+        UiHelpers::fillParsed(items, layer->enclosures, parseEnclosure);
         ui->enclosurePage->setEnclosures(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
         ui->enclosurePage->setUnavailable();
@@ -88,10 +86,7 @@ void KeeperMainWidget::onEnclosureLayer(const KeeperSession::EnclosureLoader::St
 {
     if (const auto *layer = std::get_if<KeeperSession::EnclosureLayer>(&state)) {
         QList<KeeperData::AnimalInfo> items;
-        items.reserve(layer->animals.size());
-        for (const Animal &animal : layer->animals) {
-            items.append(parseAnimal(animal));
-        }
+        UiHelpers::fillParsed(items, layer->animals, parseAnimal);
         ui->animalsPage->setAnimals(items);
     } else if (std::holds_alternative<LayerUnavailable>(state)) {
         ui->animalsPage->setUnavailable();
@@ -102,10 +97,7 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLoader::State &s
 {
     if (const auto *layer = std::get_if<KeeperSession::AnimalLayer>(&state)) {
         QList<KeeperData::RationIngredient> ingredients;
-        ingredients.reserve(layer->ration.ingredients.size());
-        for (const RationIngredient &item : layer->ration.ingredients) {
-            ingredients.append(parseRationIngredient(item));
-        }
+        UiHelpers::fillParsed(ingredients, layer->ration.ingredients, parseRationIngredient);
 
         ui->feedingPage->setAnimalDetails(
             parseAnimalDetails(layer->animal, layer->ration), ingredients);

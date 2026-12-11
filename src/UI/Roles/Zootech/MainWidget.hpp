@@ -8,7 +8,7 @@
 #include "Widgets/TrWidget.hpp"
 #include "ZootechData.hpp"
 
-class ZootechActionDialog;
+class ActionDialog;
 
 namespace Ui {
 class ZootechMainWidget;
@@ -50,22 +50,16 @@ protected:
     void retranslateUi() override;
 
 private:
-    enum class PendingAction { None, Ration, Move, Admission, MedEvent };
     enum class ActiveForm { None, Ration, Move, Exit, Admission, EnclosureReg, RationReg, MedEvent };
 
-    void showRationDialog();
-    void showMoveDialog();
-    void showExitDialog();
-    void showAdmissionDialog();
     void showEnclosureDialog();
     void showRationRegistrationDialog();
-    void showMedEventDialog();
+    void showExitDialog();
     void goPage(QWidget* page);
 
     std::unique_ptr<Ui::ZootechMainWidget> ui;
     ZootechSession* m_session{nullptr};
-    ZootechActionDialog* m_actionDialog{nullptr};
-    PendingAction m_pendingAction{PendingAction::None};
+    ActionDialog* m_actionDialog{nullptr};
     ActiveForm m_activeForm{ActiveForm::None};
     QList<ZootechData::RationInfo> m_availableRations;
     QList<ZootechData::EnclosureInfo> m_availableEnclosures;

@@ -2,6 +2,25 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="ru_RU">
 <context>
+    <name>ActionDialog</name>
+    <message>
+        <location filename="../../UI/Widgets/ActionDialog.ui" line="14"/>
+        <location filename="../../UI/Widgets/ActionDialog.ui" line="43"/>
+        <source>Action</source>
+        <translation>Действие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Widgets/ActionDialog.ui" line="76"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Widgets/ActionDialog.ui" line="83"/>
+        <source>OK</source>
+        <translation>ОК</translation>
+    </message>
+</context>
+<context>
     <name>AnimalsPage</name>
     <message>
         <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.ui" line="40"/>
@@ -436,42 +455,42 @@
 <context>
     <name>SqlZootechRepo</name>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="301"/>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="437"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="299"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="435"/>
         <source>Employee was not found.</source>
         <translation>Сотрудник не найден.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="302"/>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="323"/>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="408"/>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="436"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="300"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="321"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="406"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="434"/>
         <source>Animal was not found.</source>
         <translation>Животное не найдено.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="303"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="301"/>
         <source>Enclosure was not found.</source>
         <translation>Вольер не найден.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="304"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="302"/>
         <source>Movement failed: destination may be full or the same as source.</source>
         <translation>Не удалось переместить: вольер назначения заполнен или совпадает с исходным.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="324"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="322"/>
         <source>Animal has already left.</source>
         <translation>Животное уже выбыло.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="349"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="347"/>
         <source>Enclosure with this name already exists.</source>
         <translation>Вольер с таким названием уже существует.</translation>
     </message>
     <message>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="384"/>
-        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="409"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="382"/>
+        <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="407"/>
         <source>Ration was not found.</source>
         <translation>Рацион не найден.</translation>
     </message>
@@ -511,55 +530,61 @@
     </message>
 </context>
 <context>
-    <name>ZootechActionDialog</name>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionDialog.ui" line="14"/>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionDialog.ui" line="43"/>
-        <source>Action</source>
-        <translation>Действие</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionDialog.ui" line="86"/>
-        <source>OK</source>
-        <translation>ОК</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionDialog.ui" line="79"/>
-        <source>Cancel</source>
-        <translation>Отмена</translation>
-    </message>
-</context>
-<context>
     <name>ZootechAdmissionForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="109"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="9"/>
         <source>Nickname</source>
         <translation>Кличка</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="110"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="19"/>
         <source>Species</source>
         <translation>Вид</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="111"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="29"/>
         <source>Gender</source>
         <translation>Пол</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="112"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="37"/>
+        <source>Самец</source>
+        <translation>Самец</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="42"/>
+        <source>Самка</source>
+        <translation>Самка</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="50"/>
         <source>Birth date</source>
         <translation>Дата рождения</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="113"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="57"/>
+        <source>dd.MM.yyyy</source>
+        <translation>dd.MM.yyyy</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="67"/>
         <source>Enclosure</source>
         <translation>Вольер</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="114"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechAdmissionForm.ui" line="77"/>
         <source>Ration</source>
         <translation>Рацион</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="140"/>
+        <source>Register admission</source>
+        <translation>Регистрация поступления</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="141"/>
+        <source>Register</source>
+        <translation>Зарегистрировать</translation>
     </message>
 </context>
 <context>
@@ -683,19 +708,39 @@
 <context>
     <name>ZootechEnclosureForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="150"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechEnclosureForm.ui" line="9"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="151"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechEnclosureForm.ui" line="19"/>
         <source>Type</source>
         <translation>Тип</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="152"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechEnclosureForm.ui" line="27"/>
+        <source>Вольер</source>
+        <translation>Вольер</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechEnclosureForm.ui" line="32"/>
+        <source>Аквариум</source>
+        <translation>Аквариум</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechEnclosureForm.ui" line="40"/>
         <source>Capacity</source>
         <translation>Вместимость</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="179"/>
+        <source>Register enclosure</source>
+        <translation>Регистрация вольера</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="180"/>
+        <source>Register</source>
+        <translation>Зарегистрировать</translation>
     </message>
 </context>
 <context>
@@ -744,9 +789,19 @@
 <context>
     <name>ZootechExitForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="61"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechExitForm.ui" line="9"/>
         <source>Animal will be sent to rest</source>
         <translation>Животное будет отправлено на выбытие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="85"/>
+        <source>Send to rest</source>
+        <translation>Отправить на выбытие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="86"/>
+        <source>Send</source>
+        <translation>Отправить</translation>
     </message>
 </context>
 <context>
@@ -769,110 +824,107 @@
         <source>Back</source>
         <translation>Назад</translation>
     </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="307"/>
-        <source>Change ration</source>
-        <translation>Сменить рацион</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="308"/>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="390"/>
-        <source>Assign</source>
-        <translation>Назначить</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="321"/>
-        <source>Move animal</source>
-        <translation>Переместить животное</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="322"/>
-        <source>Move</source>
-        <translation>Переместить</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="334"/>
-        <source>Send to rest</source>
-        <translation>Отправить на выбытие</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="335"/>
-        <source>Send</source>
-        <translation>Отправить</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="349"/>
-        <source>Register admission</source>
-        <translation>Регистрация поступления</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="350"/>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="363"/>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="376"/>
-        <source>Register</source>
-        <translation>Зарегистрировать</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="362"/>
-        <source>Register enclosure</source>
-        <translation>Регистрация вольера</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="375"/>
-        <source>Register ration</source>
-        <translation>Регистрация рациона</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/MainWidget.cpp" line="389"/>
-        <source>Assign med event</source>
-        <translation>Назначить мед. мероприятие</translation>
-    </message>
 </context>
 <context>
     <name>ZootechMedEventForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="74"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMedEventForm.ui" line="9"/>
         <source>Vet</source>
         <translation>Ветеринар</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="75"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMedEventForm.ui" line="19"/>
         <source>Event type</source>
         <translation>Тип мероприятия</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMedEventForm.ui" line="27"/>
+        <source>Осмотр</source>
+        <translation>Осмотр</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMedEventForm.ui" line="32"/>
+        <source>Вакцинация</source>
+        <translation>Вакцинация</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMedEventForm.ui" line="37"/>
+        <source>Лечение</source>
+        <translation>Лечение</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="105"/>
+        <source>Assign med event</source>
+        <translation>Назначить мед. мероприятие</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="106"/>
+        <source>Assign</source>
+        <translation>Назначить</translation>
     </message>
 </context>
 <context>
     <name>ZootechMoveForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="41"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechMoveForm.ui" line="9"/>
         <source>To enclosure</source>
         <translation>В вольер</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="56"/>
+        <source>Move animal</source>
+        <translation>Переместить животное</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="57"/>
+        <source>Move</source>
+        <translation>Переместить</translation>
     </message>
 </context>
 <context>
     <name>ZootechRationForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="20"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechRationForm.ui" line="9"/>
         <source>Ration</source>
         <translation>Рацион</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="27"/>
+        <source>Change ration</source>
+        <translation>Сменить рацион</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="28"/>
+        <source>Assign</source>
+        <translation>Назначить</translation>
     </message>
 </context>
 <context>
     <name>ZootechRationRegistrationForm</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="166"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechRationRegistrationForm.ui" line="11"/>
         <source>Name</source>
         <translation>Название</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="167"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechRationRegistrationForm.ui" line="21"/>
         <source>Frequency</source>
         <translation>Частота</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="173"/>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechRationRegistrationForm.ui" line="36"/>
         <source>Add ingredient</source>
         <translation>Добавить ингредиент</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="202"/>
+        <source>Register ration</source>
+        <translation>Регистрация рациона</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="203"/>
+        <source>Register</source>
+        <translation>Зарегистрировать</translation>
     </message>
 </context>
 <context>

@@ -3,81 +3,122 @@
 #include <QDate>
 #include <QList>
 #include <QWidget>
+#include <memory>
 
 #include "Core/Entities/Employee.hpp"
 #include "Core/Entities/Ids.hpp"
 #include "Core/Entities/MedEventType.hpp"
+#include "Widgets/ActionForm.hpp"
 #include "ZootechData.hpp"
 
-class QComboBox;
-class QDateEdit;
-class QLineEdit;
-class QSpinBox;
-class QVBoxLayout;
+namespace Ui {
+class ZootechRationForm;
+class ZootechMoveForm;
+class ZootechExitForm;
+class ZootechMedEventForm;
+class ZootechAdmissionForm;
+class ZootechEnclosureForm;
+class ZootechRationRegistrationForm;
+} // namespace Ui
+
 class ZootechIngredientRow;
 
-// Формы центральной области ZootechActionDialog. После OK MainWidget
+// Формы центральной области ActionDialog. После OK MainWidget
 // забирает из них выбранные значения и вызывает команду сессии.
 
-class ZootechRationForm : public QWidget
+class ZootechRationForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechRationForm(QWidget* parent = nullptr);
+    ~ZootechRationForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     void setRations(const QList<ZootechData::RationInfo>& rations);
     int selectedRationId() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
-    QComboBox* m_combo{nullptr};
+    std::unique_ptr<Ui::ZootechRationForm> ui;
 };
 
-class ZootechMoveForm : public QWidget
+class ZootechMoveForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechMoveForm(QWidget* parent = nullptr);
+    ~ZootechMoveForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     void setEnclosures(const QList<ZootechData::EnclosureInfo>& enclosures);
     int selectedEnclosureId() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
-    QComboBox* m_combo{nullptr};
+    std::unique_ptr<Ui::ZootechMoveForm> ui;
 };
 
-class ZootechExitForm : public QWidget
+class ZootechExitForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechExitForm(QWidget* parent = nullptr);
+    ~ZootechExitForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
+
+protected:
+    void retranslateUi() override;
+
+private:
+    std::unique_ptr<Ui::ZootechExitForm> ui;
 };
 
-class ZootechMedEventForm : public QWidget
+class ZootechMedEventForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechMedEventForm(QWidget* parent = nullptr);
+    ~ZootechMedEventForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     void setVets(const QList<Employee>& vets);
 
     EmployeeId vetId() const;
     MedEventType type() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
-    QComboBox* m_vets{nullptr};
-    QComboBox* m_types{nullptr};
+    std::unique_ptr<Ui::ZootechMedEventForm> ui;
 };
 
-class ZootechAdmissionForm : public QWidget
+class ZootechAdmissionForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechAdmissionForm(QWidget* parent = nullptr);
+    ~ZootechAdmissionForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     void setEnclosures(const QList<ZootechData::EnclosureInfo>& enclosures);
     void setRations(const QList<ZootechData::RationInfo>& rations);
@@ -89,42 +130,52 @@ public:
     int enclosureId() const;
     int rationId() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
-    QLineEdit* m_nickname{nullptr};
-    QLineEdit* m_species{nullptr};
-    QComboBox* m_gender{nullptr};
-    QDateEdit* m_birthDate{nullptr};
-    QComboBox* m_enclosure{nullptr};
-    QComboBox* m_ration{nullptr};
+    std::unique_ptr<Ui::ZootechAdmissionForm> ui;
 };
 
-class ZootechEnclosureForm : public QWidget
+class ZootechEnclosureForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechEnclosureForm(QWidget* parent = nullptr);
+    ~ZootechEnclosureForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     QString name() const;
     QString type() const;
     int capacity() const;
 
+protected:
+    void retranslateUi() override;
+
 private:
-    QLineEdit* m_name{nullptr};
-    QComboBox* m_type{nullptr};
-    QSpinBox* m_capacity{nullptr};
+    std::unique_ptr<Ui::ZootechEnclosureForm> ui;
 };
 
-class ZootechRationRegistrationForm : public QWidget
+class ZootechRationRegistrationForm : public ActionForm
 {
     Q_OBJECT
 
 public:
     explicit ZootechRationRegistrationForm(QWidget* parent = nullptr);
+    ~ZootechRationRegistrationForm() override;
+
+    QString actionDetailed() const override;
+    QString actionShort() const override;
 
     QString name() const;
     QString frequency() const;
     QList<ZootechData::RationIngredient> ingredients() const;
+
+protected:
+    void retranslateUi() override;
 
 private slots:
     void addIngredient();
@@ -133,8 +184,6 @@ private:
     void removeIngredient(ZootechIngredientRow* row);
 
 private:
-    QLineEdit* m_name{nullptr};
-    QLineEdit* m_frequency{nullptr};
-    QVBoxLayout* m_ingredientLayout{nullptr};
+    std::unique_ptr<Ui::ZootechRationRegistrationForm> ui;
     QList<ZootechIngredientRow*> m_ingredientRows;
 };

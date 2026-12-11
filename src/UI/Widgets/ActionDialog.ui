@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <ui version="4.0">
- <class>ZootechActionDialog</class>
- <widget class="QDialog" name="ZootechActionDialog">
+ <class>ActionDialog</class>
+ <widget class="QDialog" name="ActionDialog">
   <property name="geometry">
    <rect>
     <x>0</x>
@@ -45,10 +45,7 @@
     </widget>
    </item>
    <item>
-    <widget class="QFrame" name="contentHost">
-     <property name="frameShape">
-      <enum>QFrame::Shape::NoFrame</enum>
-     </property>
+    <widget class="QWidget" name="contentHost" native="true">
      <layout class="QVBoxLayout" name="contentLayout">
       <property name="spacing">
        <number>8</number>
