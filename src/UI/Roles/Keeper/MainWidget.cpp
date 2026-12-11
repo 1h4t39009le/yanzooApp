@@ -1,6 +1,6 @@
 #include "MainWidget.hpp"
-#include "ui_MainWidget.h"
 
+#include <QVBoxLayout>
 #include <variant>
 
 #include "Common/UIHelpers.hpp"
@@ -46,14 +46,15 @@ KeeperData::AnimalDetails parseAnimalDetails(const Animal &animal, const Ration 
 
 KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::KeeperMainWidget>())
     , m_session(session)
 {
-    ui->setupUi(this);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-    m_navigable = new KeeperNavigableWidget(this);
+    m_navigable = new KeeperNavigableWidget();
     m_navigation = new NavigationWidget(m_navigable, this);
-    ui->rootLayout->addWidget(m_navigation);
+    layout->addWidget(m_navigation);
 
     m_enclosurePage = m_navigable->enclosurePage();
     m_animalsPage = m_navigable->animalsPage();
@@ -146,5 +147,5 @@ void KeeperMainWidget::onPageLoaded(int index)
 
 void KeeperMainWidget::retranslateUi()
 {
-    ui->retranslateUi(this);
+    // Переводом занимаются NavigationWidget и KeeperNavigableWidget.
 }

@@ -1,6 +1,6 @@
 #include "MainWidget.hpp"
-#include "ui_VetMainWidget.h"
 
+#include <QVBoxLayout>
 #include <variant>
 
 #include "Common/UIHelpers.hpp"
@@ -48,14 +48,15 @@ VetData::MedicalHistoryEntry parseMedHistoryEntry(const MedHistoryEntry &entry)
 
 VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::VetMainWidget>())
     , m_session(session)
 {
-    ui->setupUi(this);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-    m_navigable = new VetNavigableWidget(this);
+    m_navigable = new VetNavigableWidget();
     m_navigation = new NavigationWidget(m_navigable, this);
-    ui->rootLayout->addWidget(m_navigation);
+    layout->addWidget(m_navigation);
 
     m_eventsPage = m_navigable->eventsPage();
     m_registrationPage = m_navigable->registrationPage();
@@ -139,5 +140,5 @@ void VetMainWidget::onPageLoaded(int index)
 
 void VetMainWidget::retranslateUi()
 {
-    ui->retranslateUi(this);
+    // Переводом занимаются NavigationWidget и VetNavigableWidget.
 }

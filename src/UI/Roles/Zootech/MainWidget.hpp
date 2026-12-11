@@ -1,8 +1,5 @@
 #pragma once
 
-#include <QWidget>
-#include <memory>
-
 #include "Core/Entities/Employee.hpp"
 #include "Core/Session/ZootechSession.hpp"
 #include "Widgets/TrWidget.hpp"
@@ -14,10 +11,6 @@ class ZootechNavigableWidget;
 class ZootechEnclosurePage;
 class ZootechAnimalsPage;
 class ZootechAnimalPage;
-
-namespace Ui {
-class ZootechMainWidget;
-}
 
 class ZootechMainWidget : public TrWidget
 {
@@ -61,7 +54,6 @@ private:
     void showRationRegistrationDialog();
     void showExitDialog();
 
-    std::unique_ptr<Ui::ZootechMainWidget> ui;
     ZootechSession* m_session{nullptr};
     ActionDialog* m_actionDialog{nullptr};
     NavigationWidget* m_navigation{nullptr};

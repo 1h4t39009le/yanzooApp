@@ -3,10 +3,9 @@
 
 #include <QAction>
 #include <QLayoutItem>
-#include <QListWidgetItem>
 
-#include "Common/WidgetUpdateGuard.hpp"
-#include "Widgets/ListCardDelegate.hpp"
+#include "Common/UIHelpers.hpp"
+#include "Widgets/ListPageWidget.hpp"
 #include "ZootechRationRow.hpp"
 
 ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
@@ -15,7 +14,8 @@ ZootechAnimalPage::ZootechAnimalPage(QWidget* parent)
 {
     ui->setupUi(this);
 
-    ui->historyList->setItemDelegate(new ListCardDelegate(ui->historyList));
+    ui->historyList->setContentMargins(0);
+    ui->historyList->setEmptyText(emptyText());
 
     connect(ui->actionChangeRation, &QAction::triggered,
             this, &ZootechAnimalPage::rationChangeRequested);
@@ -66,7 +66,7 @@ void ZootechAnimalPage::setUnavailable()
     ui->genderValue->clear();
     ui->ageValue->clear();
     ui->rationTitle->clear();
-    ui->historyList->clear();
+    ui->historyList->setUnavailable();
 
     clearRationRows();
 }
@@ -74,6 +74,7 @@ void ZootechAnimalPage::setUnavailable()
 void ZootechAnimalPage::retranslateUi()
 {
     ui->retranslateUi(this);
+    ui->historyList->setEmptyText(emptyText());
     rebuild();
 }
 
@@ -93,20 +94,18 @@ void ZootechAnimalPage::rebuild()
         ui->rationLayout->addWidget(new ZootechRationRow(ingredient, ui->rationContainer));
     }
 
-    WidgetUpdateGuard guard(ui->historyList);
-    ui->historyList->clear();
-    for (const ZootechData::FeedingEntryInfo& entry : m_history) {
-        const QString subtitle = tr("%1 — %2")
-                                     .arg(entry.date.toString(QStringLiteral("dd.MM.yyyy")),
-                                          entry.notes);
-
-        auto* item = new QListWidgetItem();
-        item->setData(Qt::DisplayRole, tr("Feeding"));
-        item->setData(ListCardDelegate::SubtitleRole, subtitle);
-        item->setData(ListCardDelegate::BadgeRole,
-                      entry.date.toString(QStringLiteral("HH:mm")));
-        ui->historyList->addItem(item);
-    }
+    QList<ListPageItem> historyItems;
+    UiHelpers::fillParsed(historyItems, m_history,
+                          [this](const ZootechData::FeedingEntryInfo& entry) {
+                              return ListPageItem{
+                                  {},
+                                  tr("Feeding"),
+                                  tr("%1 — %2")
+                                      .arg(entry.date.toString(QStringLiteral("dd.MM.yyyy")),
+                                           entry.notes),
+                                  entry.date.toString(QStringLiteral("HH:mm"))};
+                          });
+    ui->historyList->setItems(historyItems);
 }
 
 void ZootechAnimalPage::clearRationRows()
@@ -117,4 +116,9 @@ void ZootechAnimalPage::clearRationRows()
         }
         delete item;
     }
+}
+
+QString ZootechAnimalPage::emptyText() const
+{
+    return tr("No feeding entries");
 }

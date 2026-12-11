@@ -1,19 +1,12 @@
-#ifndef ZOOTECHANIMALSPAGE_HPP
-#define ZOOTECHANIMALSPAGE_HPP
+#pragma once
 
 #include <QList>
-#include <memory>
 
 #include "Widgets/TrWidget.hpp"
 #include "ZootechData.hpp"
 
-namespace Ui {
-class ZootechAnimalsPage;
-}
+class ListPageWidget;
 
-// Список животных выбранного вольера.
-// Данные приходят из ZootechSession::enclosureLayerChanged()
-// после selectEnclosure().
 class ZootechAnimalsPage : public TrWidget
 {
     Q_OBJECT
@@ -34,9 +27,8 @@ protected:
 
 private:
     void rebuild();
+    QString emptyText() const;
 
-    std::unique_ptr<Ui::ZootechAnimalsPage> ui;
+    ListPageWidget* m_list{nullptr};
     QList<ZootechData::AnimalInfo> m_animals;
 };
-
-#endif // ZOOTECHANIMALSPAGE_HPP

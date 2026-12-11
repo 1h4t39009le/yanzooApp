@@ -41,6 +41,7 @@ protected:
 private:
     void rebuild();
     void clearRationRows();
+    QString emptyText() const;
 
     std::unique_ptr<Ui::ZootechAnimalPage> ui;
     ZootechData::AnimalDetails m_animal;

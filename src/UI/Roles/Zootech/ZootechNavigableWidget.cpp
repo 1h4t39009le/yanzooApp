@@ -1,8 +1,8 @@
 #include "ZootechNavigableWidget.hpp"
 #include "ui_ZootechNavigableWidget.h"
 
-#include "Pages/AnimalsPage.hpp"
-#include "Pages/EnclosurePage.hpp"
+#include "Pages/ZootechAnimalsPage.hpp"
+#include "Pages/ZootechEnclosurePage.hpp"
 #include "Pages/ZootechAnimalPage.hpp"
 
 ZootechNavigableWidget::ZootechNavigableWidget(QWidget* parent)

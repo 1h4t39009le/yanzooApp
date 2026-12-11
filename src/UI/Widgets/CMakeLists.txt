@@ -18,4 +18,8 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	ListCardWidget.ui
 	ListCardDelegate.hpp
 	ListCardDelegate.cpp
+	#ListPage
+	ListPageWidget.hpp
+	ListPageWidget.cpp
+	ListPageWidget.ui
 )

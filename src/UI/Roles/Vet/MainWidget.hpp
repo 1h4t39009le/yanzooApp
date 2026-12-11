@@ -1,9 +1,6 @@
 #ifndef VETMAINWIDGET_HPP
 #define VETMAINWIDGET_HPP
 
-#include <QWidget>
-#include <memory>
-
 #include "Core/Session/VetSession.hpp"
 #include "Widgets/TrWidget.hpp"
 
@@ -12,10 +9,6 @@ class RegistrationPage;
 class HistoryPage;
 class NavigationWidget;
 class VetNavigableWidget;
-
-namespace Ui {
-class VetMainWidget;
-}
 
 class VetMainWidget : public TrWidget
 {
@@ -40,7 +33,6 @@ protected:
     void retranslateUi() override;
 
 private:
-    std::unique_ptr<Ui::VetMainWidget> ui;
     VetSession *m_session{nullptr};
     NavigationWidget *m_navigation{nullptr};
     VetNavigableWidget *m_navigable{nullptr};

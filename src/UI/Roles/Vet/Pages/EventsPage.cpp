@@ -1,32 +1,30 @@
 #include "EventsPage.hpp"
-#include "ui_EventsPage.h"
 
-#include "Common/WidgetUpdateGuard.hpp"
-#include "Widgets/ListCardDelegate.hpp"
+#include <QVBoxLayout>
 
-#include <QListWidgetItem>
+#include "Common/UIHelpers.hpp"
+#include "Widgets/ListPageWidget.hpp"
 
-EventsPage::EventsPage(QWidget *parent)
+EventsPage::EventsPage(QWidget* parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::EventsPage>())
 {
-    ui->setupUi(this);
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
 
-    ui->eventList->setItemDelegate(new ListCardDelegate(ui->eventList));
+    m_list = new ListPageWidget(this);
+    root->addWidget(m_list);
+    m_list->setEmptyText(emptyText());
 
-    connect(ui->eventList, &QListWidget::itemClicked,
-            this, [this](QListWidgetItem *item) {
-        if (item) {
-            emit eventSelected(item->data(Qt::UserRole).toInt());
-        }
-    });
+    connect(m_list, &ListPageWidget::itemClicked,
+            this, &EventsPage::eventSelected);
 
     setUnavailable();
 }
 
 EventsPage::~EventsPage() = default;
 
-void EventsPage::setEvents(const QList<VetData::MedicalEventInfo> &events)
+void EventsPage::setEvents(const QList<VetData::MedicalEventInfo>& events)
 {
     m_events = events;
     rebuild();
@@ -35,45 +33,39 @@ void EventsPage::setEvents(const QList<VetData::MedicalEventInfo> &events)
 void EventsPage::setUnavailable()
 {
     m_events.clear();
-    ui->eventList->clear();
-    ui->eventList->clearSelection();
-    ui->eventList->setCurrentRow(-1);
-    ui->emptyLabel->setVisible(true);
-    ui->eventList->setVisible(false);
+    m_list->setUnavailable();
 }
 
-void EventsPage::showEvent(QShowEvent *event)
+void EventsPage::showEvent(QShowEvent* event)
 {
     TrWidget::showEvent(event);
-    ui->eventList->clearSelection();
-    ui->eventList->setCurrentRow(-1);
+    m_list->clearSelection();
 }
 
 void EventsPage::retranslateUi()
 {
-    ui->retranslateUi(this);
+    m_list->setEmptyText(emptyText());
     rebuild();
+}
+
+QString EventsPage::emptyText() const
+{
+    return tr("No medical events assigned");
 }
 
 void EventsPage::rebuild()
 {
-    WidgetUpdateGuard guard(ui->eventList);
-    ui->eventList->clear();
-
-    for (const VetData::MedicalEventInfo &event : m_events) {
-        const QString title = tr("%1: %2").arg(event.type, event.nickname);
-        const QString subtitle = tr("%1, %2, %3 years")
-                                     .arg(event.date.toString(QStringLiteral("dd.MM.yyyy")))
-                                     .arg(event.species)
-                                     .arg(event.age);
-        auto *item = new QListWidgetItem();
-        item->setData(Qt::UserRole, event.id);
-        item->setData(Qt::DisplayRole, title);
-        item->setData(ListCardDelegate::SubtitleRole, subtitle);
-        item->setData(ListCardDelegate::BadgeRole, event.date.toString(QStringLiteral("HH:mm")));
-        ui->eventList->addItem(item);
-    }
-
-    ui->emptyLabel->setVisible(false);
-    ui->eventList->setVisible(true);
+    QList<ListPageItem> items;
+    UiHelpers::fillParsed(items, m_events,
+                          [this](const VetData::MedicalEventInfo& event) {
+                              return ListPageItem{
+                                  event.id,
+                                  tr("%1: %2").arg(event.type, event.nickname),
+                                  tr("%1, %2, %3 years")
+                                      .arg(event.date.toString(QStringLiteral("dd.MM.yyyy")))
+                                      .arg(event.species)
+                                      .arg(event.age),
+                                  event.date.toString(QStringLiteral("HH:mm"))};
+                          });
+    m_list->setItems(items);
 }

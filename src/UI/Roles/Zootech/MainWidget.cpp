@@ -1,15 +1,15 @@
 #include "MainWidget.hpp"
-#include "ui_ZootechMainWidget.h"
 
 #include <QDateTime>
 #include <QDialog>
+#include <QVBoxLayout>
 #include <cstdint>
 #include <variant>
 
 #include "Common/UIHelpers.hpp"
 #include "Forms/ZootechActionForms.hpp"
-#include "Pages/AnimalsPage.hpp"
-#include "Pages/EnclosurePage.hpp"
+#include "Pages/ZootechAnimalsPage.hpp"
+#include "Pages/ZootechEnclosurePage.hpp"
 #include "Pages/ZootechAnimalPage.hpp"
 #include "Widgets/ActionDialog.hpp"
 #include "Widgets/NavigableWidget.hpp"
@@ -62,14 +62,15 @@ ZootechData::AnimalDetails parseAnimalDetails(const Animal& animal, const Ration
 
 ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::ZootechMainWidget>())
     , m_session(session)
 {
-    ui->setupUi(this);
+    auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
 
-    m_navigable = new ZootechNavigableWidget(this);
+    m_navigable = new ZootechNavigableWidget();
     m_navigation = new NavigationWidget(m_navigable, this);
-    ui->rootLayout->addWidget(m_navigation);
+    layout->addWidget(m_navigation);
 
     m_enclosurePage = m_navigable->enclosurePage();
     m_animalsPage = m_navigable->animalsPage();
@@ -412,5 +413,5 @@ void ZootechMainWidget::onPageLoaded(int index)
 
 void ZootechMainWidget::retranslateUi()
 {
-    ui->retranslateUi(this);
+    // Переводом topbar и страниц занимаются NavigationWidget и NavigableWidget.
 }

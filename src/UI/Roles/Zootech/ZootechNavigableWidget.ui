@@ -37,12 +37,12 @@
   <customwidget>
    <class>ZootechEnclosurePage</class>
    <extends>QWidget</extends>
-   <header>Roles/Zootech/Pages/EnclosurePage.hpp</header>
+   <header>Roles/Zootech/Pages/ZootechEnclosurePage.hpp</header>
   </customwidget>
   <customwidget>
    <class>ZootechAnimalsPage</class>
    <extends>QWidget</extends>
-   <header>Roles/Zootech/Pages/AnimalsPage.hpp</header>
+   <header>Roles/Zootech/Pages/ZootechAnimalsPage.hpp</header>
   </customwidget>
   <customwidget>
    <class>ZootechAnimalPage</class>

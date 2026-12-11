@@ -1,32 +1,30 @@
 #include "AnimalsPage.hpp"
-#include "ui_AnimalsPage.h"
 
-#include "Widgets/ListCardDelegate.hpp"
-#include "Common/WidgetUpdateGuard.hpp"
+#include <QVBoxLayout>
 
-#include <QListWidgetItem>
+#include "Common/UIHelpers.hpp"
+#include "Widgets/ListPageWidget.hpp"
 
-AnimalsPage::AnimalsPage(QWidget *parent)
+AnimalsPage::AnimalsPage(QWidget* parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::AnimalsPage>())
 {
-    ui->setupUi(this);
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
 
-    ui->animalList->setItemDelegate(new ListCardDelegate(ui->animalList));
+    m_list = new ListPageWidget(this);
+    root->addWidget(m_list);
+    m_list->setEmptyText(emptyText());
 
-    connect(ui->animalList, &QListWidget::itemClicked,
-            this, [this](QListWidgetItem *item) {
-        if (item) {
-            emit animalSelected(item->data(Qt::UserRole).toInt());
-        }
-    });
+    connect(m_list, &ListPageWidget::itemClicked,
+            this, &AnimalsPage::animalSelected);
 
     setUnavailable();
 }
 
 AnimalsPage::~AnimalsPage() = default;
 
-void AnimalsPage::setAnimals(const QList<KeeperData::AnimalInfo> &animals)
+void AnimalsPage::setAnimals(const QList<KeeperData::AnimalInfo>& animals)
 {
     m_animals = animals;
     rebuild();
@@ -35,42 +33,39 @@ void AnimalsPage::setAnimals(const QList<KeeperData::AnimalInfo> &animals)
 void AnimalsPage::setUnavailable()
 {
     m_animals.clear();
-    ui->animalList->clear();
-    ui->animalList->clearSelection();
-    ui->animalList->setCurrentRow(-1);
-    ui->emptyLabel->setVisible(true);
-    ui->animalList->setVisible(false);
+    m_list->setUnavailable();
 }
 
-void AnimalsPage::showEvent(QShowEvent *event)
+void AnimalsPage::showEvent(QShowEvent* event)
 {
     TrWidget::showEvent(event);
-    ui->animalList->clearSelection();
-    ui->animalList->setCurrentRow(-1);
+    m_list->clearSelection();
 }
 
 void AnimalsPage::retranslateUi()
 {
-    ui->retranslateUi(this);
+    m_list->setEmptyText(emptyText());
     rebuild();
+}
+
+QString AnimalsPage::emptyText() const
+{
+    return tr("No animals in this enclosure");
 }
 
 void AnimalsPage::rebuild()
 {
-    WidgetUpdateGuard guard(ui->animalList);
-    ui->animalList->clear();
-    for (const KeeperData::AnimalInfo &animal : m_animals) {
-        const QString subtitle = tr("%1, age %2, fed %3 h ago")
-                                     .arg(animal.species)
-                                     .arg(animal.age)
-                                     .arg(animal.hoursSinceFed);
-        auto *item = new QListWidgetItem();
-        item->setData(Qt::UserRole, animal.id);
-        item->setData(Qt::DisplayRole, animal.nickname);
-        item->setData(ListCardDelegate::SubtitleRole, subtitle);
-        ui->animalList->addItem(item);
-    }
-
-    ui->emptyLabel->setVisible(false);
-    ui->animalList->setVisible(true);
+    QList<ListPageItem> items;
+    UiHelpers::fillParsed(items, m_animals,
+                          [this](const KeeperData::AnimalInfo& animal) {
+                              return ListPageItem{
+                                  animal.id,
+                                  animal.nickname,
+                                  tr("%1, age %2, fed %3 h ago")
+                                      .arg(animal.species)
+                                      .arg(animal.age)
+                                      .arg(animal.hoursSinceFed),
+                                  {}};
+                          });
+    m_list->setItems(items);
 }

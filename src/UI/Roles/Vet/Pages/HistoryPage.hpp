@@ -2,28 +2,21 @@
 #define HISTORYPAGE_HPP
 
 #include <QList>
-#include <memory>
 
 #include "VetData.hpp"
 #include "Widgets/TrWidget.hpp"
 
-namespace Ui {
-class HistoryPage;
-}
+class ListPageWidget;
 
-// История болезни выбранного животного.
-//
-// Данные приходят из VetMainWidget (адаптер Core -> UI): Core отдаёт их
-// сигналом VetAccessView::medicalHistoryLoaded().
 class HistoryPage : public TrWidget
 {
     Q_OBJECT
 
 public:
-    explicit HistoryPage(QWidget *parent = nullptr);
+    explicit HistoryPage(QWidget* parent = nullptr);
     ~HistoryPage() override;
 
-    void setHistory(const QList<VetData::MedicalHistoryEntry> &history);
+    void setHistory(const QList<VetData::MedicalHistoryEntry>& history);
     void setUnavailable();
 
 protected:
@@ -31,8 +24,9 @@ protected:
 
 private:
     void rebuild();
+    QString emptyText() const;
 
-    std::unique_ptr<Ui::HistoryPage> ui;
+    ListPageWidget* m_list{nullptr};
     QList<VetData::MedicalHistoryEntry> m_history;
 };
 

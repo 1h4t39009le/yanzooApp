@@ -1,25 +1,27 @@
 #include "HistoryPage.hpp"
-#include "ui_HistoryPage.h"
 
-#include "Common/WidgetUpdateGuard.hpp"
-#include "Widgets/ListCardDelegate.hpp"
+#include <QVBoxLayout>
 
-#include <QListWidgetItem>
+#include "Common/UIHelpers.hpp"
+#include "Widgets/ListPageWidget.hpp"
 
-HistoryPage::HistoryPage(QWidget *parent)
+HistoryPage::HistoryPage(QWidget* parent)
     : TrWidget(parent)
-    , ui(std::make_unique<Ui::HistoryPage>())
 {
-    ui->setupUi(this);
+    auto* root = new QVBoxLayout(this);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
 
-    ui->historyList->setItemDelegate(new ListCardDelegate(ui->historyList));
+    m_list = new ListPageWidget(this);
+    root->addWidget(m_list);
+    m_list->setEmptyText(emptyText());
 
     setUnavailable();
 }
 
 HistoryPage::~HistoryPage() = default;
 
-void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry> &history)
+void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry>& history)
 {
     m_history = history;
     rebuild();
@@ -28,34 +30,32 @@ void HistoryPage::setHistory(const QList<VetData::MedicalHistoryEntry> &history)
 void HistoryPage::setUnavailable()
 {
     m_history.clear();
-    ui->historyList->clear();
-    ui->emptyLabel->setVisible(true);
-    ui->historyList->setVisible(false);
+    m_list->setUnavailable();
 }
 
 void HistoryPage::retranslateUi()
 {
-    ui->retranslateUi(this);
+    m_list->setEmptyText(emptyText());
     rebuild();
+}
+
+QString HistoryPage::emptyText() const
+{
+    return tr("No history entries for this animal");
 }
 
 void HistoryPage::rebuild()
 {
-    WidgetUpdateGuard guard(ui->historyList);
-    ui->historyList->clear();
-
-    for (const VetData::MedicalHistoryEntry &entry : m_history) {
-        const QString subtitle = tr("%1 — %2")
-                                     .arg(entry.date.toString(QStringLiteral("dd.MM.yyyy HH:mm")),
-                                          entry.result);
-
-        auto *item = new QListWidgetItem();
-        item->setData(Qt::DisplayRole, entry.type);
-        item->setData(ListCardDelegate::SubtitleRole, subtitle);
-        item->setData(ListCardDelegate::BadgeRole, entry.date.toString(QStringLiteral("HH:mm")));
-        ui->historyList->addItem(item);
-    }
-
-    ui->emptyLabel->setVisible(false);
-    ui->historyList->setVisible(true);
+    QList<ListPageItem> items;
+    UiHelpers::fillParsed(items, m_history,
+                          [this](const VetData::MedicalHistoryEntry& entry) {
+                              return ListPageItem{
+                                  {},
+                                  entry.type,
+                                  tr("%1 — %2")
+                                      .arg(entry.date.toString(QStringLiteral("dd.MM.yyyy HH:mm")))
+                                      .arg(entry.result),
+                                  entry.date.toString(QStringLiteral("HH:mm"))};
+                          });
+    m_list->setItems(items);
 }

@@ -10,7 +10,6 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#MainWidget
 	Keeper/MainWidget.hpp
 	Keeper/MainWidget.cpp
-	Keeper/MainWidget.ui
 	#KeeperNavigableWidget
 	Keeper/KeeperNavigableWidget.hpp
 	Keeper/KeeperNavigableWidget.cpp
@@ -20,11 +19,9 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#Pages/EnclosurePage
 	Keeper/Pages/EnclosurePage.hpp
 	Keeper/Pages/EnclosurePage.cpp
-	Keeper/Pages/EnclosurePage.ui
 	#Pages/AnimalsPage
 	Keeper/Pages/AnimalsPage.hpp
 	Keeper/Pages/AnimalsPage.cpp
-	Keeper/Pages/AnimalsPage.ui
 	#Pages/FeedingPage
 	Keeper/Pages/FeedingPage.hpp
 	Keeper/Pages/FeedingPage.cpp
@@ -36,7 +33,6 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#MainWidget
 	Vet/MainWidget.hpp
 	Vet/MainWidget.cpp
-	Vet/VetMainWidget.ui
 	#VetNavigableWidget
 	Vet/VetNavigableWidget.hpp
 	Vet/VetNavigableWidget.cpp
@@ -46,7 +42,6 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#Pages/EventsPage
 	Vet/Pages/EventsPage.hpp
 	Vet/Pages/EventsPage.cpp
-	Vet/Pages/EventsPage.ui
 	#Pages/RegistrationPage
 	Vet/Pages/RegistrationPage.hpp
 	Vet/Pages/RegistrationPage.cpp
@@ -54,26 +49,22 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	#Pages/HistoryPage
 	Vet/Pages/HistoryPage.hpp
 	Vet/Pages/HistoryPage.cpp
-	Vet/Pages/HistoryPage.ui
 ##Zootech
 	#MainWidget
 	Zootech/MainWidget.hpp
 	Zootech/MainWidget.cpp
-	Zootech/ZootechMainWidget.ui
 	#ZootechNavigableWidget
 	Zootech/ZootechNavigableWidget.hpp
 	Zootech/ZootechNavigableWidget.cpp
 	Zootech/ZootechNavigableWidget.ui
 	#ZootechData
 	Zootech/ZootechData.hpp
-	#Pages/EnclosurePage
-	Zootech/Pages/EnclosurePage.hpp
-	Zootech/Pages/EnclosurePage.cpp
-	Zootech/Pages/ZootechEnclosurePage.ui
-	#Pages/AnimalsPage
-	Zootech/Pages/AnimalsPage.hpp
-	Zootech/Pages/AnimalsPage.cpp
-	Zootech/Pages/ZootechAnimalsPage.ui
+	#Pages/ZootechEnclosurePage
+	Zootech/Pages/ZootechEnclosurePage.hpp
+	Zootech/Pages/ZootechEnclosurePage.cpp
+	#Pages/ZootechAnimalsPage
+	Zootech/Pages/ZootechAnimalsPage.hpp
+	Zootech/Pages/ZootechAnimalsPage.cpp
 	#Pages/ZootechAnimalPage
 	Zootech/Pages/ZootechAnimalPage.hpp
 	Zootech/Pages/ZootechAnimalPage.cpp

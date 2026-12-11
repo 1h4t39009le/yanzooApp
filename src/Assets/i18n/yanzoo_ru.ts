@@ -23,17 +23,12 @@
 <context>
     <name>AnimalsPage</name>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.ui" line="40"/>
-        <source>Animals</source>
-        <translation>Животные</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.ui" line="56"/>
+        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.cpp" line="53"/>
         <source>No animals in this enclosure</source>
         <translation>В этом вольере нет животных</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.cpp" line="63"/>
+        <location filename="../../UI/Roles/Keeper/Pages/AnimalsPage.cpp" line="64"/>
         <source>%1, age %2, fed %3 h ago</source>
         <translation>%1, возраст %2, кормили %3 ч назад</translation>
     </message>
@@ -80,17 +75,12 @@
 <context>
     <name>EnclosurePage</name>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/EnclosurePage.ui" line="40"/>
-        <source>Enclosures</source>
-        <translation>Вольеры</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Keeper/Pages/EnclosurePage.ui" line="56"/>
+        <location filename="../../UI/Roles/Keeper/Pages/EnclosurePage.cpp" line="53"/>
         <source>No enclosures assigned</source>
         <translation>Вольеры не назначены</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/EnclosurePage.cpp" line="69"/>
+        <location filename="../../UI/Roles/Keeper/Pages/EnclosurePage.cpp" line="64"/>
         <source>Animals: %1</source>
         <translation>Животных: %1</translation>
     </message>
@@ -98,22 +88,17 @@
 <context>
     <name>EventsPage</name>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.ui" line="40"/>
-        <source>Assigned medical events</source>
-        <translation>Назначенные мероприятия</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.ui" line="56"/>
+        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="53"/>
         <source>No medical events assigned</source>
         <translation>Мероприятия не назначены</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="64"/>
+        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="63"/>
         <source>%1: %2</source>
         <translation>%1: %2</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="65"/>
+        <location filename="../../UI/Roles/Vet/Pages/EventsPage.cpp" line="64"/>
         <source>%1, %2, %3 years</source>
         <translation>%1, %2, %3 лет</translation>
     </message>
@@ -121,65 +106,60 @@
 <context>
     <name>FeedingPage</name>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="45"/>
-        <source>Feeding</source>
-        <translation>Кормление</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="55"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="40"/>
         <source>Animal — feeding registration</source>
         <translation>Животное — регистрация кормления</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="132"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="117"/>
         <source>Time since the last feeding</source>
         <translation>Время с последнего кормления</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="147"/>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="198"/>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="215"/>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="232"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="132"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="183"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="200"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="217"/>
         <source>—</source>
         <translation>—</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="173"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="158"/>
         <source>Animal details</source>
         <translation>Данные животного</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="191"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="176"/>
         <source>Species:</source>
         <translation>Вид:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="208"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="193"/>
         <source>Gender:</source>
         <translation>Пол:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="225"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="210"/>
         <source>Age:</source>
         <translation>Возраст:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="278"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="263"/>
         <source>Ration:</source>
         <translation>Рацион:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="374"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="359"/>
         <source>Observations after feeding</source>
         <translation>Наблюдения после кормления</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="396"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="381"/>
         <source>Enter observations...</source>
         <translation>Введите наблюдения...</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="412"/>
+        <location filename="../../UI/Roles/Keeper/Pages/FeedingPage.ui" line="397"/>
         <source>Register feeding</source>
         <translation>Зарегистрировать кормление</translation>
     </message>
@@ -207,22 +187,12 @@
 <context>
     <name>HistoryPage</name>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="45"/>
-        <source>Event history</source>
-        <translation>История мероприятий</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="55"/>
-        <source>Animal — medical history</source>
-        <translation>Животное — история болезни</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.ui" line="73"/>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="44"/>
         <source>No history entries for this animal</source>
         <translation>Записей в истории для этого животного нет</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="48"/>
+        <location filename="../../UI/Roles/Vet/Pages/HistoryPage.cpp" line="55"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
@@ -355,70 +325,65 @@
 <context>
     <name>RegistrationPage</name>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="45"/>
-        <source>Event registration</source>
-        <translation>Оформление мероприятия</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="58"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="40"/>
         <source>Medical event</source>
         <translation>Мероприятие</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="143"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="125"/>
         <source>Assigned to: —</source>
         <translation>Назначено на: —</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="191"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="173"/>
         <source>Animal information</source>
         <translation>Информация о животном</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="209"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="191"/>
         <source>Species:</source>
         <translation>Вид:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="216"/>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="233"/>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="250"/>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="267"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="198"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="215"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="232"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="249"/>
         <source>—</source>
         <translation>—</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="226"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="208"/>
         <source>Nickname:</source>
         <translation>Кличка:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="243"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="225"/>
         <source>Gender:</source>
         <translation>Пол:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="260"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="242"/>
         <source>Age:</source>
         <translation>Возраст:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="300"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="282"/>
         <source>Event history</source>
         <translation>История мероприятий</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="348"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="330"/>
         <source>Event result</source>
         <translation>Результат мероприятия</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="370"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="352"/>
         <source>Enter the result of the medical event...</source>
         <translation>Введите результат мероприятия...</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="389"/>
+        <location filename="../../UI/Roles/Vet/Pages/RegistrationPage.ui" line="371"/>
         <source>Save result</source>
         <translation>Сохранить результат</translation>
     </message>
@@ -628,94 +593,94 @@
 <context>
     <name>ZootechAnimalPage</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="50"/>
-        <source>Animal</source>
-        <translation>Животное</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="60"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="37"/>
         <source>Animal — details</source>
         <translation>Животное — данные</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="138"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="113"/>
         <source>Animal details</source>
         <translation>Данные животного</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="156"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="131"/>
         <source>Species:</source>
         <translation>Вид:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="163"/>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="180"/>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="197"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="141"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="158"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="175"/>
         <source>—</source>
         <translation>—</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="173"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="148"/>
         <source>Gender:</source>
         <translation>Пол:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="190"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="165"/>
         <source>Age:</source>
         <translation>Возраст:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="243"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="218"/>
         <source>Ration:</source>
         <translation>Рацион:</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="339"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="314"/>
         <source>Feeding history</source>
         <translation>История кормлений</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="367"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="332"/>
         <source>Change ration</source>
         <translation>Сменить рацион</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="372"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="337"/>
         <source>Move</source>
         <translation>Переместить</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="377"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="342"/>
         <source>Send to rest</source>
         <translation>Отправить на выбытие</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="382"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.ui" line="347"/>
         <source>Assign med event</source>
         <translation>Назначить мед. мероприятие</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="83"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="84"/>
         <source>%1 — animal details</source>
         <translation>%1 — данные животного</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="88"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="89"/>
         <source>%1 years</source>
         <translation>%1 лет</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="89"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="90"/>
         <source>Ration: %1</source>
         <translation>Рацион: %1</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="99"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="103"/>
         <source>%1 — %2</source>
         <translation>%1 — %2</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="104"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="123"/>
+        <source>No feeding entries</source>
+        <translation>Нет записей о кормлении</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalPage.cpp" line="102"/>
         <source>Feeding</source>
         <translation>Кормление</translation>
     </message>
@@ -723,17 +688,12 @@
 <context>
     <name>ZootechAnimalsPage</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalsPage.ui" line="40"/>
-        <source>Animals</source>
-        <translation>Животные</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalsPage.ui" line="56"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalsPage.cpp" line="53"/>
         <source>No animals in this enclosure</source>
         <translation>В этом вольере нет животных</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/AnimalsPage.cpp" line="64"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechAnimalsPage.cpp" line="64"/>
         <source>%1, age %2</source>
         <translation>%1, возраст %2</translation>
     </message>
@@ -779,37 +739,35 @@
 <context>
     <name>ZootechEnclosurePage</name>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.ui" line="45"/>
-        <source>Enclosures</source>
-        <translation>Вольеры</translation>
-    </message>
-    <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.ui" line="76"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="73"/>
         <source>No enclosures assigned</source>
         <translation>Вольеры не назначены</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.ui" line="111"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="20"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="65"/>
         <source>Register admission</source>
         <translation>Регистрация поступления</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.ui" line="116"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="21"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="66"/>
         <source>Register enclosure</source>
         <translation>Регистрация вольера</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.ui" line="121"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="22"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="67"/>
         <source>Register ration</source>
         <translation>Регистрация рациона</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/EnclosurePage.cpp" line="85"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="85"/>
         <source>Animals: %1 of %2</source>
         <translation>Животных: %1 из %2</translation>
     </message>
     <message>
-        <location filename="../../UI/Roles/Zootech/Pages/EnclosurePage.cpp" line="86"/>
+        <location filename="../../UI/Roles/Zootech/Pages/ZootechEnclosurePage.cpp" line="88"/>
         <source>Animals: %1</source>
         <translation>Животных: %1</translation>
     </message>

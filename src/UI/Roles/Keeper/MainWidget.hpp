@@ -1,9 +1,6 @@
 #ifndef KEEPERMAINWIDGET_HPP
 #define KEEPERMAINWIDGET_HPP
 
-#include <QWidget>
-#include <memory>
-
 #include "Core/Session/KeeperSession.hpp"
 #include "Widgets/TrWidget.hpp"
 
@@ -12,10 +9,6 @@ class AnimalsPage;
 class FeedingPage;
 class NavigationWidget;
 class KeeperNavigableWidget;
-
-namespace Ui {
-class KeeperMainWidget;
-}
 
 class KeeperMainWidget : public TrWidget
 {
@@ -41,7 +34,6 @@ protected:
     void retranslateUi() override;
 
 private:
-    std::unique_ptr<Ui::KeeperMainWidget> ui;
     KeeperSession *m_session{nullptr};
     NavigationWidget *m_navigation{nullptr};
     KeeperNavigableWidget *m_navigable{nullptr};
