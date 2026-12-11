@@ -33,7 +33,7 @@ private slots:
     void onAnimalSelected(int animalId);
     void onFeedingRequested(int animalId, const QString &notes);
 //Navigation
-    void onPageChanged(QWidget *page);
+    void onPageLoaded(int index);
 
 protected:
     void retranslateUi() override;

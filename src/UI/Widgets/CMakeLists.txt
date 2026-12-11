@@ -7,6 +7,8 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	ActionDialog.cpp
 	ActionDialog.ui
 	#Navigation
+	NavigableWidget.hpp
+	NavigableWidget.cpp
 	NavigationWidget.hpp
 	NavigationWidget.cpp
 	NavigationWidget.ui

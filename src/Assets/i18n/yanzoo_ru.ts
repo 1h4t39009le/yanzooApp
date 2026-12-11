@@ -228,6 +228,24 @@
     </message>
 </context>
 <context>
+    <name>KeeperNavigableWidget</name>
+    <message>
+        <location filename="../../UI/Roles/Keeper/KeeperNavigableWidget.cpp" line="53"/>
+        <source>Enclosures</source>
+        <translation>Вольеры</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Keeper/KeeperNavigableWidget.cpp" line="55"/>
+        <source>Animals</source>
+        <translation>Животные</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Keeper/KeeperNavigableWidget.cpp" line="57"/>
+        <source>Feeding</source>
+        <translation>Кормление</translation>
+    </message>
+</context>
+<context>
     <name>KeeperSession</name>
     <message>
         <location filename="../../Core/Session/KeeperSession.cpp" line="105"/>
@@ -324,7 +342,12 @@
         <translation>Назад</translation>
     </message>
     <message>
-        <location filename="../../UI/Widgets/NavigationWidget.ui" line="89"/>
+        <location filename="../../UI/Widgets/NavigationWidget.ui" line="72"/>
+        <source>Page</source>
+        <translation>Страница</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Widgets/NavigationWidget.ui" line="104"/>
         <source>Actions</source>
         <translation>Действия</translation>
     </message>
@@ -498,6 +521,24 @@
         <location filename="../../Core/Sql/Repo/SqlZootechRepo.cpp" line="407"/>
         <source>Ration was not found.</source>
         <translation>Рацион не найден.</translation>
+    </message>
+</context>
+<context>
+    <name>VetNavigableWidget</name>
+    <message>
+        <location filename="../../UI/Roles/Vet/VetNavigableWidget.cpp" line="53"/>
+        <source>Events</source>
+        <translation>Мероприятия</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/VetNavigableWidget.cpp" line="55"/>
+        <source>Registration</source>
+        <translation>Регистрация</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Vet/VetNavigableWidget.cpp" line="57"/>
+        <source>History</source>
+        <translation>История</translation>
     </message>
 </context>
 <context>
@@ -858,6 +899,24 @@
         <location filename="../../UI/Roles/Zootech/Forms/ZootechActionForms.cpp" line="59"/>
         <source>Move</source>
         <translation>Переместить</translation>
+    </message>
+</context>
+<context>
+    <name>ZootechNavigableWidget</name>
+    <message>
+        <location filename="../../UI/Roles/Zootech/ZootechNavigableWidget.cpp" line="56"/>
+        <source>Enclosures</source>
+        <translation>Вольеры</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/ZootechNavigableWidget.cpp" line="58"/>
+        <source>Animals</source>
+        <translation>Животные</translation>
+    </message>
+    <message>
+        <location filename="../../UI/Roles/Zootech/ZootechNavigableWidget.cpp" line="60"/>
+        <source>Animal</source>
+        <translation>Животное</translation>
     </message>
 </context>
 <context>

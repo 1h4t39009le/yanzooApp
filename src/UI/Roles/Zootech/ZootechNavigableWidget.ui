@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>ZootechNavigableWidget</class>
+ <widget class="QWidget" name="ZootechNavigableWidget">
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing">
+    <number>0</number>
+   </property>
+   <property name="leftMargin">
+    <number>0</number>
+   </property>
+   <property name="topMargin">
+    <number>0</number>
+   </property>
+   <property name="rightMargin">
+    <number>0</number>
+   </property>
+   <property name="bottomMargin">
+    <number>0</number>
+   </property>
+   <item>
+    <widget class="QStackedWidget" name="pageStack">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+       <horstretch>0</horstretch>
+       <verstretch>1</verstretch>
+      </sizepolicy>
+     </property>
+     <widget class="ZootechEnclosurePage" name="enclosurePage"/>
+     <widget class="ZootechAnimalsPage" name="animalsPage"/>
+     <widget class="ZootechAnimalPage" name="animalPage"/>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>ZootechEnclosurePage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Zootech/Pages/EnclosurePage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>ZootechAnimalsPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Zootech/Pages/AnimalsPage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>ZootechAnimalPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Zootech/Pages/ZootechAnimalPage.hpp</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

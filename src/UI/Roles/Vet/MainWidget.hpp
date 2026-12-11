@@ -32,7 +32,7 @@ private slots:
     void onResultSubmitted(int eventId, const QString &result);
     void onHistoryRequested(int animalId);
 //Navigation
-    void onPageChanged(QWidget *page);
+    void onPageLoaded(int index);
 
 protected:
     void retranslateUi() override;

@@ -8,43 +8,45 @@
 
 class QAction;
 class QMenu;
+class NavigableWidget;
 
 namespace Ui {
 class NavigationWidget;
 }
 
-// Общая навигация ролей: верхняя панель (назад + действия) и область страниц.
-// Обработчик goBack/goPage целиком живёт здесь; роли только подключают
-// signal pageChanged, чтобы обновить меню действий и состояние сессии.
+// Верхняя панель ролей: назад / заголовок / действия.
+// Под панелью лежит contentHost, куда вставляется NavigableWidget.
 class NavigationWidget : public TrWidget
 {
     Q_OBJECT
 
 public:
     explicit NavigationWidget(QWidget* parent = nullptr);
+    NavigationWidget(NavigableWidget* navigable, QWidget* parent = nullptr);
     ~NavigationWidget() override;
 
-    void addPage(QWidget* page);
-    void goPage(QWidget* page);
+    void setNavigable(NavigableWidget* navigable);
+
+public slots:
+    void goPage(int index);
     void goBack();
-
-    QWidget* currentPage() const;
-    int currentIndex() const;
-    int count() const;
-    QWidget* page(int index) const;
-
-    void setActions(const QList<QAction*>& actions);
-
-signals:
-    void pageChanged(QWidget* page);
 
 protected:
     void retranslateUi() override;
 
+private slots:
+    void applyPageLoaded(int index,
+                         const QString& title,
+                         const QList<QAction*>& actions);
+
 private:
-    void updateChrome();
+    void setActions(const QList<QAction*>& actions);
 
     std::unique_ptr<Ui::NavigationWidget> ui;
+    NavigableWidget* m_navigable{nullptr};
+    QMetaObject::Connection m_requestConnection;
+    QMetaObject::Connection m_loadedConnection;
     QMenu* m_actionsMenu{nullptr};
+    int m_currentIndex{0};
     bool m_hasActions{false};
 };

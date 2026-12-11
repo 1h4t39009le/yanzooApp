@@ -59,6 +59,21 @@
        </widget>
       </item>
       <item>
+       <widget class="QLabel" name="titleLabel">
+        <property name="font">
+         <font>
+          <pointsize>16</pointsize>
+         </font>
+        </property>
+        <property name="role" stdset="0">
+         <string notr="true">title</string>
+        </property>
+        <property name="text">
+         <string>Page</string>
+        </property>
+       </widget>
+      </item>
+      <item>
        <spacer name="topSpacer">
         <property name="orientation">
          <enum>Qt::Orientation::Horizontal</enum>
@@ -94,13 +109,24 @@
     </widget>
    </item>
    <item>
-    <widget class="QStackedWidget" name="pageStack">
-     <property name="sizePolicy">
-      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
-       <horstretch>0</horstretch>
-       <verstretch>1</verstretch>
-      </sizepolicy>
-     </property>
+    <widget class="QWidget" name="contentHost" native="true">
+     <layout class="QVBoxLayout" name="contentLayout">
+      <property name="spacing">
+       <number>0</number>
+      </property>
+      <property name="leftMargin">
+       <number>0</number>
+      </property>
+      <property name="topMargin">
+       <number>0</number>
+      </property>
+      <property name="rightMargin">
+       <number>0</number>
+      </property>
+      <property name="bottomMargin">
+       <number>0</number>
+      </property>
+     </layout>
     </widget>
    </item>
   </layout>

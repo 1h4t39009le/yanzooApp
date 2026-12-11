@@ -12,8 +12,10 @@
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/ZootechAnimalPage.hpp"
 #include "Widgets/ActionDialog.hpp"
+#include "Widgets/NavigableWidget.hpp"
 #include "Widgets/NavigationWidget.hpp"
 #include "ZootechData.hpp"
+#include "ZootechNavigableWidget.hpp"
 
 namespace {
 
@@ -65,12 +67,11 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
 {
     ui->setupUi(this);
 
-    m_enclosurePage = new ZootechEnclosurePage(ui->navigationWidget);
-    m_animalsPage = new ZootechAnimalsPage(ui->navigationWidget);
-    m_animalPage = new ZootechAnimalPage(ui->navigationWidget);
-    ui->navigationWidget->addPage(m_enclosurePage);
-    ui->navigationWidget->addPage(m_animalsPage);
-    ui->navigationWidget->addPage(m_animalPage);
+    ui->navigationWidget->setNavigable(ui->navigable);
+
+    m_enclosurePage = ui->navigable->enclosurePage();
+    m_animalsPage = ui->navigable->animalsPage();
+    m_animalPage = ui->navigable->animalPage();
 
     m_actionDialog = new ActionDialog(this);
     connect(m_actionDialog, &QDialog::accepted,
@@ -117,10 +118,10 @@ ZootechMainWidget::ZootechMainWidget(ZootechSession* session, QWidget* parent)
             this, &ZootechMainWidget::onMedEventAssignmentRequested);
 
     // Navigation
-    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
-            this, &ZootechMainWidget::onPageChanged);
+    connect(ui->navigable, &NavigableWidget::pageLoaded,
+            this, &ZootechMainWidget::onPageLoaded);
 
-    ui->navigationWidget->goPage(m_enclosurePage);
+    ui->navigable->requestPage(0);
 }
 
 ZootechMainWidget::~ZootechMainWidget() = default;
@@ -236,14 +237,14 @@ void ZootechMainWidget::onRegAdmissionLayer(
 void ZootechMainWidget::onEnclosureSelected(int enclosureId)
 {
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    ui->navigationWidget->goPage(m_animalsPage);
+    ui->navigable->requestPage(1);
 }
 
 void ZootechMainWidget::onAnimalSelected(int animalId)
 {
     m_selectedAnimalId = animalId;
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    ui->navigationWidget->goPage(m_animalPage);
+    ui->navigable->requestPage(2);
 }
 
 void ZootechMainWidget::onRationChangeRequested()
@@ -400,15 +401,10 @@ void ZootechMainWidget::onDialogAccepted()
     m_activeForm = ActiveForm::None;
 }
 
-void ZootechMainWidget::onPageChanged(QWidget* page)
+void ZootechMainWidget::onPageLoaded(int index)
 {
-    if (page == m_enclosurePage) {
-        ui->navigationWidget->setActions(m_enclosurePage->actions());
+    if (index == 0) {
         m_session->refreshGlobal();
-    } else if (page == m_animalPage) {
-        ui->navigationWidget->setActions(m_animalPage->actions());
-    } else {
-        ui->navigationWidget->setActions({});
     }
 }
 

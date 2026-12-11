@@ -8,6 +8,7 @@
 #include "Pages/HistoryPage.hpp"
 #include "Pages/RegistrationPage.hpp"
 #include "VetData.hpp"
+#include "Widgets/NavigableWidget.hpp"
 #include "Widgets/NavigationWidget.hpp"
 
 namespace {
@@ -51,12 +52,11 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
-    m_eventsPage = new EventsPage(ui->navigationWidget);
-    m_registrationPage = new RegistrationPage(ui->navigationWidget);
-    m_historyPage = new HistoryPage(ui->navigationWidget);
-    ui->navigationWidget->addPage(m_eventsPage);
-    ui->navigationWidget->addPage(m_registrationPage);
-    ui->navigationWidget->addPage(m_historyPage);
+    ui->navigationWidget->setNavigable(ui->navigable);
+
+    m_eventsPage = ui->navigable->eventsPage();
+    m_registrationPage = ui->navigable->registrationPage();
+    m_historyPage = ui->navigable->historyPage();
 
 //Session
 
@@ -75,10 +75,10 @@ VetMainWidget::VetMainWidget(VetSession *session, QWidget *parent)
             this, &VetMainWidget::onHistoryRequested);
 
 //Navigation
-    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
-            this, &VetMainWidget::onPageChanged);
+    connect(ui->navigable, &NavigableWidget::pageLoaded,
+            this, &VetMainWidget::onPageLoaded);
 
-	ui->navigationWidget->goPage(m_eventsPage);
+	ui->navigable->requestPage(0);
 }
 
 VetMainWidget::~VetMainWidget() = default;
@@ -114,7 +114,7 @@ void VetMainWidget::onMedEventLayer(const VetSession::MedEventLoader::State &sta
 void VetMainWidget::onEventSelected(int eventId)
 {
     m_session->selectMedEvent(MedEventId{static_cast<std::uint64_t>(eventId)});
-    ui->navigationWidget->goPage(m_registrationPage);
+    ui->navigable->requestPage(1);
 }
 
 void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
@@ -124,12 +124,12 @@ void VetMainWidget::onResultSubmitted(int eventId, const QString &result)
 
 void VetMainWidget::onHistoryRequested(int)
 {
-    ui->navigationWidget->goPage(m_historyPage);
+    ui->navigable->requestPage(2);
 }
 
-void VetMainWidget::onPageChanged(QWidget *page)
+void VetMainWidget::onPageLoaded(int index)
 {
-    if (page == m_eventsPage) {
+    if (index == 0) {
         m_session->refreshGlobal();
     }
 }

@@ -8,6 +8,7 @@
 #include "Pages/AnimalsPage.hpp"
 #include "Pages/EnclosurePage.hpp"
 #include "Pages/FeedingPage.hpp"
+#include "Widgets/NavigableWidget.hpp"
 #include "Widgets/NavigationWidget.hpp"
 
 namespace {
@@ -49,12 +50,11 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
 {
     ui->setupUi(this);
 
-    m_enclosurePage = new EnclosurePage(ui->navigationWidget);
-    m_animalsPage = new AnimalsPage(ui->navigationWidget);
-    m_feedingPage = new FeedingPage(ui->navigationWidget);
-    ui->navigationWidget->addPage(m_enclosurePage);
-    ui->navigationWidget->addPage(m_animalsPage);
-    ui->navigationWidget->addPage(m_feedingPage);
+    ui->navigationWidget->setNavigable(ui->navigable);
+
+    m_enclosurePage = ui->navigable->enclosurePage();
+    m_animalsPage = ui->navigable->animalsPage();
+    m_feedingPage = ui->navigable->feedingPage();
 
 //Session
 
@@ -73,10 +73,10 @@ KeeperMainWidget::KeeperMainWidget(KeeperSession *session, QWidget *parent)
             this, &KeeperMainWidget::onFeedingRequested);
 
 //Navigation
-    connect(ui->navigationWidget, &NavigationWidget::pageChanged,
-            this, &KeeperMainWidget::onPageChanged);
+    connect(ui->navigable, &NavigableWidget::pageLoaded,
+            this, &KeeperMainWidget::onPageLoaded);
 
-	ui->navigationWidget->goPage(m_enclosurePage);
+	ui->navigable->requestPage(0);
 }
 
 KeeperMainWidget::~KeeperMainWidget() = default;
@@ -119,13 +119,13 @@ void KeeperMainWidget::onAnimalLayer(const KeeperSession::AnimalLoader::State &s
 void KeeperMainWidget::onEnclosureSelected(int enclosureId)
 {
     m_session->selectEnclosure(EnclosureId{static_cast<std::uint64_t>(enclosureId)});
-    ui->navigationWidget->goPage(m_animalsPage);
+    ui->navigable->requestPage(1);
 }
 
 void KeeperMainWidget::onAnimalSelected(int animalId)
 {
     m_session->selectAnimal(AnimalId{static_cast<std::uint64_t>(animalId)});
-    ui->navigationWidget->goPage(m_feedingPage);
+    ui->navigable->requestPage(2);
 }
 
 void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
@@ -134,9 +134,9 @@ void KeeperMainWidget::onFeedingRequested(int animalId, const QString &notes)
     ui->navigationWidget->goBack();
 }
 
-void KeeperMainWidget::onPageChanged(QWidget *page)
+void KeeperMainWidget::onPageLoaded(int index)
 {
-    if (page == m_enclosurePage) {
+    if (index == 0) {
         m_session->refreshGlobal();
     }
 }

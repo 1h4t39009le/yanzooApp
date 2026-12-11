@@ -47,7 +47,7 @@ private slots:
     // Dialog
     void onDialogAccepted();
     // Navigation
-    void onPageChanged(QWidget* page);
+    void onPageLoaded(int index);
 
 protected:
     void retranslateUi() override;

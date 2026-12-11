@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>KeeperNavigableWidget</class>
+ <widget class="QWidget" name="KeeperNavigableWidget">
+  <layout class="QVBoxLayout" name="rootLayout">
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
+   <item>
+    <widget class="QStackedWidget" name="pageStack">
+     <property name="sizePolicy">
+      <sizepolicy hsizetype="Expanding" vsizetype="Expanding">
+       <horstretch>0</horstretch>
+       <verstretch>1</verstretch>
+      </sizepolicy>
+     </property>
+     <widget class="EnclosurePage" name="enclosurePage"/>
+     <widget class="AnimalsPage" name="animalsPage"/>
+     <widget class="FeedingPage" name="feedingPage"/>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>EnclosurePage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/EnclosurePage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>AnimalsPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/AnimalsPage.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>FeedingPage</class>
+   <extends>QWidget</extends>
+   <header>Roles/Keeper/Pages/FeedingPage.hpp</header>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections/>
+</ui>

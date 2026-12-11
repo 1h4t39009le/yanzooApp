@@ -11,23 +11,16 @@
    </rect>
   </property>
   <layout class="QVBoxLayout" name="rootLayout">
-   <property name="spacing">
-    <number>0</number>
-   </property>
-   <property name="leftMargin">
-    <number>0</number>
-   </property>
-   <property name="topMargin">
-    <number>0</number>
-   </property>
-   <property name="rightMargin">
-    <number>0</number>
-   </property>
-   <property name="bottomMargin">
-    <number>0</number>
-   </property>
+   <property name="spacing"><number>0</number></property>
+   <property name="leftMargin"><number>0</number></property>
+   <property name="topMargin"><number>0</number></property>
+   <property name="rightMargin"><number>0</number></property>
+   <property name="bottomMargin"><number>0</number></property>
    <item>
     <widget class="NavigationWidget" name="navigationWidget"/>
+   </item>
+   <item>
+    <widget class="VetNavigableWidget" name="navigable"/>
    </item>
   </layout>
  </widget>
@@ -36,6 +29,11 @@
    <class>NavigationWidget</class>
    <extends>QWidget</extends>
    <header>Widgets/NavigationWidget.hpp</header>
+  </customwidget>
+  <customwidget>
+   <class>VetNavigableWidget</class>
+   <extends>QWidget</extends>
+   <header>Roles/Vet/VetNavigableWidget.hpp</header>
   </customwidget>
  </customwidgets>
  <resources/>

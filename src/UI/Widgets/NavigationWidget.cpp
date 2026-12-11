@@ -5,6 +5,8 @@
 #include <QMenu>
 #include <QPushButton>
 
+#include "NavigableWidget.hpp"
+
 NavigationWidget::NavigationWidget(QWidget* parent)
     : TrWidget(parent)
     , ui(std::make_unique<Ui::NavigationWidget>())
@@ -15,52 +17,69 @@ NavigationWidget::NavigationWidget(QWidget* parent)
             this, &NavigationWidget::goBack);
 }
 
-NavigationWidget::~NavigationWidget() = default;
-
-void NavigationWidget::addPage(QWidget* page)
+NavigationWidget::NavigationWidget(NavigableWidget* navigable, QWidget* parent)
+    : NavigationWidget(parent)
 {
-    if (page && ui->pageStack->indexOf(page) < 0) {
-        ui->pageStack->addWidget(page);
-    }
+    setNavigable(navigable);
 }
 
-void NavigationWidget::goPage(QWidget* page)
+NavigationWidget::~NavigationWidget() = default;
+
+void NavigationWidget::setNavigable(NavigableWidget* navigable)
 {
-    if (!page) {
+    if (m_navigable == navigable) {
         return;
     }
 
-    ui->pageStack->setCurrentWidget(page);
-    updateChrome();
-    emit pageChanged(page);
+    if (m_requestConnection) {
+        disconnect(m_requestConnection);
+        m_requestConnection = {};
+    }
+    if (m_loadedConnection) {
+        disconnect(m_loadedConnection);
+        m_loadedConnection = {};
+    }
+
+    if (m_navigable) {
+        ui->contentLayout->removeWidget(m_navigable);
+        delete m_navigable;
+    }
+
+    m_navigable = navigable;
+    if (!m_navigable) {
+        return;
+    }
+
+    m_navigable->setParent(ui->contentHost);
+    ui->contentLayout->addWidget(m_navigable);
+
+    m_requestConnection = connect(m_navigable, &NavigableWidget::pageRequested,
+                                  this, &NavigationWidget::goPage);
+    m_loadedConnection = connect(m_navigable, &NavigableWidget::pageLoaded,
+                                 this, &NavigationWidget::applyPageLoaded);
+}
+
+void NavigationWidget::goPage(int index)
+{
+    if (m_navigable) {
+        m_navigable->loadPage(index);
+    }
 }
 
 void NavigationWidget::goBack()
 {
-    const int index = ui->pageStack->currentIndex();
-    if (index > 0) {
-        goPage(ui->pageStack->widget(index - 1));
+    if (m_currentIndex > 0) {
+        goPage(m_currentIndex - 1);
     }
 }
 
-QWidget* NavigationWidget::currentPage() const
+void NavigationWidget::applyPageLoaded(int index,
+                                       const QString& title,
+                                       const QList<QAction*>& actions)
 {
-    return ui->pageStack->currentWidget();
-}
-
-int NavigationWidget::currentIndex() const
-{
-    return ui->pageStack->currentIndex();
-}
-
-int NavigationWidget::count() const
-{
-    return ui->pageStack->count();
-}
-
-QWidget* NavigationWidget::page(int index) const
-{
-    return ui->pageStack->widget(index);
+    m_currentIndex = index;
+    ui->titleLabel->setText(title);
+    setActions(actions);
 }
 
 void NavigationWidget::setActions(const QList<QAction*>& actions)
@@ -79,19 +98,13 @@ void NavigationWidget::setActions(const QList<QAction*>& actions)
     }
 
     m_hasActions = !m_actionsMenu->actions().isEmpty();
-    updateChrome();
-}
-
-void NavigationWidget::updateChrome()
-{
-    const bool canGoBack = ui->pageStack->currentIndex() > 0;
-
-    ui->backButton->setVisible(canGoBack);
     ui->actionsButton->setVisible(m_hasActions);
-    ui->topBar->setVisible(canGoBack || m_hasActions);
+    ui->backButton->setVisible(m_currentIndex > 0);
 }
 
 void NavigationWidget::retranslateUi()
 {
+    const QString currentTitle = ui->titleLabel->text();
     ui->retranslateUi(this);
+    ui->titleLabel->setText(currentTitle);
 }

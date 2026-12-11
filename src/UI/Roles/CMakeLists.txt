@@ -11,6 +11,10 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Keeper/MainWidget.hpp
 	Keeper/MainWidget.cpp
 	Keeper/MainWidget.ui
+	#KeeperNavigableWidget
+	Keeper/KeeperNavigableWidget.hpp
+	Keeper/KeeperNavigableWidget.cpp
+	Keeper/KeeperNavigableWidget.ui
 	#KeeperData (UI-представление данных роли)
 	Keeper/KeeperData.hpp
 	#Pages/EnclosurePage
@@ -33,6 +37,10 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Vet/MainWidget.hpp
 	Vet/MainWidget.cpp
 	Vet/VetMainWidget.ui
+	#VetNavigableWidget
+	Vet/VetNavigableWidget.hpp
+	Vet/VetNavigableWidget.cpp
+	Vet/VetNavigableWidget.ui
 	#VetData (UI-представление данных роли)
 	Vet/VetData.hpp
 	#Pages/EventsPage
@@ -52,6 +60,10 @@ target_sources(${LIBRARY_NAME} PRIVATE
 	Zootech/MainWidget.hpp
 	Zootech/MainWidget.cpp
 	Zootech/ZootechMainWidget.ui
+	#ZootechNavigableWidget
+	Zootech/ZootechNavigableWidget.hpp
+	Zootech/ZootechNavigableWidget.cpp
+	Zootech/ZootechNavigableWidget.ui
 	#ZootechData
 	Zootech/ZootechData.hpp
 	#Pages/EnclosurePage
