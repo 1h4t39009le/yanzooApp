@@ -79,7 +79,7 @@ void ZootechMedEventForm::setVets(const QList<Employee>& vets)
 {
     m_vets->clear();
     for (const Employee& vet : vets) {
-        m_vets->addItem(vet.fullName(), vet.id.value);
+        m_vets->addItem(vet.fullName, vet.id.value);
     }
 }
 

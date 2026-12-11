@@ -77,13 +77,9 @@ QString medEventTypeDbName(MedEventType type)
 
 Employee parseEmployee(const QSqlQuery& q)
 {
-    const QString fullName = q.value("full_name").toString().trimmed();
-    const int space = fullName.indexOf(' ');
-
     return Employee{
         EmployeeId{q.value("employee_id").toULongLong()},
-        space < 0 ? fullName : fullName.left(space),
-        space < 0 ? QString() : fullName.mid(space + 1).trimmed(),
+        q.value("full_name").toString().trimmed(),
         EmployeeRole::Vet
     };
 }
@@ -100,10 +96,12 @@ void SqlZootechRepo::requestAvailableEnclosures(RequestId reqId)
     auto q = openQuery(this, m_db, reqId);
     if (!q) return;
 
-    // ActiveEnclosure не содержит счётчиков — добавляем их пустыми, чтобы
-    // parseEnclosure не ругался на отсутствующие поля.
-    q->prepare("SELECT enclosure_id, name, capacity, 0 AS animal_count, "
-               "0 AS max_hours_since_fed FROM ActiveEnclosure ORDER BY name");
+    // Явно читаем активные вольеры и подтягиваем счётчики из вьюхи.
+    q->prepare("SELECT a.enclosure_id, a.name, a.capacity, "
+               "e.animal_count, e.max_hours_since_fed "
+               "FROM ActiveEnclosure a "
+               "JOIN UserEnclosureView e ON a.enclosure_id = e.enclosure_id "
+               "ORDER BY a.name");
     if (!execQuery(this, *q, reqId)) return;
 
     QList<Enclosure> enclosures;
